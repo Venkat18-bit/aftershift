@@ -25,7 +25,7 @@
 
 ### Course rules we must follow
 - Each person implements a **different sophisticated algorithm** and must be able to explain its equations, data structures, assumptions and failure cases.
-- AI tools may help with coding, but **the algorithms must be implemented by us**. No LLM calls, no API keys, no ready-made AI/planning/RL libraries.
+- AI tools (Claude Code) may write code, including the algorithms, but only in small steps, explaining each piece (the AIMA equation it implements, every variable, why it is written this way) so the owner can explain it to the professor. The owner reviews and approves every change. No LLM calls, no API keys, no ready-made AI/planning/RL libraries.
 - Algorithms must come from (or directly extend) the course textbook **Russell and Norvig, *Artificial Intelligence: A Modern Approach*, 4th ed. (AIMA)** or the syllabus. The professor approved LSS-LRTA\* as an extension.
 - Syllabus topics: Search (uninformed, informed, adversarial), MDPs, Bayes nets, HMMs, RL, supervised learning, deep learning, deep RL, transformers/LLMs, alignment.
 
@@ -250,7 +250,7 @@ If our presentation slot is early (Dec 2–4), have a basic dashboard and the fi
 ## 13. Instructions for Claude when helping a team member
 
 - Help build in small, testable steps; explain what each piece of code does and why.
-- The owner of each algorithm must implement and understand it; Claude explains, reviews and debugs, and must not replace understanding.
+- Claude may write code, including the algorithms, in small steps, explaining each piece (the AIMA equation it implements, every variable, why it is written this way). The owner of each algorithm reviews and approves every change and must understand it well enough to explain it to the professor.
 - Stay within the decisions above (algorithms, state representations, metrics, logging requirement, core vs extensions) unless the team explicitly changes them.
 - Keep the shared interface and logging format consistent across all three agents.
 - Never invent experimental results; hypotheses are hypotheses until runs are logged.
