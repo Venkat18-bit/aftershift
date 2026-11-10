@@ -64,7 +64,11 @@ def read_map_file(name: str) -> dict:
 
 def load_map(name: str) -> MapData:
     """Read sim/maps/<name>.json, validate it, and return the grid, start, goal and doors."""
-    data = read_map_file(name)
+    return map_from_data(read_map_file(name))
+
+
+def map_from_data(data: dict) -> MapData:
+    """Validate raw map JSON (already read into a dict) and turn it into a MapData."""
     validate_map(data)
     grid = tuple(data["grid"])
     return MapData(
