@@ -1,0 +1,5 @@
+# Replace these with exact pins (==) after the first install, e.g. numpy==2.5.3
+numpy==2.5.4
+matplotlib==3.11.2
+streamlit==1.67.0
+pytest==9.2.0
