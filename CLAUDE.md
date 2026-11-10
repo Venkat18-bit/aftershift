@@ -25,5 +25,6 @@ Read `docs/AfterShift_Team_Context.md` for the full, agreed project plan. Stay w
 
 ## Environment
 - Python 3.14, versions pinned in `requirements.txt`. Virtual environment in `.venv`.
-- Windows, PowerShell. Run tests with `pytest`.
+- Team uses Windows (Vaenkatakrishnan, Jimil) and macOS (Shrishail). Code must run on both:
+  use pathlib for all file paths, never hard-coded "\" or "/" separators. Run tests with `pytest`.
 - Git: one branch per member, pull requests into `main`, reviewed by a teammate.
