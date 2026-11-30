@@ -1,5 +1,5 @@
-"""Tests for experiments/oracle.py (stand-in for the A* oracle in agents/astar.py).
-These tests describe the interface; the real A* must pass them too when it is swapped in."""
+"""Tests for experiments/oracle.py, which re-exports the A* oracle from agents/astar.py.
+Written for the earlier BFS stand-in; they describe the interface and pass unchanged against A*."""
 
 import pytest
 

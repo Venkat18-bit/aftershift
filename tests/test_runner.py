@@ -92,6 +92,15 @@ def test_registry_creates_real_agents_and_checks_names():
         make_agent("not_an_agent", registry=FAKE_AGENTS)
 
 
+def test_registry_creates_member1_agents_with_the_map():
+    m = load_map("map2_offices")
+    assert make_agent("astar_replan", {}, map_data=m).name == "astar_replan"
+    lrta = make_agent("lrta", {"h0": "zero"}, map_data=m)
+    assert lrta.name == "lrta" and lrta.h0_name == "zero" and lrta.goal == m.goal
+    lss = make_agent("lss_lrta", {"lookahead": 30}, map_data=m)
+    assert lss.name == "lss_lrta" and lss.k == 30
+
+
 def test_any_agent_subclass_can_be_registered_with_one_line():
     registry = dict(AGENTS)
     registry["my_new_agent"] = FAKE_AGENTS["map_replanner"]      # the one line

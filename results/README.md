@@ -57,7 +57,7 @@ subset, or adding another agent's runs later, never drops the other rows.
 | `tau_extra`, `tau` | seeded extra stable episodes, and the index of the first episode after the change (see "How a run works") |
 | `phase1_episodes`, `phase1_first_levelled`, `phase1_levelled_after`, `phase1_converged`, `phase1_steps_to_level` | the Phase-1 levelled-off measurement (see "How a run works") |
 | `doors_phase1`, `doors_after_change` | door states before and right after the change, e.g. `A=1;B=0` (1 = open) |
-| `oracle` | which oracle was used (currently the breadth-first-search stand-in, see "Open items") |
+| `oracle` | which oracle was used: the A* oracle in `agents/astar.py` (runs made before it was merged say "BFS stand-in"; both give identical costs) |
 | `git` | `commit` hash and `dirty` (uncommitted changes when the run started) |
 | `environment` | Python, NumPy and OS versions |
 | `detailed_logging` | false for timing runs |
@@ -221,8 +221,8 @@ off, so disk writes do not distort the measured computation time. Results go to
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), and Q-learning |
-| `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), Q-learning; A* replanning, LRTA* (grid-distance and zero starts), LSS-LRTA* (k = 10, 30, 100) |
+| `core_dev.json` | the same agents on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
 | `repeated_eval.json` | the repeated-changes extension |
 | `smoke.json` | a one-minute pipeline check |
 
@@ -261,15 +261,18 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
     `--workers` a lot.
 - **Logging overhead.** The same run took 25.2 s with detailed logging and 22.0 s with `--timing`
   (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
-- **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
-  with `smoke.json` first. MCTS at about 1,000 simulations per move is likely to be the most
-  expensive.
+- **Member 1's agents** (A\* replanning, LRTA\* × 2, LSS-LRTA\* × 3; measured 2026-11-30 on Jimil's
+  Windows laptop, 8 logical cores). All 60 runs of one agent (10 seeds × 6 scenarios) take 2–3 s with
+  detailed logging and `--workers 4`, and 3–5 s with `--timing` and `--workers 1`. Together they add
+  well under a minute to `core_eval`, and about 31 MB with detailed logging.
+- **Not yet included:** MCTS and pure Monte Carlo. Check their cost with `smoke.json` first. MCTS at
+  about 1,000 simulations per move is likely to be the most expensive.
 
 ## Open items and limitations
 
-- **The oracle is a stand-in.** It is a breadth-first search in `experiments/oracle.py`, used until
-  the A* oracle in `agents/astar.py` is available. Both give the same optimal costs on these maps,
-  because every move costs the same. The swap is one import.
+- **The oracle is A\*** (`agents/astar.py`, re-exported by `experiments/oracle.py`). It replaced a
+  breadth-first-search stand-in; both give identical optimal costs from every cell under every door
+  combination (`tests/test_astar.py`), so results logged with the stand-in are unaffected.
 - **Agent parameters are placeholders.** N_e = 1, α = 0.5 until tuned on the development seeds.
 - **ADP with slips is very slow and was not yet investigated.** In one check run every episode timed
   out. Slips are an extension.
