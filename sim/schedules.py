@@ -85,9 +85,12 @@ def tau_extra(seed: int, max_extra: int = MAX_EXTRA_STABLE) -> int:
 
     Any other seed (ad-hoc tests): one uniform draw from 0..max_extra with the run's tau stream.
     Both cases are deterministic: same seed -> same number.
+    max_extra = 0 switches the seeded change time off (always 0), for tests and special runs.
     """
     if max_extra < 0:
         raise ValueError(f"max_extra must be >= 0, got {max_extra}")
+    if max_extra == 0:
+        return 0
     for seed_set in SEED_SETS.values():
         if seed in seed_set:
             if max_extra + 1 < len(seed_set):

@@ -73,7 +73,48 @@ exact round-trip form; agent internals must be numeric, so no pickled objects ar
 runs, detailed logging is switched off: no per-step file and no internals file are written, so disk
 writes do not distort the measured computation time.
 
+## Experiment runner: two phases (experiments/runner.py, experiments/registry.py)
+Every agent runs through the same protocol on the same saved scenario:
+1. **Phase 1, stable building:** a fixed 200 episodes for every agent.
+2. **Pre-change:** the seeded extra stable episodes (0–20).
+3. **The change**, at episode τ = 200 + extra.
+4. **Phase 2:** a fixed number of episodes (100 for single changes, 200 for repeated changes).
+
+All measurements are taken in Phase 2. Doors change only between episodes. The agent is created once
+and keeps everything it has learned across the phases. Agents are created by name from a registry, so
+any agent written to the shared interface is added with one line. Per-step computation time is
+measured by the runner as the time spent in the agent's decision plus the time spent processing the
+result. That counts planning wherever an agent does it (MCTS while choosing, ADP after the move,
+during value iteration) and excludes the simulator and logging.
+
+**Levelled-off rule (used as a measurement).** With window W = 10, an agent counts as levelled off
+after n ≥ 2W Phase-1 episodes when (1) all of the last W episodes reached the goal, (2) the mean cost of
+the last W is within 5% of the mean of the W before, and (3) the coefficient of variation of the last W
+costs (std/mean) is at most 0.25. The rule never uses the oracle, so it treats all agents alike and
+also works with slips. Because an agent can look flat for a while and then explore again, the
+measurement looks back over the whole of Phase 1. It records the first episode at which the rule
+held, the episode from which it held until the end of Phase 1 (the "levelled-off" point; its
+environment steps are the Phase-1 learning cost), and whether it held at the end of Phase 1
+(`phase1_converged`). A run with `phase1_converged = false` is flagged: that agent had not levelled
+off before the change.
+
 ## Design decisions (and why)
+- **Fixed Phase-1 length instead of "train until performance levels off" (deviation from the
+  plan's wording).** The plan's wording suggests stopping Phase 1 when the rule fires. In check runs
+  (one seed, p = 0; not results) that would have given ADP about 25 Phase-1 episodes and Q-learning
+  60–160. The experiments measure count mixing, which depends on how much old experience an agent
+  carries into Phase 2, so unequal Phase-1 lengths would confound the comparison. A fixed 200
+  episodes gives every agent the same amount of old experience, and the levelled-off measurement
+  checks that each agent had levelled off well before the change (in the check runs ADP levelled off
+  after 22–25 episodes and Q-learning after 138–164, all well before 200).
+- **Spread condition (3) added after a check run.** With only conditions (1) and (2), Q-learning on
+  map 2 counted as levelled off at episode 22 with recent costs 38, 354, 50, 538, 56: two equally
+  chaotic windows have similar means. The spread condition rejects that. A slow, steady learner can
+  still look flat for a while (map 1 Q-learning met the rule temporarily at episode 37), which is why
+  the measurement uses the point from which the rule holds until the end of Phase 1, not the first
+  time it holds.
+- **Latency measured by the runner, not by each agent.** It is the same for every agent without
+  extra code; the agents' own timing arrays are still saved with their internals.
 - **Logger only stores, runner decides.** The logger has no knowledge of agents or phases beyond
   column names, so every agent's runs produce the same files. The data the metrics need (step times,
   the Phase-2 trace) stays in the runner's memory even when detailed logging is off.
