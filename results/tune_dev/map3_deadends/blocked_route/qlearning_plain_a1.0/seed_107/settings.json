@@ -1,0 +1,76 @@
+{
+  "experiment": "tune_dev",
+  "config": "experiments/configs/tune_dev.json",
+  "schedule_file": "experiments/configs/schedules/map3_deadends_blocked_route.json",
+  "agent_label": "qlearning_plain_a1.0",
+  "seed_set": "custom",
+  "map": "map3_deadends",
+  "schedule": {
+    "name": "map3_deadends_blocked_route",
+    "map": "map3_deadends",
+    "test": "blocked_route",
+    "description": "Door A on the preferred route closes at the change.",
+    "initial_doors": {},
+    "period": null,
+    "horizon": null,
+    "changes": [
+      {
+        "phase2_episode": 0,
+        "doors": {
+          "A": false
+        }
+      }
+    ]
+  },
+  "seed": 107,
+  "derived_seeds": {
+    "env": 4077029987,
+    "agent": 1939851215,
+    "tau": 3528521038
+  },
+  "agent": {
+    "name": "qlearning_plain",
+    "class": "QLearningAgent",
+    "params": {
+      "n_e": 1,
+      "alpha": 1.0
+    }
+  },
+  "env": {
+    "slip_prob": 0.0,
+    "cost": 1.0,
+    "penalty": 1.0,
+    "max_steps": 900
+  },
+  "phase1_rule": {
+    "mode": "fixed",
+    "episodes": 200,
+    "window": 10,
+    "tolerance": 0.05,
+    "max_cv": 0.25
+  },
+  "phase2_episodes": 100,
+  "tau_extra": 18,
+  "oracle": "experiments/oracle.py (BFS stand-in for agents/astar.py)",
+  "phase1_episodes": 200,
+  "phase1_capped": false,
+  "phase1_first_levelled": 38,
+  "phase1_levelled_after": 38,
+  "phase1_converged": true,
+  "phase1_steps_to_level": 3041,
+  "tau": 218,
+  "total_episodes": 318,
+  "doors_phase1": "A=1;B=0",
+  "doors_after_change": "A=0;B=0",
+  "status": "complete",
+  "git": {
+    "commit": "2dc664caabb1ea8c44c2eb1985d485afc68ff384",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "detailed_logging": true
+}

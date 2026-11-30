@@ -1,6 +1,6 @@
 {
   "name": "tune_dev",
-  "description": "Tuning sweep, development seeds ONLY (never reported as results). Rule and grid fixed in advance: paper/notes/member3_experiments_notes.md, section 'Tuning'. Same scenarios and phase settings as core_dev: 3 maps x 2 tests, no slips, Phase 1: 200 stable episodes + seeded 0-20 extra, Phase 2: 100 episodes. Seeds 103, 107, 109 (tau_extra 11, 18, 1: middle, highest, lowest of the dev set). Stage 1: N_e in {1,3,5} for the three ADP versions (recency at decay 0.95), alpha in {0.2,0.5,1.0} for Q-learning (N_e 1). Stage 2 adds recency decay 0.99 at the chosen N_e.",
+  "description": "Tuning sweep, development seeds ONLY (never reported as results). Rule and grid fixed in advance: paper/notes/member3_experiments_notes.md, section 'Tuning'. Same scenarios and phase settings as core_dev: 3 maps x 2 tests, no slips, Phase 1: 200 stable episodes + seeded 0-20 extra, Phase 2: 100 episodes. Seeds 103, 107, 109 (tau_extra 11, 18, 1: middle, highest, lowest of the dev set). Stage 1: N_e in {1,3,5} for the three ADP versions (recency at decay 0.95), alpha in {0.2,0.5,1.0} for Q-learning (N_e 1). Stage 2 adds recency decay 0.99 at the chosen N_e (stage 1 chose N_e = 1).",
   "seeds": [103, 107, 109],
   "slip_prob": 0.0,
   "phase1": {"mode": "fixed", "episodes": 200},
@@ -24,6 +24,7 @@
     {"label": "adp_recency_0.95_ne1", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.95}},
     {"label": "adp_recency_0.95_ne3", "agent": "adp_recency", "params": {"n_e": 3, "decay": 0.95}},
     {"label": "adp_recency_0.95_ne5", "agent": "adp_recency", "params": {"n_e": 5, "decay": 0.95}},
+    {"label": "adp_recency_0.99_ne1", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.99}},
     {"label": "qlearning_plain_a0.2", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.2}},
     {"label": "qlearning_plain_a0.5", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}},
     {"label": "qlearning_plain_a1.0", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 1.0}}
