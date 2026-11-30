@@ -54,7 +54,32 @@ oracle cost. With slips, no policy can guarantee the oracle cost: the oracle is 
 excess cost includes unavoidable slip cost. The cost-to-go from every cell is used by the
 within-episode recovery metric.
 
+## Run logging (logging_utils/run_logger.py)
+Every run (one agent, map, scenario and seed) is stored in its own folder under `results/`, in the
+formats the team plan requires:
+- **Settings (JSON):** map, scenario, seed, change time τ, agent parameters, Git commit (with an
+  uncommitted-changes flag), and Python/NumPy versions.
+- **Steps (gzip-compressed CSV):** for every step, the position before and after, the chosen action,
+  whether the move was blocked (wall or door), whether it slipped, the doors observed, cost, and
+  computation time.
+- **Episodes (CSV):** success, total cost, steps, blocked moves (wall and door), the true door states,
+  the oracle cost and the excess cost.
+- **Agent internals (compressed NumPy):** each agent's own log at the end of Phase 1, just before the
+  change and at the end, plus its counters after every episode (e.g. value-iteration sweeps, Q updates).
+- **Metrics (JSON).**
+
+Every file reads back exactly with the standard library and NumPy. Floats are written in Python's
+exact round-trip form; agent internals must be numeric, so no pickled objects are stored. For timing
+runs, detailed logging is switched off: no per-step file and no internals file are written, so disk
+writes do not distort the measured computation time.
+
 ## Design decisions (and why)
+- **Logger only stores, runner decides.** The logger has no knowledge of agents or phases beyond
+  column names, so every agent's runs produce the same files. The data the metrics need (step times,
+  the Phase-2 trace) stays in the runner's memory even when detailed logging is off.
+- **Compressed step file.** A full sweep would produce roughly 300 MB of plain CSV; gzip reduces it
+  about tenfold and still opens with any standard tool. It is written with a fixed timestamp, so two
+  identical runs give byte-identical files.
 - **Change time relative to the change, not absolute.** Phase-1 length differs between agents (it
   stops when performance levels off), so an absolute episode number would put the change at
   different points of learning for different agents.
