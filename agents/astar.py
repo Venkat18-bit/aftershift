@@ -325,7 +325,7 @@ class AStarReplanAgent(Agent):
         if self._pending is not None:
             self._replan(cell, self._pending)
             self._pending = None
-        return _action_to(cell, self._plan[self._pos + 1])
+        return action_to(cell, self._plan[self._pos + 1])
 
     def observe(self, transition):
         if self.belief.update(transition.observation):
@@ -378,7 +378,7 @@ class AStarReplanAgent(Agent):
         self._pos = 0
 
 
-def _action_to(cell, nxt):
+def action_to(cell, nxt):
     """The action that moves from `cell` to the neighbouring cell `nxt`."""
     d = (nxt[0] - cell[0], nxt[1] - cell[1])
     for a in ACTIONS:
