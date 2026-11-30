@@ -44,6 +44,7 @@ Experiment config (JSON):
     phase1, phase2_episodes, max_extra, slip_prob, cost, penalty, max_steps  (optional)
 Outputs per run: see logging_utils/run_logger.py. Per experiment: config.json (copy of the
 config used), summary.csv (one row per run) and segments.csv (one row per run and segment).
+The two tables are rebuilt from all run folders after every sweep, so partial reruns are safe.
 """
 
 import argparse
@@ -489,6 +490,41 @@ def _write_table(path, rows):
             w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in fields})
 
 
+def write_tables(exp_dir, failed=()):
+    """Rebuild <exp_dir>/summary.csv and segments.csv from EVERY completed run folder on disk
+    (settings.json + summary.json), not only the runs of the latest sweep. So a partial rerun
+    (--only) or a teammate adding their agent later never drops other runs from the tables.
+    `failed` (outcomes of this sweep with an "error") are added as status=error rows; a failed run
+    leaves no summary.json (RunLogger removes it at the start of a run).
+    Rows are sorted by (agent label, schedule, seed)."""
+    exp_dir = Path(exp_dir)
+    summary_rows, segment_rows = [], []
+    for summary_file in exp_dir.glob("*/*/*/seed_*/summary.json"):
+        run_dir = summary_file.parent
+        with (run_dir / "settings.json").open(encoding="utf-8") as f:
+            settings = json.load(f)
+        with summary_file.open(encoding="utf-8") as f:
+            s = json.load(f)
+        ident = {"agent_label": settings.get("agent_label", s["agent"]), "agent": s["agent"],
+                 "schedule": s["schedule"], "seed": s["seed"]}
+        summary_rows.append({**ident, "status": "ok",
+                             "run_dir": run_dir.relative_to(exp_dir).as_posix(), **flatten(s)})
+        for g, seg in enumerate(s["segments"]):
+            segment_rows.append({**ident, "map": s["map"], "test": s["test"], "segment": g,
+                                 **flatten(seg)})
+    for out in failed:
+        j = out["job"]
+        summary_rows.append({"agent_label": j["label"], "agent": j["agent"],
+                             "schedule": Path(j["schedule_path"]).stem, "seed": j["seed"],
+                             "status": "error", "error": out["error"].strip().splitlines()[-1]})
+
+    def order(r):
+        return (r["agent_label"], r["schedule"], int(r["seed"]))
+    _write_table(exp_dir / "summary.csv", sorted(summary_rows, key=order))
+    if segment_rows:
+        _write_table(exp_dir / "segments.csv", sorted(segment_rows, key=lambda r: (*order(r), r["segment"])))
+
+
 def run_sweep(cfg, out_root="results", workers=1, timing=False, only=None, progress=print):
     """Run every job of a config; write <out>/<experiment>/{config.json, summary.csv,
     segments.csv}. Returns the list of job outcomes (in job order)."""
@@ -521,23 +557,8 @@ def run_sweep(cfg, out_root="results", workers=1, timing=False, only=None, progr
                 outcomes[futures[fut]] = fut.result()
                 report(done, outcomes[futures[fut]])
 
-    summary_rows, segment_rows = [], []
-    for out in outcomes:
-        j = out["job"]
-        ident = {"agent_label": j["label"], "agent": j["agent"],
-                 "schedule": Path(j["schedule_path"]).stem, "seed": j["seed"]}
-        if "error" in out:
-            summary_rows.append({**ident, "status": "error", "error": out["error"].strip().splitlines()[-1]})
-            continue
-        s = out["summary"]
-        summary_rows.append({**ident, "status": "ok", **flatten(s)})
-        for g, seg in enumerate(s["segments"]):
-            segment_rows.append({**ident, "map": s["map"], "test": s["test"], "segment": g,
-                                 **flatten(seg)})
-    _write_table(exp_dir / "summary.csv", summary_rows)
-    if segment_rows:
-        _write_table(exp_dir / "segments.csv", segment_rows)
     failed = [o for o in outcomes if "error" in o]
+    write_tables(exp_dir, failed)
     for o in failed:
         progress(f"--- {o['job']['label']} {Path(o['job']['schedule_path']).stem} seed "
                  f"{o['job']['seed']} failed:\n{o['error']}")

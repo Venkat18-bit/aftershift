@@ -125,6 +125,19 @@ def test_cli_end_to_end_with_workers(tmp_path):
     assert s["status"] == "complete" and s["tau"] == 4 + s["tau_extra"]
 
 
+def test_partial_rerun_keeps_other_runs_in_tables(tmp_path):
+    """Rerunning one run with --only (or a teammate adding an agent later) must not drop the
+    other runs from summary.csv: the tables are rebuilt from every run folder."""
+    path, out = write_config(tmp_path, **SLIPS), tmp_path / "res"
+    main(["--config", str(path), "--out", str(out)])
+    main(["--config", str(path), "--out", str(out), "--only", "seed=1001"])
+    with (out / "tiny" / "summary.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert [(r["agent_label"], r["seed"], r["status"]) for r in rows] == [("q", "1000", "ok"),
+                                                                       ("q", "1001", "ok")]
+    assert rows[1]["run_dir"] == "map3_deadends/new_shortcut/q/seed_1001"
+
+
 def test_timing_mode_goes_to_separate_folder_without_detail(tmp_path):
     out = tmp_path / "res"
     assert main(["--config", str(write_config(tmp_path)), "--out", str(out), "--timing",

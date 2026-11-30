@@ -144,6 +144,32 @@ when run in two separate Python processes with different string-hash seeds. That
 without slips. Different seeds give different runs. Each experiment folder keeps a copy of the
 configuration used, and a table with one row per run (and one per run and change) for the analysis.
 
+## Run time (measured, 2026-11-30)
+- **One evaluation seed** of the core experiments (4 agents × 3 maps × 2 tests = 24 runs, 4 parallel
+  workers, detailed logging): 8 min 44 s, 5.8 MB of logs. That gives about 1.5 hours and 60 MB for all
+  10 seeds.
+- **Where the time goes:** the ADP versions. The longest single run (plain ADP, blocked route on
+  map 2) took about 520 s under parallel load, mostly in its long first episode after the change.
+  Q-learning needs about 1 s per run.
+- **Logging cost:** detailed logging adds about 15% wall time (25.2 s against 22.0 s for one run).
+  Latency figures for the paper should come from timing runs.
+- **Results and storage:** results are stored in the repository (`results/`), with a README that
+  describes every file and how to rerun any run.
+
+## Open items
+- **ADP with slips (to investigate after the core experiments; slips are an extension).** In one
+  check run (map 3, new-shortcut scenario, p = 0.1, N_e = 1, seed 1000, 4 + 3 + 3 episodes), plain
+  ADP timed out after 900 steps in every episode, at about 28 s per episode, while Q-learning
+  reached the goal from the fourth episode and took well under a second. Two separate questions:
+  (1) why it is slow: a guess, not checked, is that with slips the same state–action pair keeps
+  producing outcomes the model has not seen, so the "surprising outcome" rule reruns value
+  iteration almost every step; (2) why it never reaches the goal. Until this is understood, ADP
+  runs with slips would take hours, and the reproducibility tests use ADP without slips (Q-learning
+  covers slips).
+- **Agent parameters are placeholders** (N_e = 1 for ADP and Q-learning, α = 0.5) until tuned on
+  the development seeds.
+- **The oracle is a stand-in** until Member 1's A* is available (one import to swap).
+
 ## Design decisions (and why)
 - **Labels separate agent versions.** Each agent entry has a label that names its results folder, so
   the same algorithm with different parameters (recency-weighted ADP with λ = 0.95 and λ = 0.99) is
