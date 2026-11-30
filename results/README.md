@@ -146,7 +146,7 @@ the whole of Phase 1:
   `phase1_converged = false` had not levelled off before the change; check before using it.**
 
 **Seeds.** Evaluation seeds 0–9 (`core_eval`, `repeated_eval`) are the reported results.
-Development seeds 100–109 (`core_dev`) are for tuning only and are never reported.
+Development seeds 100–109 (`core_dev`, `tune_dev`) are for tuning only and are never reported.
 
 **Oracle.** The oracle is the best route cost on the true current map, including doors the robot
 cannot see. It is a benchmark with an information advantage, not a competitor. With slips it is a
@@ -221,8 +221,9 @@ off, so disk writes do not distort the measured computation time. Results go to
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), and Q-learning |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1). The parameters were tuned with `tune_dev` |
 | `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
+| `tune_dev.json` | the tuning sweep: 3 development seeds (103, 107, 109) × 6 scenarios; N_e ∈ {1, 3, 5} for the ADP versions, α ∈ {0.2, 0.5, 1.0} for Q-learning, plus λ = 0.99 at the chosen N_e. Select with `python -m analysis.select_tuning --experiment tune_dev` |
 | `repeated_eval.json` | the repeated-changes extension |
 | `smoke.json` | a one-minute pipeline check |
 
@@ -259,6 +260,8 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
   - Per-run times grow when many runs share the machine. One run took 25 s alone and 65 s inside the
     4-worker sweep. More workers therefore help less than linearly; measure before raising
     `--workers` a lot.
+- **Tuning sweep `tune_dev`** (234 runs, `--workers 4`): **63 min** wall time in total and about
+  55 MB. Each development seed of stage 1 (72 runs) took 17–22 min.
 - **Logging overhead.** The same run took 25.2 s with detailed logging and 22.0 s with `--timing`
   (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
 - **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
@@ -270,7 +273,13 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
 - **The oracle is a stand-in.** It is a breadth-first search in `experiments/oracle.py`, used until
   the A* oracle in `agents/astar.py` is available. Both give the same optimal costs on these maps,
   because every move costs the same. The swap is one import.
-- **Agent parameters are placeholders.** N_e = 1, α = 0.5 until tuned on the development seeds.
+- **Agent parameters were tuned at p = 0** on development seeds (`tune_dev`, rule and tables in the
+  notes, section "Tuning"): N_e = 1 for all ADP versions, λ = 0.95, and α = 1.0 for Q-learning.
+  α = 1.0 suits deterministic moves only, so runs with slips need their own tuning.
+- **`git.dirty` in runs made before the fix is unreliable.** Until the fix, untracked files under
+  `results/` also counted, so every sweep into a new folder was marked dirty, including all `tune_dev`
+  runs. Since the fix, `results/` is excluded and only code and config changes count. The notes record
+  what the `tune_dev` runs actually ran from.
 - **ADP with slips is very slow and was not yet investigated.** In one check run every episode timed
   out. Slips are an extension.
 - **LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo** are added to the configs by their

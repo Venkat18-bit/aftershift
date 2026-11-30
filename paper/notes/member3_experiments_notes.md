@@ -133,10 +133,12 @@ the seed set and the phase lengths. One command runs every combination and can r
 | core_eval | reported core results | plain, door-memory and recency-weighted ADP (λ = 0.95); Q-learning | 3 maps × 2 tests | eval 0–9 | 240 |
 | core_dev | tuning only | as core_eval, plus recency-weighted ADP with λ = 0.99 | same | dev 100–109 | 300 |
 | repeated_eval | extension | as core_eval | 3 maps × 3 periods | eval 0–9 | 360 |
+| tune_dev | tuning sweep (see "Tuning") | ADP versions with N_e = 1, 3, 5 (plus recency λ = 0.99 at N_e = 1); Q-learning with α = 0.2, 0.5, 1.0 | 3 maps × 2 tests | dev 103, 107, 109 | 234 |
 | smoke | pipeline check | plain ADP, Q-learning | 2 | 1 | 4 |
 
 LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added to these files by their owners.
-The agent parameters (e.g. N_e = 1) are placeholders until tuned on the development seeds.
+The agent parameters in `core_eval` were tuned on development seeds (see "Tuning"): N_e = 1 for all
+ADP versions, λ = 0.95 for recency-weighted ADP, and α = 1.0 (N_e = 1) for Q-learning.
 
 **Reproducibility, tested:** the same configuration and seed give identical step and episode logs
 (apart from the measured computation times) when run twice, when run sequentially or in parallel, and
@@ -215,6 +217,91 @@ stage 1 (162 ADP runs) plus about 9 min for stage 2 (18 runs), roughly 1.45 h in
 Larger N_e explores more in Phase 1 and may take longer. One seed is therefore run first and timed, and
 the full sweep continues only if the projected total stays near 1.5 h.
 
+**Measured run time** (`--workers 4`, detailed logging, 2026-11-30):
+
+| Part | Runs | Wall time |
+|---|---|---|
+| Stage 1, seed 109 (timed first) | 72 | 1027 s (17 min) |
+| Stage 1, seed 103 | 72 | 1322 s (22 min) |
+| Stage 1, seed 107 | 72 | 1160 s (19 min) |
+| Stage 2, `adp_recency_0.99_ne1` | 18 | 247 s (4 min) |
+| **Total** | **234** | **3756 s (63 min)** |
+
+All 234 runs completed, with no failures, and take about 55 MB on disk. The estimate above was too
+pessimistic: an ADP run took about 17 s of sweep wall time on average, not 29 s, because the earlier
+measurement had another job running beside it. Larger N_e cost little extra time. The slowest single
+runs were plain ADP on map 2's blocked route (about 290–310 s).
+
+### Tuning results
+Output of `python -m analysis.select_tuning --experiment tune_dev`, after both stages. Each value has
+18 runs (6 scenarios × 3 development seeds). "rel. excess" = Phase-2 excess / (oracle cost after the
+change × 100 episodes).
+
+**ADP plain: N_e**
+
+| N_e | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
+|---|---|---|---|---|---|---|---|
+| 1 | 18/18 | 18/18 | 0.9070 | 0.6033 | 1667.2 | 4196 | **chosen** |
+| 3 | 18/18 | 18/18 | 0.9240 | 0.6020 | 1706.1 | 5094 | |
+| 5 | 18/18 | 18/18 | 0.9666 | 0.6205 | 1843.7 | 5778 | |
+
+**ADP door-memory: N_e**
+
+| N_e | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
+|---|---|---|---|---|---|---|---|
+| 1 | 18/18 | 18/18 | 0.5518 | 0.6766 | 632.4 | 4766 | **chosen** |
+| 3 | 18/18 | 18/18 | 0.7223 | 0.6094 | 1084.2 | 6702 | |
+| 5 | 18/18 | 18/18 | 0.8908 | 0.5994 | 1530.4 | 8710 | |
+
+**ADP recency-weighted, stage 1: N_e (λ = 0.95)**
+
+| N_e | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
+|---|---|---|---|---|---|---|---|
+| 1 | 18/18 | 18/18 | 0.4756 | 0.7213 | 425.7 | 4196 | **chosen** |
+| 3 | 18/18 | 18/18 | 0.5095 | 0.7011 | 519.4 | 5448 | |
+| 5 | 18/18 | 18/18 | 0.5521 | 0.6801 | 655.9 | 6144 | |
+
+**ADP recency-weighted, stage 2: λ (N_e = 1)**
+
+| λ | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
+|---|---|---|---|---|---|---|---|
+| 0.95 | 18/18 | 18/18 | 0.4756 | 0.7213 | 425.7 | 4196 | **chosen** |
+| 0.99 | 18/18 | 18/18 | 0.5370 | 0.6851 | 592.0 | 4196 | |
+
+**Q-learning plain: α (N_e = 1)**
+
+| α | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
+|---|---|---|---|---|---|---|---|
+| 0.2 | 18/18 | 15/18 | 1.9720 | 1.4724 | 5029.3 | 19837 | rejected: 3 not converged |
+| 0.5 | 18/18 | 18/18 | 1.0970 | 0.7121 | 2395.6 | 10545 | |
+| 1.0 | 18/18 | 18/18 | 0.7748 | 0.6162 | 1389.0 | 7233 | **chosen** |
+
+**Choices (now in `core_eval.json`):**
+
+| Method | Chosen | Before tuning (placeholder) |
+|---|---|---|
+| ADP plain | N_e = 1 | N_e = 1 |
+| ADP door-memory | N_e = 1 | N_e = 1 |
+| ADP recency-weighted | N_e = 1, λ = 0.95 | N_e = 1, λ = 0.95 |
+| Q-learning plain | α = 1.0 (N_e = 1) | α = 0.5 |
+
+These are tuning measurements on development seeds, not results. The hypotheses are tested on the
+evaluation seeds only. Observations, none of which changed a choice:
+- **Every choice lies at the edge of its grid, and none could improve by extending it.** N_e = 0
+  would leave the exploration function nothing to explore with, and α = 1 is the top of α's range
+  (0, 1].
+- **α = 1 suits p = 0.** With deterministic moves, keeping only the latest estimate loses nothing. With
+  slips (the extension) α should be retuned.
+- **For plain ADP, N_e barely matters.** The difference between N_e = 1 and 3 is 0.017 in mean relative
+  excess. The std of about 0.6 mostly reflects differences between scenarios, and all values were run
+  on the same scenario and seed pairs. For door-memory and recency-weighted ADP, relative excess rises
+  steadily with N_e.
+- **Identical Phase-1 costs are expected.** Plain and recency-weighted ADP at N_e = 1 have the same
+  Phase-1 cost (4196), and so do λ = 0.95 and 0.99. At p = 0, decayed counts still give probability 1 to
+  the single observed outcome. With N_e = 1, exploration stops after the first try, where the decayed
+  count is also 1. So behaviour differs only after the change. At N_e = 3 the decayed counts reach 3
+  later, and the Phase-1 costs differ (5094 against 5448).
+
 **The `dirty` flag of the tuning runs (bug, fixed afterwards).** All 234 tuning runs record
 `git.dirty = true` in `settings.json`. This came from a bug in the flag rather than from changed code.
 `git_info()` in `logging_utils/run_logger.py` used `git status --porcelain`, which also lists untracked
@@ -243,8 +330,9 @@ repository. The tuning runs were not rerun: the flag affects only the provenance
   iteration almost every step; (2) why it never reaches the goal. Until this is understood, ADP
   runs with slips would take hours, and the reproducibility tests use ADP without slips (Q-learning
   covers slips).
-- **Agent parameters are placeholders** (N_e = 1 for ADP and Q-learning, α = 0.5) until tuned on
-  the development seeds.
+- **Retune with slips.** The parameters were tuned at p = 0 (see "Tuning"). In particular, α = 1.0
+  suits deterministic moves only. Runs with slips (the extension) need their own tuning on the
+  development seeds.
 - **The oracle is a stand-in** until Member 1's A* is available (one import to swap).
 
 ## Design decisions (and why)
