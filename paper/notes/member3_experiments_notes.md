@@ -215,6 +215,24 @@ stage 1 (162 ADP runs) plus about 9 min for stage 2 (18 runs), roughly 1.45 h in
 Larger N_e explores more in Phase 1 and may take longer. One seed is therefore run first and timed, and
 the full sweep continues only if the projected total stays near 1.5 h.
 
+**The `dirty` flag of the tuning runs (bug, fixed afterwards).** All 234 tuning runs record
+`git.dirty = true` in `settings.json`. This came from a bug in the flag rather than from changed code.
+`git_info()` in `logging_utils/run_logger.py` used `git status --porcelain`, which also lists untracked
+files, and the runner creates the experiment folder under `results/` (with its `config.json`) before
+the first run starts. As a result, every sweep into a new results folder was marked dirty. What
+actually ran:
+- **Stage 1** (216 runs, seeds 109, 103 and 107) ran from a clean working tree at commit `2dc664c`. The
+  only untracked path was `results/tune_dev/` itself.
+- **Stage 2** (18 runs, `adp_recency_0.99_ne1`) also ran from code at `2dc664c`, plus one genuinely
+  uncommitted edit: the added `adp_recency_0.99_ne1` entry (and description) in `tune_dev.json`. That
+  edit was committed afterwards in `2cc6142`, and every run's `settings.json` records its full agent
+  parameters anyway.
+
+The fix excludes `results/` from the check (`git status --porcelain -- . ":(exclude)results"`).
+Modified, staged, deleted or untracked code and config files still count as dirty, including a new,
+uncommitted agent file. A test in `tests/test_run_logger.py` covers both cases on a throwaway git
+repository. The tuning runs were not rerun: the flag affects only the provenance record, not any result.
+
 ## Open items
 - **ADP with slips (to investigate after the core experiments; slips are an extension).** In one
   check run (map 3, new-shortcut scenario, p = 0.1, N_e = 1, seed 1000, 4 + 3 + 3 episodes), plain

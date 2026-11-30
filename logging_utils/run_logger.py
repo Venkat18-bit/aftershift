@@ -134,17 +134,33 @@ def _write_json(path: Path, data) -> None:
 
 # ---------- provenance ----------
 
-@lru_cache(maxsize=1)
-def git_info() -> dict:
-    """Current git commit and whether the working tree has uncommitted changes.
-    "unknown" if git is not available (results must still be writable)."""
+# Folder excluded from the "dirty" check: the runner writes its outputs there (the experiment
+# folder and config.json are created before the first run starts), so counting it made EVERY sweep
+# into a new results folder look dirty, even from a clean commit. Only code and config changes
+# should count. Outputs written elsewhere with --out are outside the repo or should be ignored.
+RESULTS_DIRNAME = "results"
+
+
+def _git_info(repo_root: Path) -> dict:
+    """Commit hash and whether code/config differ from it, for the repository at repo_root.
+
+    dirty = any modified, staged, deleted or untracked path OUTSIDE results/ (git pathspec
+    ":(exclude)results"). An uncommitted new agent file still counts; new run folders do not."""
     def run(*args):
-        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True,
+        return subprocess.run(["git", *args], cwd=repo_root, capture_output=True,
                               text=True, timeout=10, check=True).stdout.strip()
     try:
-        return {"commit": run("rev-parse", "HEAD"), "dirty": bool(run("status", "--porcelain"))}
+        status = run("status", "--porcelain", "--", ".", f":(exclude){RESULTS_DIRNAME}")
+        return {"commit": run("rev-parse", "HEAD"), "dirty": bool(status)}
     except (OSError, subprocess.SubprocessError):
         return {"commit": "unknown", "dirty": None}
+
+
+@lru_cache(maxsize=1)
+def git_info() -> dict:
+    """Current git commit and whether code/config have uncommitted changes (results/ excluded,
+    see _git_info). "unknown" if git is not available (results must still be writable)."""
+    return _git_info(REPO_ROOT)
 
 
 def environment_info() -> dict:
