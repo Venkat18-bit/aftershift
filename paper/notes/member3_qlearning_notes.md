@@ -61,3 +61,39 @@ this optimism spreads backwards through the updates. Both agents use the same st
 - **Learning about the chosen action.** After a slip the robot moved sideways, but the update is made for
   the action the agent chose, because that is the only thing it controls. The learned Q values
   therefore include the effect of slips, just as ADP's learned transition probabilities do.
+
+## Q-learning on GridWorld: correctness and a first comparison with ADP
+**Checked:** without slips the problem is deterministic, and the cost version of Q-learning should
+converge to Q*(s,a) = c(s,a) + min_a′ Q*(s′,a′), the shortest-path values. The greedy route should
+then be the shortest one.
+
+On a 5×6 test maze with a dead end, Q-learning (N_e = 1, α = 0.5) explores in its first episode and
+then follows the 6-move shortest route. On map 1 with all doors open, it reaches the breadth-first-search
+optimum of 12 and stays there. With the same seed and parameters, two runs give identical episode
+costs and logged counts, with slips switched on so that the seed matters, and also in two separate
+Python processes with different string-hash seeds.
+
+**First measurement (map 1, all doors open, no slips, N_e = 1; one deterministic run, so the seed has no
+effect; Phase-1 learning only, not a Phase-2 result).** First episode from which the cost stays at 12
+over 300 episodes, and environment steps taken before it:
+
+| Agent | Stays at 12 from episode | Env steps before it |
+|---|---|---|
+| Plain ADP | 5 | 393 |
+| Q-learning, α = 0.5 | 149 | 5,417 |
+| Q-learning, α = 1.0 | 33 | 2,366 |
+| Q-learning, α = 0.2 | 183 | 10,494 |
+| Q-learning, α(N) = 60/(59+N) | 62 | 2,829 |
+
+**Interpretation (explanation of this one run, not yet a general result).** ADP reruns value iteration
+on its whole learned model every few steps, so a single observation (for example, the goal being
+found) reaches every state at once. Q-learning changes one Q value per real step, so information
+travels back along the route by only one state per visit. Every Q value also starts at 0, below its
+true value. With α < 1, each update closes only part of the remaining gap, so many off-route actions
+stay underestimated for a long time, and the greedy argmin keeps trying them. In effect, the
+optimistic start keeps the agent exploring long after the exploration function (N_e = 1) has stopped.
+A smaller α makes this period longer. Without slips, α = 1 is exact (the update sets Q to its target),
+so it is the fastest here. With slips it would copy every unlucky sample, which is the trade-off
+behind the default; this still has to be measured with slips. This is the expected price of
+model-free learning that the comparison with ADP is meant to show: Q-learning needs very little
+computation per step but many more environment steps.

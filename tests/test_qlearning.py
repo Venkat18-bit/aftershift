@@ -1,10 +1,17 @@
 """Tests for the Q-learning baseline (agents/qlearning.py)."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from agents.base import ACTIONS, Observation, Transition
 from agents.qlearning import QLearningAgent, decaying_alpha
+from sim.grid import GridWorld
+from sim.maps.loader import load_map, map_from_data, shortest_route_cost
 
 # Two hand-made states with no doors in view: plain keys are (cell, ()).
 C0, C1 = (1, 1), (1, 2)
@@ -142,6 +149,89 @@ def test_log_counts_and_aligned_per_step_times():
     assert np.allclose(log["total_step_time"], log["decision_time"] + log["update_time_step"])
     assert log["decision_time"][-1] == 0.0             # the last step had no act()
     assert np.all(log["update_time_step"] > 0)
+
+
+# ---------- on GridWorld: correctness (team plan: "Q-learning solves a tiny maze") ----------
+
+def run_episode(env, agent):
+    """One episode: reset both, then act / step / observe until done. Returns the total cost.
+    (Local helper until experiments/runner.py exists; same as in tests/test_adp_agent.py.)"""
+    obs = env.reset()
+    agent.reset(obs)
+    total, done = 0.0, False
+    while not done:
+        tr = env.step(agent.act(obs))
+        agent.observe(tr)
+        obs, total, done = tr.observation, total + tr.cost, tr.done
+    return total
+
+
+# A tiny maze with a dead end on the left: S -> right x3 -> down x2 -> left = 6 moves.
+TINY = {
+    "name": "tiny_maze",
+    "size": [5, 6],
+    "grid": ["######",
+             "#S...#",
+             "#.##.#",
+             "#.#G.#",
+             "######"],
+    "doors": {},
+}
+
+
+def test_solves_a_tiny_maze(monkeypatch):
+    # The real simulator, given the tiny map instead of a file from sim/maps/.
+    monkeypatch.setattr("sim.grid.load_map", lambda name: map_from_data(TINY))
+    m = map_from_data(TINY)
+    optimal = shortest_route_cost(m.grid, m.start, m.goal)
+    assert optimal == 6
+    env, agent = GridWorld("tiny_maze"), QLearningAgent(n_e=1)
+    costs = [run_episode(env, agent) for _ in range(60)]
+    assert costs[0] > optimal                          # first episode explores
+    assert costs[-5:] == [optimal] * 5                 # then takes the shortest route and keeps it
+
+
+def test_reaches_optimal_cost_on_map1_and_stays():
+    m = load_map("map1_corridors")
+    optimal = shortest_route_cost(m.grid, m.start, m.goal)   # 12; BFS until Jimil's A* oracle exists
+    env, agent = GridWorld("map1_corridors"), QLearningAgent(n_e=1)
+    # 200 episodes: measured, Q-learning (alpha = 0.5, no slips) is at 12 from episode 149 on.
+    costs = [run_episode(env, agent) for _ in range(200)]
+    assert costs[0] > optimal
+    assert costs[-20:] == [optimal] * 20
+
+
+# ---------- reproducibility ----------
+
+def costs_and_counts(map_name, door_memory, episodes, seed=7):
+    """Episode costs and log counts with slips (p = 0.1), so the seed really matters."""
+    env = GridWorld(map_name, slip_prob=0.1, seed=seed)
+    agent = QLearningAgent(n_e=1, door_memory=door_memory)
+    costs = [run_episode(env, agent) for _ in range(episodes)]
+    log = agent.log()
+    return costs, {k: log[k] for k in COUNT_KEYS}      # times are wall-clock: excluded
+
+
+@pytest.mark.parametrize("door_memory", [False, True])
+def test_same_seed_same_parameters_same_run(door_memory):
+    first = costs_and_counts("map2_offices", door_memory, 10)
+    assert first == costs_and_counts("map2_offices", door_memory, 10)
+    assert first != costs_and_counts("map2_offices", door_memory, 10, seed=8)  # the seed is used
+
+
+def test_reproducible_across_processes_with_different_string_hashing():
+    # Within one process string hashes never change, so the test above cannot catch set-order
+    # bugs. Here two fresh Python processes use different hash seeds and must still agree.
+    code = ("from tests.test_qlearning import costs_and_counts; "
+            "print(costs_and_counts('map1_corridors', True, 6))")
+    root = Path(__file__).resolve().parents[1]
+    outputs = []
+    for hash_seed in ("1", "2"):
+        env = {**os.environ, "PYTHONHASHSEED": hash_seed}
+        result = subprocess.run([sys.executable, "-c", code], cwd=root, env=env,
+                                capture_output=True, text=True, check=True)
+        outputs.append(result.stdout)
+    assert outputs[0] == outputs[1] and outputs[0].strip()
 
 
 # ---------- parameters ----------

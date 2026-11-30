@@ -1,9 +1,9 @@
 """Q-learning baseline (Watkins and Dayan 1992; AIMA Ch. 22), same state representation as ADP.
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
-Status: in progress. Built so far: the update rule (cost version), goal/timeout handling, the
-learning-rate schedules, the action choice with ADP's exploration function, and log().
-Next: correctness and reproducibility tests on GridWorld.
+Status: core done: the update rule (cost version), goal/timeout handling, the learning-rate
+schedules, the action choice with ADP's exploration function, and log(). Tested on GridWorld
+(tiny maze, map1 optimal cost, reproducibility across processes): tests/test_qlearning.py.
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Q-learning is MODEL-FREE: unlike ADP it never estimates P(s'|s,a) and never runs value iteration.
