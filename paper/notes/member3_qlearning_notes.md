@@ -12,3 +12,44 @@ agents use. A plain state is the robot's cell plus the doors it can see now; a d
 the last status in which the robot saw each door, kept across episodes. Moving the code did not change
 ADP: episode costs and logged counts were identical before and after (30 episodes, both versions,
 two maps).
+
+## Q-learning update (cost version), goal and timeout, action choice
+**Equations (AIMA Ch. 22 Q-learning, adapted to costs):**
+- AIMA: Q(s,a) ← Q(s,a) + α·[r + γ·max_a′ Q(s′,a′) − Q(s,a)].
+- Cost version: N(s,a) ← N(s,a) + 1;  Q(s,a) ← Q(s,a) + α·[c + γ·min_a′ Q(s′,a′) − Q(s,a)],
+  with target c alone when s′ is the goal. A timeout is not terminal.
+- Learning rate: fixed α, or AIMA's decaying α(N) = 60/(59 + N(s,a)).
+- Action: a = argmin_a f(Q(s,a), N(s,a)), with f(q,n) = c⁺ if n < N_e else q (the same f as ADP).
+  Ties go to the first action in the fixed order (up, down, left, right). Q starts at 0.
+
+Q-learning (Watkins & Dayan 1992; Russell & Norvig 2021, Ch. 22) is model-free. Instead of learning
+transition probabilities and solving them by value iteration, it keeps one estimate Q(s,a) per
+state–action pair. After every step it moves that estimate a fraction α towards the one-step target:
+the cost just paid plus the estimated cost of the best next action. Because our task minimises cost,
+the book's reward becomes a cost and its maximum becomes a minimum. Only reaching the goal ends the
+future: a step into the goal has target c alone. An episode cut off by the step limit is not treated
+as terminal. The limit belongs to the experiment, not to the cell where the robot stopped, and
+treating it as terminal would give that cell a cost-to-go of zero, making it look as good as the goal.
+
+For a fair comparison, Q-learning chooses actions with the same exploration function as ADP: an action
+tried fewer than N_e times is valued at the optimistic constant c⁺ = 0. As in AIMA's Q-learning agent,
+f is used only to choose the action, while the update uses the plain minimum over Q. (ADP applies f
+inside value iteration.) Q values start at 0, below any true cost, so unvisited states look cheap and
+this optimism spreads backwards through the updates. Both agents use the same state representation.
+
+**Design decisions.**
+- **Fixed or decaying learning rate.** With a fixed α, Q is an exponentially recency-weighted average of
+  its targets (the k-th most recent target has weight α(1−α)ᵏ). It keeps following a building that
+  changes, but it never settles completely, so with slips it stays somewhat noisy. AIMA's decaying
+  α(N) = 60/(59+N) meets the conditions Σα = ∞, Σα² < ∞, under which Q-learning converges in a
+  stationary world. After many visits in Phase 1, however, α is small, so a change is learned slowly,
+  much like plain ADP's counts. Fixed α is the default; the decaying schedule is available for comparison.
+- **Default α = 0.5 (a proposal; its effect is to be measured).** For a fixed α, the number of visits
+  needed to move 90% of the way to a new value is ln 0.1 / ln(1−α): about 3 for α = 0.5, 10 for 0.2
+  and 22 for 0.1. With slips, the steady-state variance of Q is about α/(2−α) times the variance of
+  the targets: about 1/3 for α = 0.5 and 1/19 for 0.1. Without slips, α = 1 would be exact, but with
+  slips it would copy every unlucky sample. α = 0.5 adapts within a few visits and still averages out
+  part of the noise. The values 0.1, 0.2 and 1.0 are candidates to test, not results.
+- **Learning about the chosen action.** After a slip the robot moved sideways, but the update is made for
+  the action the agent chose, because that is the only thing it controls. The learned Q values
+  therefore include the effect of slips, just as ADP's learned transition probabilities do.
