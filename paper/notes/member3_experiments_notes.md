@@ -196,6 +196,9 @@ Each tuned value has 6 × 3 = 18 runs.
    over Phase 2 because the core tests have one door change.
 3. **Ties go to the smaller value** (means equal to within 1e-9).
 4. If every value is rejected, nothing is chosen: the placeholder stays and the case goes to the team.
+   A group in which some value has no runs at all is skipped as "not run yet" rather than choosing
+   among the rest, so a stage that has not been run (e.g. λ = 0.99 before stage 2) can never shrink
+   the grid. Runs that are only partly missing are covered by step 1 (the value is rejected).
 5. **Two stages for recency:** N_e is chosen first at λ = 0.95. Then λ = 0.95 and λ = 0.99 are compared
    at that N_e with the same rule, so a tie keeps 0.95.
 
