@@ -1,8 +1,12 @@
 """A* search (AIMA Ch. 3; Hart, Nilsson and Raphael 1968) and the oracle built on it.
 
 Owner: Jimil Patel (Member 1)
-Status: step 1 of the Member-1 plan -- A* search and the oracle (the best possible route cost on the
-CURRENT TRUE map, team plan section 3). The A* replanning agent is added in a later step.
+Contents:
+  * A* search and the oracle (the best possible route cost on the CURRENT TRUE map, team plan
+    section 3) -- used by the runner and metrics through experiments/oracle.py.
+  * DoorBelief -- what an agent believes about the doors (shared by A* replanning, LRTA*, LSS-LRTA*).
+  * AStarReplanAgent -- the base comparison for LRTA* / LSS-LRTA*: A* replanning from scratch on
+    the agent's current belief of the map.
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 A* in one paragraph (AIMA 4th ed., Section 3.5.2). A* is best-first search ordered by
@@ -31,7 +35,9 @@ counter), so every search is exactly reproducible -- no sets are ever iterated.
 import heapq
 from functools import lru_cache
 
-from agents.base import ACTIONS
+import numpy as np
+
+from agents.base import ACTIONS, Agent
 from sim.maps.loader import WALL
 
 Cell = tuple[int, int]
@@ -213,3 +219,169 @@ def oracle_cost_to_go(map_data, door_states, cost=1.0):
     """
     grid, _, goal, doors = _key(map_data, door_states)
     return _cost_to_go(grid, goal, doors, float(cost))
+
+
+# ---------- what an agent believes about the doors ----------
+
+class DoorBelief:
+    """The map as an agent believes it to be (team plan section 3, "Who knows what").
+
+    An agent is given the fixed LAYOUT by the runner (map_data: walls, start, goal, door cells and
+    the map file's starting door states). It is NOT given the live door states. So its belief is:
+
+        believed_open[d] = the state of door d the LAST time the agent saw it,
+                           or the map file's starting state if it has never seen d.
+
+    The robot sees only doors in its own cell or its 4 neighbouring cells (obs.adjacent_doors), so
+    a door far away can be believed open while it is in fact closed, or the reverse. That stale
+    belief is exactly what the disruption experiments measure.
+
+    Shared by AStarReplanAgent, LRTAStarAgent and LSSLRTAStarAgent, so all three plan on the same
+    information.
+    """
+
+    def __init__(self, map_data):
+        self.grid = map_data.grid
+        self.start = map_data.start
+        self.goal = map_data.goal
+        ids = sorted(map_data.doors)                       # canonical order, as in sim/grid.py
+        self.door_cell = {d: map_data.doors[d].cell for d in ids}
+        self.believed_open = {d: map_data.doors[d].initially_open for d in ids}
+        self.changes = 0                                   # how many times a belief was corrected
+
+    def update(self, observation) -> bool:
+        """Overwrite the belief with the doors visible now. Returns True if any belief changed."""
+        changed = False
+        for d, is_open in observation.adjacent_doors.items():
+            if self.believed_open[d] != is_open:
+                self.believed_open[d] = is_open
+                self.changes += 1
+                changed = True
+        return changed
+
+    def blocked(self) -> frozenset:
+        """Cells of the doors believed closed (only used for membership tests, never iterated)."""
+        return frozenset(self.door_cell[d] for d, is_open in self.believed_open.items() if not is_open)
+
+    def passable(self, cell) -> bool:
+        return passable(self.grid, cell, self.blocked())
+
+    def neighbours(self, cell):
+        """Believed-passable neighbours of `cell` as (action, cell) pairs, in ACTIONS order."""
+        return neighbours(self.grid, cell, self.blocked())
+
+
+# ---------- A* replanning agent (base comparison for LRTA* and LSS-LRTA*) ----------
+
+class AStarReplanAgent(Agent):
+    """A* replanning FROM SCRATCH on the agent's current belief of the map (team plan section 4,
+    Member 1 "Comparisons": both LRTA* variants vs A* replanning from scratch).
+
+    Behaviour:
+      * It plans a complete route from its cell to G with A* (Manhattan heuristic) on its belief.
+      * It follows that route, one move per act().
+      * It throws the route away and plans again FROM SCRATCH (nothing is reused between plans)
+        when (a) a new episode starts, (b) an observation changes its belief about a door (e.g. it
+        arrives next to a door on its route and sees it closed), or (c) the robot is no longer on
+        the route (a slip moved it sideways).
+    Doors next to the robot are always visible before it moves, so it never bumps into a closed
+    door on purpose; only a slip can make it bump.
+
+    It learns nothing except door states: all planning effort is repeated every time. That is the
+    contrast with LRTA* / LSS-LRTA*, which spend little effort per move but keep what they learn in
+    their H table.
+
+    Parameters
+        map_data -- MapData from the runner (layout only)
+        cost     -- move cost c used for planning (the configs use 1.0, as GridWorld)
+    """
+
+    name = "astar_replan"
+
+    def __init__(self, map_data, cost=1.0):
+        if cost <= 0:
+            raise ValueError(f"cost must be > 0, got {cost}")
+        self.cost = float(cost)
+        self.belief = DoorBelief(map_data)
+        self._plan = None          # cells from where the plan was made to G (None: no plan)
+        self._pos = 0              # index of the robot's cell in _plan
+        self._pending = "episode"  # reason the next act() must replan; None = keep following
+        # Counters over the agent's whole life (all episodes).
+        self._replans = {"episode": 0, "door": 0, "off_path": 0}
+        self._expansions = []      # A* expansions of every plan, in order
+        self._no_path = 0
+
+    # ----- Agent interface -----
+
+    def reset(self, observation):
+        self.belief.update(observation)
+        self._plan = None
+        self._pending = "episode"
+
+    def act(self, observation):
+        cell = observation.cell
+        if self._pending is None and not self._on_plan(cell):
+            self._pending = "off_path"
+        if self._pending is not None:
+            self._replan(cell, self._pending)
+            self._pending = None
+        return _action_to(cell, self._plan[self._pos + 1])
+
+    def observe(self, transition):
+        if self.belief.update(transition.observation):
+            self._pending = "door"           # belief changed: the old route may be wrong
+        elif self._on_plan(transition.prev_cell) and transition.new_cell == self._plan[self._pos + 1]:
+            self._pos += 1                   # moved as planned
+        # Otherwise (a slip or a bump) act() finds the robot off the route and replans.
+
+    def log(self):
+        """Algorithm internals as a plain dict of names -> numbers or NumPy arrays (whole life)."""
+        exp = np.array(self._expansions, dtype=float)
+        return {
+            "replans": int(sum(self._replans.values())),
+            "replans_episode": self._replans["episode"],
+            "replans_door": self._replans["door"],
+            "replans_off_path": self._replans["off_path"],
+            "expansions_total": float(exp.sum()),
+            "expansions_mean": float(exp.mean()) if len(exp) else 0.0,
+            "no_path": self._no_path,
+            "door_belief_changes": self.belief.changes,
+            "plan_expansions": exp,          # one entry per plan
+        }
+
+    # ----- helpers -----
+
+    def _on_plan(self, cell):
+        """True if the robot is at the current position of its plan and the plan goes on."""
+        return (self._plan is not None and self._pos + 1 < len(self._plan)
+                and self._plan[self._pos] == cell)
+
+    def _replan(self, cell, reason):
+        """Plan from scratch with A* on the current belief."""
+        self._replans[reason] += 1
+        path, _, expansions = astar(self.belief.grid, cell, self.belief.goal,
+                                    self.belief.blocked(), self.cost)
+        self._expansions.append(expansions)
+        if path is None:
+            # The belief says G is cut off. This cannot happen on our maps (G is reachable with
+            # every door closed), but if it did, the agent assumes the doors it cannot see now are
+            # open (the optimistic "freespace assumption" of Koenig and Sun 2009) and plans again,
+            # so it never gets stuck.
+            self._no_path += 1
+            for d in self.belief.believed_open:
+                if manhattan(self.belief.door_cell[d], cell) > 1:
+                    self.belief.believed_open[d] = True
+            path, _, expansions = astar(self.belief.grid, cell, self.belief.goal,
+                                        self.belief.blocked(), self.cost)
+            self._expansions.append(expansions)
+        self._plan = path
+        self._pos = 0
+
+
+def _action_to(cell, nxt):
+    """The action that moves from `cell` to the neighbouring cell `nxt`."""
+    d = (nxt[0] - cell[0], nxt[1] - cell[1])
+    for a in ACTIONS:
+        if MOVES[a] == d:
+            return a
+    raise ValueError(f"{nxt} is not a neighbour of {cell}")
