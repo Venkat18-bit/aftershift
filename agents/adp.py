@@ -13,6 +13,10 @@ States and actions can be any hashable labels (strings, tuples, ...), so the gen
 uses the shared interface in agents/base.py; it still never imports sim/grid.py or reads the map.
 """
 
+import time
+
+import numpy as np
+
 from agents.base import ACTIONS, Agent
 
 
@@ -97,6 +101,10 @@ class TransitionModel:
     def states(self):
         """Every state the model has seen (as a start state or as a result), in first-seen order."""
         return list(self._states)
+
+    def pair_counts(self):
+        """N(s, a) for every tried (s, a) pair, in first-tried order (for logging)."""
+        return list(self._n_sa.values())
 
 
 def q_value(model, U, s, a, gamma=1.0):
@@ -321,7 +329,13 @@ class ADPAgent(Agent):
         self._state = None        # current state key
         self._steps = 0           # steps observed, over all episodes
         self._vi_runs = 0
+        self._vi_runs_triggered = 0   # extra runs, outside the vi_every schedule (block / door change)
+        self._vi_capped = 0           # runs stopped by max_sweeps instead of converging
         self._total_sweeps = 0
+        # Per-step timing (perf_counter seconds), one entry per observed step, all the same length:
+        self._pending_decision = 0.0  # time of the last act(), waiting for its observe()
+        self._decision_time = []      # time in act() only
+        self._vi_time_step = []       # time of the value-iteration run in that step's observe(), else 0
 
     # ---------- state keys ----------
 
@@ -342,35 +356,67 @@ class ADPAgent(Agent):
         return changed
 
     def _see(self, obs):
-        """Update the memory, compute the state key, and note it as a goal if at_goal."""
-        self._remember(obs)
+        """Update the memory, compute the state key, and note it as a goal if at_goal.
+        Returns (state, door_changed)."""
+        changed = self._remember(obs)
         s = self.state_key(obs)
         if obs.at_goal:
             self._goals[s] = None
-        return s
+        return s, changed
 
     # ---------- the Agent interface ----------
 
     def reset(self, observation):
         """Start of an episode. The model, values, goals and door memory are all KEPT."""
-        self._state = self._see(observation)
+        self._state, _ = self._see(observation)
 
     def act(self, observation):
         """a = argmin over ACTIONS of f(Q(s, a), N(s, a)); ties go to the first in ACTIONS.
         A brand-new state has every action untried, so it gets ACTIONS[0] at value c+."""
+        t0 = time.perf_counter()
         if self._state is None:                     # act() before reset(): be safe
-            self._state = self._see(observation)
+            self._state, _ = self._see(observation)
         a, _ = best_action(self.model, self.U, self._state, ACTIONS, self.gamma, self._f)
+        self._pending_decision = time.perf_counter() - t0
         return a
 
     def observe(self, transition):
-        """Learn from one step: record (s, a, s', cost), then replan every vi_every steps."""
-        s_next = self._see(transition.observation)
-        self.model.record(self._state, transition.action, s_next, transition.cost)
+        """Learn from one step: record (s, a, s', cost), then replan.
+
+        Value iteration runs every vi_every steps (the schedule), and also IMMEDIATELY on a surprise:
+          - a SURPRISING OUTCOME: the action had been tried here before (N(s, a) > 0) but led to an
+            s' the model had never seen for it (P(s'|s, a) was 0), e.g. a known route is now
+            blocked, or a blocked door now lets the robot through; or
+          - a door is seen in a status different from the remembered one.
+        A rerun then spreads the new information backwards now, instead of up to vi_every - 1 steps
+        later. Why not "every blocked move": during exploration every first bump into a wall is a
+        block, which made about half of all runs triggered and doubled the planning time, with
+        almost no change in episode costs (measured on map1/map2, one seed). A first try (N = 0) is
+        exploration, not a surprise. This rule uses no map knowledge and no wall/door labels.
+        Extra runs are counted (vi_runs_triggered) so their value can be checked. They cannot fix
+        count mixing in plain ADP (one new outcome among many old ones barely changes Q), and right
+        after a door-memory change the new states have no data yet, so there they help little.
+        """
+        s_next, door_changed = self._see(transition.observation)
+        s, a = self._state, transition.action
+        surprising_outcome = self.model.tried(s, a) > 0 and self.model.prob(s, a, s_next) == 0.0
+        self.model.record(s, a, s_next, transition.cost)
         self._state = s_next
         self._steps += 1
-        if self._steps % self.vi_every == 0:
+
+        scheduled = self._steps % self.vi_every == 0
+        surprise = surprising_outcome or door_changed
+        vi_time = 0.0
+        if scheduled or surprise:
+            t0 = time.perf_counter()
             self._replan()
+            vi_time = time.perf_counter() - t0
+            if not scheduled:
+                self._vi_runs_triggered += 1
+
+        self._decision_time.append(self._pending_decision)
+        self._vi_time_step.append(vi_time)
+        self._pending_decision = 0.0                 # 0 if the next observe() has no act() before it
 
     def _replan(self):
         """U+ = value iteration on the learned model, with the exploration function inside."""
@@ -379,6 +425,8 @@ class ADPAgent(Agent):
                                          actions=lambda s: ACTIONS, exploration=self._f)
         self._vi_runs += 1
         self._total_sweeps += sweeps
+        if sweeps >= self.max_sweeps:   # may also count a run that converged on exactly the last sweep
+            self._vi_capped += 1
 
     # ---------- read-only views for tests, logging and the dashboard ----------
 
@@ -396,6 +444,32 @@ class ADPAgent(Agent):
         return list(self._goals)
 
     def log(self):
-        """Algorithm internals as a plain dict (full version, with timing, in the next sub-step)."""
-        return {"vi_runs": self._vi_runs, "total_sweeps": self._total_sweeps,
-                "model_states": len(self.model.states()), "goal_states": len(self._goals)}
+        """Algorithm internals as a plain dict of names -> numbers or NumPy arrays, over the agent's
+        whole life (all episodes). The exact logging format is defined later by logging_utils/.
+
+        Timing (per observed step, all arrays the same length):
+            decision_time   -- seconds in act() only
+            vi_time_step    -- seconds of the value-iteration run in that step's observe() (0 if none)
+            total_step_time -- decision_time + vi_time_step
+        FAIRNESS: MCTS plans inside act(), ADP plans inside observe(). Timing only act() would make
+        ADP look unfairly fast, so latency comparisons between agents must use total_step_time.
+        """
+        n = np.array(self.model.pair_counts(), dtype=float)
+        decision = np.array(self._decision_time, dtype=float)
+        vi = np.array(self._vi_time_step, dtype=float)
+        return {
+            "vi_runs": self._vi_runs,
+            "vi_runs_triggered": self._vi_runs_triggered,
+            "vi_capped": self._vi_capped,
+            "total_sweeps": self._total_sweeps,
+            "model_states": len(self.model.states()),
+            "goal_states": len(self._goals),
+            "pairs_tried": len(n),
+            "pairs_under_n_e": int(np.sum(n < self.n_e)),   # tried, but still explored optimistically
+            "n_sa_min": float(n.min()) if len(n) else 0.0,
+            "n_sa_mean": float(n.mean()) if len(n) else 0.0,
+            "n_sa_max": float(n.max()) if len(n) else 0.0,
+            "decision_time": decision,
+            "vi_time_step": vi,
+            "total_step_time": decision + vi,
+        }

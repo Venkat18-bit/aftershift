@@ -1,9 +1,15 @@
 """Tests for ADP on the real GridWorld maps (agents/adp.py). No slips."""
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
 import pytest
 
 from agents.adp import ADPAgent, TransitionModel, value_iteration
-from agents.base import ACTIONS
+from agents.base import ACTIONS, Observation, Transition
 from sim.grid import GridWorld
 from sim.maps.check_maps import door_combination_costs
 from sim.maps.loader import WALL, load_map, shortest_route_cost
@@ -150,3 +156,89 @@ def test_goal_is_learned_from_at_goal_only():
 def test_agent_rejects_bad_vi_every():
     with pytest.raises(ValueError):
         ADPAgent(n_e=1, vi_every=0)
+
+
+# ---------- replanning triggers, log(), reproducibility ----------
+
+COUNT_KEYS = ["vi_runs", "vi_runs_triggered", "vi_capped", "total_sweeps", "model_states",
+              "goal_states", "pairs_tried", "pairs_under_n_e", "n_sa_min", "n_sa_mean", "n_sa_max"]
+TIME_KEYS = ["decision_time", "vi_time_step", "total_step_time"]
+
+
+def test_wall_bumps_do_not_trigger_a_replan():
+    # A first bump (N = 0) is exploration; a repeated bump is the outcome already in the model.
+    env, agent = GridWorld("map1_corridors"), ADPAgent(n_e=1, vi_every=10_000)
+    drive(env, agent, ["left", "left", "up", "up"])      # (7, 0) is a wall; then a normal move
+    assert agent.log()["vi_runs_triggered"] == 0
+
+
+def fake_step(prev, action, new, cost, blocked=None):
+    """A hand-made Transition with no doors in view (plain-ADP keys stay (cell, ()))."""
+    obs = Observation(cell=new, adjacent_doors={}, at_goal=False)
+    return Transition(prev_cell=prev, action=action, new_cell=new, cost=cost, blocked=blocked,
+                      slipped=False, observation=obs, done=False)
+
+
+def test_surprising_outcome_triggers_a_replan():
+    agent = ADPAgent(n_e=1, vi_every=10_000)
+    start = Observation(cell=(1, 1), adjacent_doors={}, at_goal=False)
+    agent.reset(start)
+    agent.observe(fake_step((1, 1), "right", (1, 2), 1.0))          # learned: right -> (1, 2)
+    assert agent.log()["vi_runs_triggered"] == 0                    # first try: not a surprise
+    agent.reset(start)
+    agent.observe(fake_step((1, 1), "right", (1, 2), 1.0))          # same outcome again
+    assert agent.log()["vi_runs_triggered"] == 0
+    agent.reset(start)
+    agent.observe(fake_step((1, 1), "right", (1, 1), 2.0, "door"))  # now blocked: never seen before
+    assert agent.log()["vi_runs_triggered"] == 1
+
+
+def test_door_change_triggers_a_replan():
+    # vi_every is huge, so every run counted here is a trigger, not the schedule.
+    env, agent = GridWorld("map1_corridors"), ADPAgent(n_e=1, vi_every=10_000)
+    drive(env, agent, ["right"] * 5)                     # sees A open: first sighting, no change
+    assert agent.log()["vi_runs_triggered"] == 0
+    env.set_door("A", False)
+    drive(env, agent, ["right"] * 5)                     # sees A closed: differs from memory
+    assert agent.log()["vi_runs_triggered"] == 1
+
+
+def test_log_has_counts_and_aligned_per_step_times():
+    env, agent = GridWorld("map1_corridors"), ADPAgent(n_e=1)
+    run_episode(env, agent)
+    log = agent.log()
+    assert set(log) == set(COUNT_KEYS) | set(TIME_KEYS)
+    assert all(isinstance(log[k], (int, float)) for k in COUNT_KEYS)
+    steps = len(log["decision_time"])
+    assert steps > 0 and all(isinstance(log[k], np.ndarray) and len(log[k]) == steps for k in TIME_KEYS)
+    # Fairness: total step time includes planning done in observe(), not just act().
+    assert np.allclose(log["total_step_time"], log["decision_time"] + log["vi_time_step"])
+    assert np.count_nonzero(log["vi_time_step"]) == log["vi_runs"]   # one entry per VI run
+    assert log["pairs_tried"] > 0 and log["goal_states"] == 1
+
+
+def counts_and_costs(map_name, door_memory, episodes):
+    env, agent = GridWorld(map_name, seed=7), ADPAgent(n_e=1, door_memory=door_memory)
+    costs = [run_episode(env, agent) for _ in range(episodes)]
+    log = agent.log()
+    return costs, {k: log[k] for k in COUNT_KEYS}      # times are wall-clock: excluded
+
+
+@pytest.mark.parametrize("door_memory", [False, True])
+def test_same_seed_same_parameters_same_run(door_memory):
+    assert counts_and_costs("map2_offices", door_memory, 10) == counts_and_costs("map2_offices", door_memory, 10)
+
+
+def test_reproducible_across_processes_with_different_string_hashing():
+    # Within one process string hashes never change, so the test above cannot catch set-order
+    # bugs. Here two fresh Python processes use different hash seeds and must still agree.
+    code = ("from tests.test_adp_agent import counts_and_costs; "
+            "print(counts_and_costs('map1_corridors', True, 6))")
+    root = Path(__file__).resolve().parents[1]
+    outputs = []
+    for hash_seed in ("1", "2"):
+        env = {**os.environ, "PYTHONHASHSEED": hash_seed}
+        result = subprocess.run([sys.executable, "-c", code], cwd=root, env=env,
+                                capture_output=True, text=True, check=True)
+        outputs.append(result.stdout)
+    assert outputs[0] == outputs[1] and outputs[0].strip()

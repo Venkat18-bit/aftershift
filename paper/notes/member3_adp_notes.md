@@ -86,6 +86,21 @@ now. Door-memory ADP also remembers the last-seen status of every door, across e
 robot sees a door in a new status, all of its states are new, with no counts, and the experience from
 before and after a change is learned separately.
 
+## ADP agent: replanning on surprises, logging and timing
+**Rule:** replan when (steps mod k = 0), or when a surprise happens. A surprise is either:
+- N(s,a) > 0 and P̂(s′|s,a) = 0 just before recording, or
+- a door is seen with a status different from the remembered one.
+
+**Latency:** total step time = time in act() + time of value iteration in that step's observe().
+
+Besides its regular schedule, the agent replans immediately after a surprise. A surprise is either an
+outcome its model gives probability zero for an action it has already tried (for example, a known
+route is suddenly blocked, or a blocked door now lets it through), or a door seen in a different
+status from the one remembered. First tries are exploration, not surprises. For every run the agent
+logs the number of value-iteration runs (scheduled and triggered), the sweeps, the model size, the
+exploration counts N(s,a), and the time per step. The time per step includes the planning done
+after each move, not only the action choice.
+
 ## Design decisions
 - **γ = 1 (no discounting).** Each episode ends at the goal G, all move costs are positive and G is
   reachable (the map validator guarantees this even with every door closed). This is an episodic
@@ -133,4 +148,16 @@ before and after a change is learned separately.
   once the robot has been observed there with at_goal = True. Until then, the optimistic value 0 of
   unknown states plays the same role.
 - **Door memory is kept in both versions** (only the door-memory key uses it), so both can detect
-  "a door differs from what was last seen". Next sub-step: replan immediately when that happens.
+  "a door differs from what was last seen".
+- **Replan on surprises, not on every blocked move.** The first rule tried was "replan after any blocked
+  move". During exploration every first bump into a wall is a blocked move. In a smoke run (one seed,
+  N_e = 1, 30 episodes on map1 and map2) about half of all value-iteration runs were triggered this
+  way, and the planning time roughly doubled, with almost no change in episode costs. So a replan is
+  triggered only by an outcome the model gave probability zero for an action already tried, or by a
+  changed door. This needs no map knowledge and no wall/door labels. Extra runs are counted
+  separately, so we can check how much they help after a change.
+- **Fairness in timing: latency includes planning.** MCTS plans inside act(), but ADP plans inside
+  observe() (value iteration after the move). Timing only act() would make ADP look unfairly fast in
+  the equal-computation comparison. The agent therefore logs, per step, decision_time (act only),
+  vi_time_step (value iteration in that step's observe, 0 if none), and total_step_time (both), and
+  latency comparisons between agents use total_step_time.
