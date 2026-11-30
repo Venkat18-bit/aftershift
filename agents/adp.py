@@ -1,8 +1,8 @@
 """Active ADP with an exploration function (AIMA Ch. 22): plain, door-memory and recency-weighted versions.
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
-Status: in progress. Built so far: the learned model (TransitionModel), value iteration,
-best_action, the exploration function and the ADPAgent core (plain and door-memory).
+Status: in progress. Built so far: the learned model (TransitionModel, optionally recency-weighted),
+value iteration, best_action, the exploration function and the ADPAgent (plain, door-memory, recency).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes ADP with rewards that are MAXIMISED.
@@ -301,7 +301,7 @@ def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
 
 
 class ADPAgent(Agent):
-    """Active ADP agent on GridWorld (AIMA Ch. 22), COST VERSION, plain or door-memory.
+    """Active ADP agent on GridWorld (AIMA Ch. 22), COST VERSION: plain, door-memory or recency-weighted.
 
     Each step:
         1. act:     a = argmin_a f(Q(s, a), N(s, a))  over ACTIONS        (best_action)
@@ -337,21 +337,45 @@ class ADPAgent(Agent):
                        stale (by at most k - 1 steps); N(s, a) is read live inside f.
         door_memory -- False: plain ADP; True: door-memory ADP
         max_sweeps  -- cap per value-iteration run (see "bounded" above)
+        decay       -- None: plain counts. lambda in (0, 1): recency-weighted ADP ("adp_recency"),
+                       the plain state key with per-pair decayed counts (see TransitionModel).
+                       Team plan range 0.95-0.99.
+
+    Recency-weighted ADP (third version, team plan section 4): same state key as plain ADP, but
+    each update first multiplies that pair's old N(s,a), N(s,a,s') and cost total by lambda, so a
+    changed outcome takes over after a few tries instead of having to outnumber all old ones.
+    Two restrictions, both checked:
+      - not combined with door_memory: the plan has three versions, not a fourth mixed one;
+      - N_e < 1/(1 - lambda): decayed counts never exceed 1/(1 - lambda), so a larger N_e would keep
+        every action optimistic forever. Below that, reaching N_e takes a few more tries than
+        N_e itself, because N after k tries is (1 - lambda^k)/(1 - lambda) < k.
     """
 
-    def __init__(self, n_e, c_plus=0.0, gamma=1.0, vi_every=5, door_memory=False, max_sweeps=1000):
+    def __init__(self, n_e, c_plus=0.0, gamma=1.0, vi_every=5, door_memory=False, max_sweeps=1000,
+                 decay=None):
         if vi_every < 1:
             raise ValueError(f"vi_every must be >= 1, got {vi_every}")
+        if decay is not None:
+            if door_memory:
+                raise ValueError("decay is for recency-weighted ADP; do not combine it with door_memory")
+            # N_e >= 1/(1 - lambda) <=> N_e * (1 - lambda) >= 1 (written this way to avoid dividing).
+            if 0 < decay < 1 and n_e * (1 - decay) >= 1:
+                raise ValueError(f"n_e must be < 1/(1 - decay) = {1 / (1 - decay):.3g}, got {n_e}: "
+                                 "decayed counts would never reach N_e")
         self.n_e = n_e
         self.c_plus = c_plus
         self.gamma = gamma
         self.vi_every = int(vi_every)
         self.door_memory = bool(door_memory)
         self.max_sweeps = int(max_sweeps)
-        self.name = "adp_door_memory" if self.door_memory else "adp_plain"
+        self.decay = decay
+        if decay is not None:
+            self.name = "adp_recency"
+        else:
+            self.name = "adp_door_memory" if self.door_memory else "adp_plain"
 
         self._f = exploration_function(n_e, c_plus)   # validates n_e and c_plus
-        self.model = TransitionModel()
+        self.model = TransitionModel(decay)           # validates decay
         self.U = {}               # values from the last value-iteration run (empty = all 0)
         self._goals = {}          # ordered set of goal states, learned from obs.at_goal
         self._keys = StateKeys(door_memory)   # state keys + door memory (agents/state_keys.py,

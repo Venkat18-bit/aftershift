@@ -180,3 +180,40 @@ with a before/after snapshot of plain and door-memory runs, which are identical)
 
 Example (λ = 0.5; outcomes x, x, y at costs 1, 1, 3): N = 1.75, N(x) = 0.75, N(y) = 1, C = 3.75, so
 P̂(y) = 0.571 and ĉ = 2.14, against 0.333 and 1.67 with plain counts.
+
+## Recency-weighted ADP agent
+**Equations:** same agent loop and state key as plain ADP, s = (cell, adjacent door statuses), with
+the recency-weighted model above. Constraint: N_e < 1/(1−λ), since N(s,a) after k tries is
+(1−λ^k)/(1−λ) < 1/(1−λ). Exploration still uses f(q, n) = c⁺ if n < N_e, with n the decayed count.
+
+Recency-weighted ADP is the third version of the agent. It keeps plain ADP's state (the robot's cell and
+the doors it can see) and changes only how the model weighs experience: each update of a state–action
+pair first discounts that pair's earlier observations by λ (team plan range 0.95–0.99). After a door
+closes, the new "blocked" outcome therefore takes over after a number of tries set by λ, instead of
+having to outnumber everything observed in Phase 1. It is not combined with door memory, so the three
+versions stay distinct. Because decayed counts never exceed 1/(1−λ), N_e must be smaller than that
+(20 for λ = 0.95), or exploration would never end; reaching N_e also takes slightly more tries than
+with plain counts (with λ = 0.6 and N_e = 2: four tries instead of two, tested). With no decay the agent
+is exactly plain ADP (identical costs and counts, tested), and runs are reproducible across processes.
+
+## Design decision: per-pair decay rather than global time-based decay
+Two ways to apply the decay were compared before implementing.
+- **Per-pair (chosen):** a pair's counts are decayed only when that pair is updated, so the time unit is
+  "tries of that pair": half-life 13.5 tries (λ = 0.95) to 69 tries (λ = 0.99). This is the team plan's
+  wording ("multiply old counts by a decay factor before each update"), adds no bookkeeping, and costs
+  O(outcomes of the pair) per step.
+- **Global, time-based (rejected):** every count fades with time, done lazily (store the last-update
+  time of each pair, apply λ^(t − t_last) when it is read). Per step, λ = 0.95–0.99 gives a half-life of
+  14–69 steps, shorter than one episode on our maps (the optimum alone is 18–36 moves), so the model would be forgotten every
+  episode. Per episode, the half-life is 14–69 episodes, which is sensible. However, scaling a pair's
+  counts and cost total together leaves P̂ and ĉ unchanged, so on a pair that is not revisited global
+  decay changes only N(s,a), and its only effect is through the exploration function. A pair tried n
+  times becomes "under-tried" again after ln(n/N_e)/(−ln λ) episodes, and for n = N_e that is a single
+  episode. In a planning probe (plain ADP, map 2, N_e = 1, one run), 320 of 430 tried pairs had N = 1,
+  so about three quarters of the model would become optimistic again after one episode without a visit.
+  Because the optimism spreads through value iteration, the robot would keep returning to re-try old
+  walls and would never settle on a route. This would help it rediscover a reopened shortcut (H4), but
+  at the price of permanent exploration.
+- **Consequence:** per-pair recency forgets only what the robot revisits. It should help when the
+  current route is blocked (H3), but it does not make the robot revisit an area where a door has
+  reopened (H4); door-memory ADP addresses that case. Under per-pair decay, counts only grow once tried, so it never restarts exploration.
