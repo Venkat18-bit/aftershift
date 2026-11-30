@@ -230,3 +230,50 @@ def test_new_door_memory_state_is_optimistic_again():
 def test_exploration_function_rejects_bad_parameters(kwargs):
     with pytest.raises(ValueError):
         exploration_function(**kwargs)
+
+
+# ---------- recency-weighted counts (TransitionModel(decay=...)) ----------
+
+def test_decayed_counts_and_mean_cost_by_hand():
+    # lambda = 0.5; one pair (s, a) observed three times: x at cost 1, x at cost 1, y at cost 3.
+    #   try 1: N = 1,                 N(x) = 1,                C = 1
+    #   try 2: N = 0.5*1 + 1 = 1.5,   N(x) = 0.5*1 + 1 = 1.5,  C = 0.5*1 + 1 = 1.5
+    #   try 3: N = 0.5*1.5 + 1 = 1.75, N(x) = 0.75, N(y) = 1,  C = 0.5*1.5 + 3 = 3.75
+    m = TransitionModel(decay=0.5)
+    m.record("s", "a", "x", 1.0)
+    m.record("s", "a", "x", 1.0)
+    m.record("s", "a", "y", 3.0)
+    assert m.tried("s", "a") == pytest.approx(1.75)
+    assert m.prob("s", "a", "x") == pytest.approx(0.75 / 1.75)
+    assert m.prob("s", "a", "y") == pytest.approx(1.0 / 1.75)
+    assert sum(m.outcomes("s", "a").values()) == pytest.approx(1.0)
+    assert m.mean_cost("s", "a") == pytest.approx(3.75 / 1.75)   # 2.143; plain counts would give 5/3
+
+
+def test_decay_touches_only_the_pair_being_updated():
+    m = TransitionModel(decay=0.5)
+    m.record("s", "a", "x", 1.0)
+    m.record("s", "a", "x", 1.0)          # (s, a) is now 1.5
+    m.record("s", "b", "y", 2.0)
+    for _ in range(5):
+        m.record("t", "a", "z", 1.0)      # other pairs, even in other states, leave (s, *) alone
+    assert m.tried("s", "a") == pytest.approx(1.5)
+    assert m.tried("s", "b") == 1
+    assert m.mean_cost("s", "b") == 2.0
+
+
+def test_decay_none_is_the_plain_model():
+    plain, none = TransitionModel(), TransitionModel(decay=None)
+    for m in (plain, none):
+        for s_next, c in [("x", 1.0), ("x", 1.0), ("y", 3.0)]:
+            m.record("s", "a", s_next, c)
+    assert none.tried("s", "a") == plain.tried("s", "a") == 3
+    assert isinstance(none.tried("s", "a"), int)                 # plain counts stay ints
+    assert none.outcomes("s", "a") == plain.outcomes("s", "a")
+    assert none.mean_cost("s", "a") == plain.mean_cost("s", "a") == pytest.approx(5 / 3)
+
+
+@pytest.mark.parametrize("decay", [0, 1, 1.5, -0.2])
+def test_bad_decay_rejected(decay):
+    with pytest.raises(ValueError):
+        TransitionModel(decay=decay)

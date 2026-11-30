@@ -1,8 +1,8 @@
 """Active ADP with an exploration function (AIMA Ch. 22): plain, door-memory and recency-weighted versions.
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
-Status: in progress. Built so far: the learned model (TransitionModel), value iteration,
-best_action, the exploration function and the ADPAgent core (plain and door-memory).
+Status: in progress. Built so far: the learned model (TransitionModel, optionally recency-weighted),
+value iteration, best_action, the exploration function and the ADPAgent (plain, door-memory, recency).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes ADP with rewards that are MAXIMISED.
@@ -41,11 +41,29 @@ class TransitionModel:
     So outcome-dependent costs (a blocked move costs c + penalty, a normal move costs c) are still
     handled exactly in expectation.
 
-    Counts are stored as plain numbers (float-friendly), not forced to int, so the later
-    recency-weighted ADP can multiply old counts by a decay factor.
+    RECENCY WEIGHTING (optional, team plan section 4, "recency-weighted ADP"). With decay = lambda,
+    each time a pair (s, a) gets a new observation, its OLD data is first multiplied by lambda:
+
+        N(s, a)     <- lambda * N(s, a)      + 1
+        N(s, a, s') <- lambda * N(s, a, s')  + [s' is the observed result]
+        C(s, a)     <- lambda * C(s, a)      + cost          (C = cost total)
+
+    All three are scaled together. P = N(s,a,s')/N(s,a) and mean_cost = C/N are ratios, so scaling
+    alone changes nothing; only the new observation, which keeps full weight 1, gains influence:
+        mean_cost_new = (lambda * C + cost) / (lambda * N + 1).
+    An observation k tries ago has weight lambda^k (half-life ln 2 / -ln lambda: 13.5 tries at 0.95,
+    69 at 0.99). N(s, a) grows towards 1 / (1 - lambda) (20 at 0.95, 100 at 0.99), so the estimates
+    become exponential moving averages with step size 1/N -> 1 - lambda, like fixed-alpha Q-learning.
+    Only the pair being updated is decayed ("per-pair"): a pair the robot does not revisit keeps its
+    data, and counts never shrink, so this never restarts exploration of old places.
+    Decayed counts stay > 0, so P(s'|s,a) == 0 still means "never observed".
+    decay = None (default): plain counts, exactly the code path and int counts as before.
     """
 
-    def __init__(self):
+    def __init__(self, decay=None):
+        if decay is not None and not 0 < decay < 1:
+            raise ValueError(f"decay must be None or in (0, 1), got {decay}")
+        self.decay = decay
         self._n_sa = {}       # (s, a) -> N(s, a)
         self._n_sas = {}      # (s, a) -> {s' : N(s, a, s')}
         self._cost_sum = {}   # (s, a) -> total cost paid over all N(s, a) tries
@@ -59,6 +77,15 @@ class TransitionModel:
     def record(self, s, a, s_next, cost):
         """Add one observed transition: in state s, action a led to s_next and cost `cost`."""
         key = (s, a)
+        if self.decay is not None and key in self._n_sa:
+            # Recency weighting: shrink this pair's OLD counts and cost total together, before
+            # adding the new observation (so the ratios P and mean_cost stay consistent).
+            lam = self.decay
+            self._n_sa[key] *= lam
+            outcomes = self._n_sas[key]
+            for s_seen in outcomes:
+                outcomes[s_seen] *= lam
+            self._cost_sum[key] *= lam
         self._n_sa[key] = self._n_sa.get(key, 0) + 1
         self._actions_of.setdefault(s, {})[a] = None
         outcomes = self._n_sas.setdefault(key, {})
@@ -68,7 +95,8 @@ class TransitionModel:
         self._states[s_next] = None
 
     def tried(self, s, a):
-        """N(s, a): how many times action a has been tried in state s (0 if never)."""
+        """N(s, a): how many times action a has been tried in state s (0 if never).
+        With decay this is the recency-weighted count, a float."""
         return self._n_sa.get((s, a), 0)
 
     def prob(self, s, a, s_next):
@@ -273,7 +301,7 @@ def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
 
 
 class ADPAgent(Agent):
-    """Active ADP agent on GridWorld (AIMA Ch. 22), COST VERSION, plain or door-memory.
+    """Active ADP agent on GridWorld (AIMA Ch. 22), COST VERSION: plain, door-memory or recency-weighted.
 
     Each step:
         1. act:     a = argmin_a f(Q(s, a), N(s, a))  over ACTIONS        (best_action)
@@ -309,21 +337,45 @@ class ADPAgent(Agent):
                        stale (by at most k - 1 steps); N(s, a) is read live inside f.
         door_memory -- False: plain ADP; True: door-memory ADP
         max_sweeps  -- cap per value-iteration run (see "bounded" above)
+        decay       -- None: plain counts. lambda in (0, 1): recency-weighted ADP ("adp_recency"),
+                       the plain state key with per-pair decayed counts (see TransitionModel).
+                       Team plan range 0.95-0.99.
+
+    Recency-weighted ADP (third version, team plan section 4): same state key as plain ADP, but
+    each update first multiplies that pair's old N(s,a), N(s,a,s') and cost total by lambda, so a
+    changed outcome takes over after a few tries instead of having to outnumber all old ones.
+    Two restrictions, both checked:
+      - not combined with door_memory: the plan has three versions, not a fourth mixed one;
+      - N_e < 1/(1 - lambda): decayed counts never exceed 1/(1 - lambda), so a larger N_e would keep
+        every action optimistic forever. Below that, reaching N_e takes a few more tries than
+        N_e itself, because N after k tries is (1 - lambda^k)/(1 - lambda) < k.
     """
 
-    def __init__(self, n_e, c_plus=0.0, gamma=1.0, vi_every=5, door_memory=False, max_sweeps=1000):
+    def __init__(self, n_e, c_plus=0.0, gamma=1.0, vi_every=5, door_memory=False, max_sweeps=1000,
+                 decay=None):
         if vi_every < 1:
             raise ValueError(f"vi_every must be >= 1, got {vi_every}")
+        if decay is not None:
+            if door_memory:
+                raise ValueError("decay is for recency-weighted ADP; do not combine it with door_memory")
+            # N_e >= 1/(1 - lambda) <=> N_e * (1 - lambda) >= 1 (written this way to avoid dividing).
+            if 0 < decay < 1 and n_e * (1 - decay) >= 1:
+                raise ValueError(f"n_e must be < 1/(1 - decay) = {1 / (1 - decay):.3g}, got {n_e}: "
+                                 "decayed counts would never reach N_e")
         self.n_e = n_e
         self.c_plus = c_plus
         self.gamma = gamma
         self.vi_every = int(vi_every)
         self.door_memory = bool(door_memory)
         self.max_sweeps = int(max_sweeps)
-        self.name = "adp_door_memory" if self.door_memory else "adp_plain"
+        self.decay = decay
+        if decay is not None:
+            self.name = "adp_recency"
+        else:
+            self.name = "adp_door_memory" if self.door_memory else "adp_plain"
 
         self._f = exploration_function(n_e, c_plus)   # validates n_e and c_plus
-        self.model = TransitionModel()
+        self.model = TransitionModel(decay)           # validates decay
         self.U = {}               # values from the last value-iteration run (empty = all 0)
         self._goals = {}          # ordered set of goal states, learned from obs.at_goal
         self._keys = StateKeys(door_memory)   # state keys + door memory (agents/state_keys.py,
