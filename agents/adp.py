@@ -1,7 +1,8 @@
 """Active ADP with an exploration function (AIMA Ch. 22): plain, door-memory and recency-weighted versions.
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
-Status: in progress. Built so far: the learned model (TransitionModel) and value iteration.
+Status: in progress. Built so far: the learned model (TransitionModel), value iteration,
+best_action and the exploration function.
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes ADP with rewards that are MAXIMISED.
@@ -111,6 +112,79 @@ def q_value(model, U, s, a, gamma=1.0):
     return cost + gamma * sum(p * U.get(s_next, 0.0) for s_next, p in model.outcomes(s, a).items())
 
 
+def best_action(model, U, s, candidates, gamma=1.0, exploration=None):
+    """The action with the lowest (exploration-adjusted) Q in state s, and that value:
+
+        a* = argmin_a  f(Q(s, a), N(s, a))      (or argmin_a Q(s, a) if there is no exploration hook)
+
+    Ties go to the FIRST action in `candidates`, because only a strictly lower value replaces the
+    current best. That is why ACTIONS in agents/base.py is a fixed tuple: same order -> same choice
+    in every run. Actions with no usable value (untried and no exploration bonus) are skipped.
+    Returns (None, None) if no candidate is usable.
+    Used both inside value_iteration (the min) and by the agent to choose its move (the argmin).
+    """
+    best_a, best_q = None, None
+    for a in candidates:
+        q = q_value(model, U, s, a, gamma)
+        if exploration is not None:
+            q = exploration(s, a, q, model.tried(s, a))
+        if q is not None and (best_q is None or q < best_q):
+            best_a, best_q = a, q
+    return best_a, best_q
+
+
+def exploration_function(n_e, c_plus=0.0):
+    """The exploration function of active ADP (AIMA Ch. 22), COST VERSION, as a value_iteration hook.
+
+        AIMA:          f(u, n) = R+  if n < N_e,  else u     (maximising: optimistic HIGH reward)
+        COST VERSION:  f(q, n) = c+  if n < N_e,  else q     (minimising: optimistic LOW cost)
+
+    where q = Q(s, a) from the learned model (None if never tried), n = N(s, a), N_e = n_e.
+    An action tried fewer than N_e times is treated as if it cost only c+ in total; after N_e tries
+    the model's real estimate q is used.
+
+    What c+ must be: f replaces the WHOLE Q(s, a) (this move plus all cost to the goal), just as AIMA's
+    R+ is an optimistic estimate of the best reward obtainable from any state. To be optimistic,
+    c+ <= Q*(s, a) for every action. Every move costs at least c > 0 and U* >= 0, so Q* >= c: any c+ in
+    [0, c] is valid. Default c+ = 0: valid whatever c is, and the strongest pull. If c+ were above a
+    real Q, untried actions would look worse than known ones and the agent would stop exploring.
+
+    Because f is used INSIDE value iteration, the optimism spreads: a state with an under-tried
+    action gets U+ = c+, so states that lead to it look cheap too, and the agent is drawn TOWARDS
+    unexplored places (AIMA's U+), not just made to try odd actions where it stands.
+
+    With n_e = 0 the test n < N_e is never true, so f returns q unchanged (None for untried actions,
+    which value_iteration skips): exactly plain value iteration.
+
+    Known failure (hypothesis H3/H4, team plan section 3, NOT a result). Plain ADP's state is
+    (cell, adjacent door statuses). Being next to a reopened door B is a new state with N = 0, so it
+    would be explored, but only if the robot gets there. The cells LEADING towards B see no door, so
+    their states are the same before and after B reopens; they used up N_e in Phase 1, so f returns
+    their real q, whose counts mix many old "B closed" outcomes with few new ones. The route still
+    looks expensive, nothing makes the robot go near B, and the reopened door is rarely noticed.
+    Door-memory ADP adds the last-seen status of every door to the state: after seeing B open once,
+    every state is new (N = 0) and f is optimistic again everywhere.
+
+    n_e has no default: its effect is one of our measurements (AIMA's 4x3 example uses N_e = 5).
+    Every action in every state must be tried N_e times, wall bumps included at c + penalty, so the
+    Phase 1 cost grows with N_e; we test small values (1, 3, 5).
+
+    Returns f(s, a, q, n) to pass as value_iteration(..., exploration=f).
+    """
+    if n_e < 0:
+        raise ValueError(f"n_e must be >= 0, got {n_e}")
+    if c_plus < 0:
+        raise ValueError(f"c_plus must be >= 0 (costs are positive), got {c_plus}")
+
+    def f(s, a, q, n):
+        # s and a are unused here; they are in the signature so later variants can use them.
+        if n < n_e:
+            return c_plus
+        return q
+
+    return f
+
+
 def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
                     actions=None, exploration=None):
     """Value iteration on the learned model (AIMA Ch. 17), COST VERSION.
@@ -143,11 +217,11 @@ def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
       - Every state starts at U = 0. A state seen only as a result (no tried actions yet, not a goal)
         stays at 0. Since all costs are > 0, 0 is an optimistic lower bound: unknown looks cheap.
       - An action never tried in s has no model (q_value returns None) and is skipped by default.
-      - HOOK for the exploration function (later step): `actions(s)` lists the actions to consider in
-        s (default: the actions tried in s), and `exploration(s, a, q, n)` returns the value to use for
-        that action, given q = Q(s, a) from the model (None if untried) and n = N(s, a).
-        Returning None skips the action. The cost version of AIMA's f(u, n) will plug in here:
-        an optimistic low cost when n < N_e, otherwise q.
+      - HOOK for the exploration function: `actions(s)` lists the actions to consider in s (default:
+        the actions tried in s; pass e.g. `lambda s: ACTIONS` so untried actions are considered too),
+        and `exploration(s, a, q, n)` returns the value to use for that action, given q = Q(s, a) from
+        the model (None if untried) and n = N(s, a). Returning None skips the action.
+        `exploration_function(n_e, c_plus)` builds the cost version of AIMA's f(u, n) for this hook.
 
     Arguments:
       model       -- a TransitionModel
@@ -175,14 +249,8 @@ def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
             if s in goals:
                 U_new[s] = 0.0
                 continue
-            best = None
             candidates = actions(s) if actions is not None else model.tried_actions(s)
-            for a in candidates:
-                q = q_value(model, U, s, a, gamma)
-                if exploration is not None:
-                    q = exploration(s, a, q, model.tried(s, a))
-                if q is not None and (best is None or q < best):
-                    best = q
+            _, best = best_action(model, U, s, candidates, gamma, exploration)
             # No usable action (state never left yet): keep its current, optimistic value.
             U_new[s] = U[s] if best is None else best
             delta = max(delta, abs(U_new[s] - U[s]))

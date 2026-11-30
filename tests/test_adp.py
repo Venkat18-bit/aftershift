@@ -2,7 +2,8 @@
 
 import pytest
 
-from agents.adp import TransitionModel, q_value, value_iteration
+from agents.adp import TransitionModel, best_action, exploration_function, q_value, value_iteration
+from agents.base import ACTIONS
 
 
 def chain_model(slip_at_s1=False):
@@ -151,3 +152,81 @@ def test_value_iteration_key_order_is_reproducible():
 def test_gamma_out_of_range_rejected():
     with pytest.raises(ValueError):
         value_iteration(chain_model(), goals={"goal"}, gamma=0.0)
+
+
+# ---------- exploration function f(q, n) = c+ if n < N_e else q (cost version) ----------
+
+def test_untried_action_chosen_over_known_expensive_one():
+    m = TransitionModel()
+    m.record("s0", "right", "goal", 10.0)          # known, but expensive; tried once = N_e
+    f = exploration_function(n_e=1)
+    U, _ = value_iteration(m, goals=["goal"], actions=lambda s: ACTIONS, exploration=f)
+    assert U["s0"] == 0.0                           # an untried action looks free (c+ = 0)
+    a, value = best_action(m, U, "s0", ACTIONS, exploration=f)
+    assert (a, value) == ("up", 0.0)                # first untried action in ACTIONS order wins the tie
+
+
+def test_real_q_used_after_n_e_tries():
+    m = TransitionModel()
+    for _ in range(3):
+        m.record("s0", "right", "goal", 10.0)
+    only_right = lambda s: ["right"]
+    U, _ = value_iteration(m, ["goal"], actions=only_right, exploration=exploration_function(n_e=3))
+    assert U["s0"] == pytest.approx(10.0)          # n = 3, not < 3: real q
+    U, _ = value_iteration(m, ["goal"], actions=only_right, exploration=exploration_function(n_e=4))
+    assert U["s0"] == 0.0                           # n = 3 < 4: still optimistic
+
+
+@pytest.mark.parametrize("slip", [False, True])
+def test_n_e_zero_is_plain_value_iteration(slip):
+    plain = value_iteration(chain_model(slip_at_s1=slip), ["goal"])
+    explored = value_iteration(chain_model(slip_at_s1=slip), ["goal"],
+                               actions=lambda s: ACTIONS + ("go",),
+                               exploration=exploration_function(n_e=0))
+    assert explored == plain                        # same values AND same number of sweeps
+
+
+def test_optimism_propagates_backwards():
+    # Only s2 has untried actions. U+(s2) = c+ = 0, so s1 and s0 look cheap too: drawn towards s2.
+    acts = lambda s: ACTIONS + ("go",) if s == "s2" else ("go",)
+    U, _ = value_iteration(chain_model(), ["goal"], actions=acts, exploration=exploration_function(n_e=1))
+    assert U == pytest.approx({"s0": 2.0, "s1": 1.0, "s2": 0.0, "goal": 0.0})
+
+
+def mixed_door_model():
+    """State s next to door B. 'right' (through B) was blocked 9 times while B was closed
+    (stay in s, cost c + penalty = 2) and succeeded once after B reopened (goal, cost 1).
+    'up' is a long detour to the goal, cost 5, tried 3 times."""
+    m = TransitionModel()
+    for _ in range(9):
+        m.record("s", "right", "s", 2.0)
+    m.record("s", "right", "goal", 1.0)
+    for _ in range(3):
+        m.record("s", "up", "goal", 5.0)
+    return m
+
+
+def test_count_mixing_keeps_reopened_door_looking_bad():
+    # Illustration of the H3/H4 mechanism, not an experimental result.
+    # N_e = 3 is used up, so the real q counts: Q(right) = 1.9 + 0.9 * U(s) = 1.9 + 0.9 * 5 = 6.4 > 5.
+    m = mixed_door_model()
+    f = exploration_function(n_e=3)
+    acts = lambda s: ["right", "up"]
+    U, _ = value_iteration(m, ["goal"], actions=acts, exploration=f)
+    assert U["s"] == pytest.approx(5.0)
+    assert best_action(m, U, "s", ["right", "up"], exploration=f)[0] == "up"   # door really costs 1 now
+    assert q_value(m, U, "s", "right") == pytest.approx(6.4)
+
+
+def test_new_door_memory_state_is_optimistic_again():
+    # Door-memory contrast: the same experience, but a state that remembers "B: open" is new (N = 0).
+    m = mixed_door_model()
+    f = exploration_function(n_e=3)
+    U, _ = value_iteration(m, ["goal"], actions=lambda s: ACTIONS, exploration=f)
+    assert best_action(m, U, ("s", "B: open"), ACTIONS, exploration=f) == ("up", 0.0)
+
+
+@pytest.mark.parametrize("kwargs", [{"n_e": -1}, {"n_e": 1, "c_plus": -1.0}])
+def test_exploration_function_rejects_bad_parameters(kwargs):
+    with pytest.raises(ValueError):
+        exploration_function(**kwargs)

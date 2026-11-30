@@ -26,6 +26,30 @@ stopping test ε(1−γ)/γ is undefined at γ = 1, we stop when the largest cha
 cost. Actions never tried have no model and are left out, and states never left keep their optimistic
 initial value 0; the exploration function (next step) plugs into a hook in the update.
 
+## Exploration function (cost version)
+**Equation (AIMA Ch. 22, adapted to costs):**
+AIMA: f(u, n) = R⁺ if n < N_e, else u.  Cost version: f(q, n) = c⁺ if n < N_e, else q,
+used inside value iteration: U⁺_{i+1}(s) = min_a f( ĉ(s,a) + γ·Σ_s′ P̂(s′|s,a)·U⁺_i(s′), N(s,a) ).
+
+Active ADP must trade off exploiting its learned model against trying actions it knows little about.
+Following Russell & Norvig (2021, Ch. 22), value iteration uses an exploration function: an action
+tried fewer than N_e times in a state is valued at an optimistic constant c⁺ instead of its model
+estimate. Because we minimise cost, the book's optimistic high reward R⁺ becomes an optimistic low
+cost c⁺, which replaces the whole action value Q(s,a) (step cost plus cost-to-go). It must not exceed
+the true value of any action. Every move costs at least c > 0, so any c⁺ in [0, c] is valid, and we
+use c⁺ = 0. Because f is applied inside the value update, the optimism spreads backwards: states that
+lead to under-explored states also look cheap, so the agent is drawn towards unexplored parts of the
+building. With N_e = 0 the method reduces exactly to plain value iteration on the learned model.
+
+**Expected failure (hypothesis H3/H4, to be tested, not a result).** In plain ADP the state is the
+robot's cell plus the status of adjacent doors. Standing next to a door B that has just reopened is a
+new state and would be explored, but the cells leading towards B see no door, so their states did not
+change. These states used up their N_e tries in Phase 1, so their values come from counts that mix
+many old "B closed" outcomes with few new ones. The route towards B still looks expensive, exploration
+has stopped there, and the robot rarely goes near B to notice that it reopened. Door-memory ADP keeps
+the last-seen status of every door in the state: after the robot sees B open once, every state is new
+(N = 0), and the exploration function is optimistic again everywhere.
+
 ## Design decisions
 - **γ = 1 (no discounting).** Each episode ends at the goal G, all move costs are positive and G is
   reachable (the map validator guarantees this even with every door closed). This is an episodic
@@ -48,3 +72,14 @@ initial value 0; the exploration function (next step) plugs into a hook in the u
 - **Sweep cap.** A state whose only known actions loop back to itself (e.g. trying a closed door) has
   no known route to G, and its U grows by the move cost each sweep. The cap stops this; the
   exploration function and further experience then supply a route.
+- **c⁺ = 0.** The optimistic value must be ≤ the true cost-to-go of any action, which is at least the
+  move cost c > 0. 0 satisfies this for any c and gives the strongest pull towards untried actions.
+  If c⁺ were higher than a real action value, untried actions would look worse than known ones and the
+  agent would stop exploring.
+- **N_e chosen by the caller and measured.** Every action in every reachable state must be tried N_e
+  times before the agent relies on its model, including bumps into walls at c + penalty each. So the
+  Phase 1 cost grows with N_e, and we test small values (N_e = 1, 3, 5). (AIMA's 4×3 example uses
+  N_e = 5.)
+- **Exploration inside value iteration, not only at action choice.** Applying f in the update makes
+  the optimism propagate to states that lead to unexplored ones (AIMA's U⁺). Ties between equally good
+  actions go to the first action in the fixed order of ACTIONS, so runs stay reproducible.
