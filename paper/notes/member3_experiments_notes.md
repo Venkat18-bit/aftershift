@@ -156,6 +156,62 @@ configuration used, and a table with one row per run (and one per run and change
 - **Results and storage:** results are stored in the repository (`results/`), with a README that
   describes every file and how to rerun any run.
 
+## Tuning (development seeds only), rule fixed before any tuning run
+Written on 2026-11-30, before any tuning run was made. The team plan (section 5) asks for the same
+tuning budget for every method and tuning on development scenarios only. Evaluation seeds are never run
+or read for tuning.
+
+**Grid** (3 values per method):
+
+| Method | Tuned parameter | Values | Fixed |
+|---|---|---|---|
+| ADP, plain | N_e | 1, 3, 5 | |
+| ADP, door-memory | N_e | 1, 3, 5 | |
+| ADP, recency-weighted | N_e | 1, 3, 5 | λ = 0.95 |
+| ADP, recency-weighted (second stage) | λ | 0.95, 0.99 | N_e = the value chosen above |
+| Q-learning, plain | α | 0.2, 0.5, 1.0 | N_e = 1 |
+
+**Deviation from "same tuning budget":** recency-weighted ADP gets 4 configurations (three N_e values,
+then λ = 0.99 at the chosen N_e) while every other method gets 3. The decay is the parameter that defines
+this method, so comparing the two ends of the plan's range (0.95–0.99) was judged worth one extra
+configuration. The constraint N_e < 1/(1−λ) holds for every combination (the bound is 20 at λ = 0.95).
+
+**Runs:** all 6 core scenarios (3 maps × blocked route / new shortcut), p = 0, the same phase settings as
+`core_dev` (200 Phase-1 episodes + seeded 0–20, 100 Phase-2 episodes). Three development seeds, chosen
+by a rule fixed before any run: **103, 107 and 109** (τ_extra = 11, 18 and 1), which are the middle,
+highest and lowest change times in the development set. At p = 0 the runs differ only through τ, which
+sets how much old experience an agent carries into Phase 2, so the seeds should span it. Seeds 100–102
+(τ_extra = 15, 14, 13) would have given three nearly identical runs. Config:
+`experiments/configs/tune_dev.json` (explicit seed list, so `settings.json` records `seed_set = custom`;
+the selection script checks every seed against `DEV_SEEDS` and stops on any other seed).
+Each tuned value has 6 × 3 = 18 runs.
+
+**Selection rule** (`analysis/select_tuning.py`), applied separately to each method:
+1. **Reject** a value if any of its 18 runs has `phase1_converged = false`, failed, or is missing. An
+   agent that had not levelled off before the change does not give a valid recovery measurement.
+2. Among the values left, **choose the lowest mean relative Phase-2 excess**. For each run:
+   rel = Phase-2 total excess cost / (oracle cost after the change × number of Phase-2 episodes),
+   then rel is averaged over the 18 runs. The oracle cost after the change is the first Phase-2
+   episode's cost minus its excess cost. This is exact, since excess = cost − oracle, and it is constant
+   over Phase 2 because the core tests have one door change.
+3. **Ties go to the smaller value** (means equal to within 1e-9).
+4. If every value is rejected, nothing is chosen: the placeholder stays and the case goes to the team.
+5. **Two stages for recency:** N_e is chosen first at λ = 0.95. Then λ = 0.95 and λ = 0.99 are compared
+   at that N_e with the same rule, so a tie keeps 0.95.
+
+Reported next to each value, for reference only: the std of relative excess, the mean raw Phase-2
+excess cost, the mean Phase-1 total cost, and how many runs converged (k/18).
+
+**Why relative excess:** oracle costs after the change range from 6 to 36 across the scenarios (see the
+schedule table), so a mean of raw excess would mostly be decided by map 2. Dividing by the oracle cost
+makes each scenario count equally.
+
+**Expected run time (estimate, not yet measured):** about 29 s of wall time per ADP run at 4 workers,
+from the core-seed measurement above, and about 1 s per Q-learning run. That gives about 78 min for
+stage 1 (162 ADP runs) plus about 9 min for stage 2 (18 runs), roughly 1.45 h in total at N_e = 1 rates.
+Larger N_e explores more in Phase 1 and may take longer. One seed is therefore run first and timed, and
+the full sweep continues only if the projected total stays near 1.5 h.
+
 ## Open items
 - **ADP with slips (to investigate after the core experiments; slips are an extension).** In one
   check run (map 3, new-shortcut scenario, p = 0.1, N_e = 1, seed 1000, 4 + 3 + 3 episodes), plain
