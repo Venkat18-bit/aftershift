@@ -1,0 +1,35 @@
+{
+  "name": "map1_corridors_repeated_50",
+  "map": "map1_corridors",
+  "test": "repeated",
+  "description": "Door A toggles every 50 episodes (Phase-2 episodes 0..199).",
+  "initial_doors": {},
+  "period": 50,
+  "horizon": 200,
+  "changes": [
+    {
+      "phase2_episode": 0,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 50,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 100,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 150,
+      "doors": {
+        "A": true
+      }
+    }
+  ]
+}

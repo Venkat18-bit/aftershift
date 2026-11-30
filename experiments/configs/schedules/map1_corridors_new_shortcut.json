@@ -1,0 +1,19 @@
+{
+  "name": "map1_corridors_new_shortcut",
+  "map": "map1_corridors",
+  "test": "new_shortcut",
+  "description": "Door A, closed during Phase 1, opens at the change (closed by this schedule's initial_doors).",
+  "initial_doors": {
+    "A": false
+  },
+  "period": null,
+  "horizon": null,
+  "changes": [
+    {
+      "phase2_episode": 0,
+      "doors": {
+        "A": true
+      }
+    }
+  ]
+}

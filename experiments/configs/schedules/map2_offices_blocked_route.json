@@ -1,0 +1,17 @@
+{
+  "name": "map2_offices_blocked_route",
+  "map": "map2_offices",
+  "test": "blocked_route",
+  "description": "Door A on the preferred route closes at the change.",
+  "initial_doors": {},
+  "period": null,
+  "horizon": null,
+  "changes": [
+    {
+      "phase2_episode": 0,
+      "doors": {
+        "A": false
+      }
+    }
+  ]
+}

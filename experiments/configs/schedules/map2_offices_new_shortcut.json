@@ -1,0 +1,17 @@
+{
+  "name": "map2_offices_new_shortcut",
+  "map": "map2_offices",
+  "test": "new_shortcut",
+  "description": "Door B, closed during Phase 1, opens at the change.",
+  "initial_doors": {},
+  "period": null,
+  "horizon": null,
+  "changes": [
+    {
+      "phase2_episode": 0,
+      "doors": {
+        "B": true
+      }
+    }
+  ]
+}
