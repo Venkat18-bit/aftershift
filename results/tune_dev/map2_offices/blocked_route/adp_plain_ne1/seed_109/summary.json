@@ -1,0 +1,134 @@
+{
+  "map": "map2_offices",
+  "test": "blocked_route",
+  "schedule": "map2_offices_blocked_route",
+  "agent": "adp_plain",
+  "seed": 109,
+  "tau": 201,
+  "thresholds": [
+    "0.05",
+    "0.10",
+    "0.20"
+  ],
+  "recovery_episodes": {
+    "0.05": 5,
+    "0.10": 5,
+    "0.20": 5
+  },
+  "recovery_steps": {
+    "0.05": 4500,
+    "0.10": 4500,
+    "0.20": 4500
+  },
+  "first_phase2_episode": {
+    "cost": 903.0,
+    "steps": 900,
+    "excess_cost": 867.0,
+    "success": false
+  },
+  "phase2": {
+    "episodes": 100,
+    "env_steps": 7920,
+    "success_rate": 0.95,
+    "excess_cost_total": 4323.0,
+    "excess_cost_mean": 43.23,
+    "blocked_wall": 2,
+    "blocked_door": 1,
+    "blocked_total": 3
+  },
+  "segments": [
+    {
+      "start_phase2_episode": 0,
+      "episodes": 100,
+      "doors": {
+        "A": false,
+        "B": false
+      },
+      "oracle_cost": 36.0,
+      "recovery_episodes": {
+        "0.05": 5,
+        "0.10": 5,
+        "0.20": 5
+      },
+      "recovery_steps": {
+        "0.05": 4500,
+        "0.10": 4500,
+        "0.20": 4500
+      },
+      "excess_cost_total": 4323.0,
+      "excess_cost_mean": 43.23,
+      "success_rate": 0.95,
+      "blocked_wall": 2,
+      "blocked_door": 1,
+      "blocked_total": 3,
+      "env_steps": 7920,
+      "first_episode": {
+        "cost": 903.0,
+        "steps": 900,
+        "excess_cost": 867.0,
+        "success": false
+      }
+    }
+  ],
+  "latency_phase2": {
+    "n": 7920,
+    "mean": 0.03519075784097184,
+    "median": 1.3700002455152571e-05,
+    "p95": 0.2320548249997955,
+    "max": 0.9885246999983792
+  },
+  "latency_phase1": {
+    "n": 4112,
+    "mean": 0.003090005155606062,
+    "median": 1.09999964479357e-05,
+    "p95": 0.017739954998251047,
+    "max": 0.027230299994698726
+  },
+  "phase1": {
+    "episodes": 200,
+    "total_cost": 4272.0,
+    "excess_cost_total": 672.0,
+    "first_levelled": 25,
+    "levelled_after": 25,
+    "converged": true,
+    "steps_to_level": 962
+  },
+  "learning_cost": {
+    "env_steps": {
+      "phase1": 4112,
+      "prechange": 18,
+      "phase2": 7920
+    },
+    "wall_time": {
+      "phase1": 12.833468700002413,
+      "prechange": 0.07968160000018543,
+      "phase2": 279.02669669999887
+    },
+    "agent_phase1": {
+      "vi_runs": 822.0,
+      "vi_runs_triggered": 0.0,
+      "vi_capped": 0.0,
+      "total_sweeps": 21004.0,
+      "model_states": 108.0,
+      "goal_states": 1.0,
+      "pairs_tried": 426.0,
+      "pairs_under_n_e": 0.0,
+      "n_sa_min": 1.0,
+      "n_sa_mean": 9.652582159624414,
+      "n_sa_max": 201.0
+    },
+    "agent_phase2_delta": {
+      "vi_runs": 1584.0,
+      "vi_runs_triggered": 0.0,
+      "vi_capped": 0.0,
+      "total_sweeps": 392357.0,
+      "model_states": 1.0,
+      "goal_states": 0.0,
+      "pairs_tried": 4.0,
+      "pairs_under_n_e": 0.0,
+      "n_sa_min": 0.0,
+      "n_sa_mean": 18.328420133202314,
+      "n_sa_max": 2213.0
+    }
+  }
+}

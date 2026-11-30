@@ -2,12 +2,14 @@
 
 import gzip
 import json
+import shutil
+import subprocess
 
 import numpy as np
 import pytest
 
 from logging_utils.run_logger import (
-    AGENT_LOG_FILE, EPISODE_COLUMNS, STEP_COLUMNS, STEPS_FILE, RunLogger, decode_doors,
+    AGENT_LOG_FILE, EPISODE_COLUMNS, STEP_COLUMNS, STEPS_FILE, RunLogger, _git_info, decode_doors,
     encode_doors, read_agent_log, read_episodes, read_settings, read_steps, read_summary,
     run_dir_for,
 )
@@ -127,3 +129,39 @@ def test_steps_file_is_plain_gzip_csv(tmp_path):
     with gzip.open(tmp_path / STEPS_FILE, "rt", encoding="utf-8") as f:
         assert f.readline().strip() == ",".join(STEP_COLUMNS)
     json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
+def test_dirty_flag_ignores_results_folder_but_not_code(tmp_path):
+    """Bug fix: run outputs under results/ made every sweep 'dirty' (the runner creates the
+    experiment folder before the first run). Only code/config changes may count."""
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                        "-c", "core.autocrlf=false", *args],
+                       cwd=tmp_path, check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path / "code.py").write_text("x = 1\n", encoding="utf-8")
+    git("add", "code.py")
+    git("commit", "-q", "-m", "init")
+    assert _git_info(tmp_path)["dirty"] is False                      # clean commit
+
+    run_dir = tmp_path / "results" / "tune_dev" / "map1" / "blocked_route" / "adp" / "seed_103"
+    run_dir.mkdir(parents=True)
+    (tmp_path / "results" / "tune_dev" / "config.json").write_text("{}", encoding="utf-8")
+    (run_dir / "settings.json").write_text("{}", encoding="utf-8")
+    info = _git_info(tmp_path)
+    assert info["dirty"] is False                                    # untracked results: not dirty
+    assert len(info["commit"]) == 40
+
+    (tmp_path / "code.py").write_text("x = 2\n", encoding="utf-8")
+    assert _git_info(tmp_path)["dirty"] is True                       # changed code: dirty
+
+    git("checkout", "--", "code.py")
+    (tmp_path / "new_agent.py").write_text("", encoding="utf-8")
+    assert _git_info(tmp_path)["dirty"] is True                       # untracked code: dirty
+
+
+def test_git_info_unknown_outside_a_repository(tmp_path):
+    """No repository (or no git): results must still be writable, with 'unknown'."""
+    info = _git_info(tmp_path / "missing_dir")
+    assert info == {"commit": "unknown", "dirty": None}
