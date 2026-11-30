@@ -65,6 +65,27 @@ This confirms the cost-version update, the goal handling and the stopping rule o
 later gap between ADP and the oracle comes from the learned model or from exploration, not from the
 planner.
 
+## ADP agent on GridWorld (plain and door-memory)
+**Equations:**
+- State key, plain ADP: s = (cell, statuses of the doors adjacent to the robot now).
+- State key, door-memory ADP: s = (cell, last-seen status of every door seen so far, sorted by door id).
+- Action: a = argmin_a f(Q(s,a), N(s,a)), with Q(s,a) = ĉ(s,a) + γ·Σ_s′ P̂(s′|s,a)·U⁺(s′).
+- Learning: record (s, a, s′, cost) after each step, so N(s,a) and N(s,a,s′) increase and P̂ and ĉ change.
+- Replanning: U⁺ = value iteration on the learned model, with f inside, every k = 5 steps.
+
+The ADP agent knows neither the map nor the goal cell. It learns a model of the building only from
+what it observes: its own cell, the doors adjacent to it, and whether it has reached the goal. The
+goal states are simply the states in which it has been observed at the goal. At each step it chooses
+the action with the lowest exploration-adjusted value, records the observed transition, and every
+five steps recomputes its values by value iteration on the learned model (AIMA re-solves after every
+step; replanning every few steps keeps the cost low, and the visit counts used by the exploration
+function are always current).
+
+The two versions differ only in the state. Plain ADP uses the robot's cell plus the doors it can see
+now. Door-memory ADP also remembers the last-seen status of every door, across episodes. So once the
+robot sees a door in a new status, all of its states are new, with no counts, and the experience from
+before and after a change is learned separately.
+
 ## Design decisions
 - **γ = 1 (no discounting).** Each episode ends at the goal G, all move costs are positive and G is
   reachable (the map validator guarantees this even with every door closed). This is an episodic
@@ -98,3 +119,18 @@ planner.
 - **Exploration inside value iteration, not only at action choice.** Applying f in the update makes
   the optimism propagate to states that lead to unexplored ones (AIMA's U⁺). Ties between equally good
   actions go to the first action in the fixed order of ACTIONS, so runs stay reproducible.
+- **Replan every vi_every = 5 steps.** AIMA re-solves after every step; the team plan asks for "every few
+  steps (keeps it fast)". One value-iteration run on a fully known 15×15 map takes about 6–12 ms, so
+  replanning every step would cost about 10 ms per step. Between runs only the values are up to 4 steps
+  old; the counts N(s,a) used by the exploration function are read live. How often replanning is
+  needed is one of our measurements, so vi_every is a parameter.
+- **Sweep cap of 1000 per run, and why values stay bounded.** A state with an under-tried action has the
+  fixed value c⁺, so any state with a known route to such a state, or to a goal, has a finite value.
+  This holds even before the goal has ever been seen. Only a state with no known route to either keeps
+  growing, by at least c per sweep. The cap stops it at a value ≥ 1000·c, far above any real route
+  (≤ 36), so that state is never chosen.
+- **Goal states learned from observation.** The agent is not told the goal cell. A state is a goal
+  once the robot has been observed there with at_goal = True. Until then, the optimistic value 0 of
+  unknown states plays the same role.
+- **Door memory is kept in both versions** (only the door-memory key uses it), so both can detect
+  "a door differs from what was last seen". Next sub-step: replan immediately when that happens.

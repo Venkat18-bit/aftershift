@@ -2,15 +2,18 @@
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
 Status: in progress. Built so far: the learned model (TransitionModel), value iteration,
-best_action and the exploration function.
+best_action, the exploration function and the ADPAgent core (plain and door-memory).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes ADP with rewards that are MAXIMISED.
 Every place where this file differs from the book because of that is marked "COST VERSION".
 
-States and actions can be any hashable labels (strings, tuples, ...), so this file does not
-depend on sim/grid.py. Later the grid agent will pass in (row, col) cells or (cell, door-memory) pairs.
+States and actions can be any hashable labels (strings, tuples, ...), so the generic functions
+(TransitionModel ... value_iteration) do not depend on sim/grid.py. Only ADPAgent at the bottom
+uses the shared interface in agents/base.py; it still never imports sim/grid.py or reads the map.
 """
+
+from agents.base import ACTIONS, Agent
 
 
 class TransitionModel:
@@ -258,3 +261,141 @@ def value_iteration(model, goals, gamma=1.0, epsilon=1e-6, max_sweeps=10_000,
         if delta < epsilon:
             return U, sweep
     return U, max_sweeps
+
+
+class ADPAgent(Agent):
+    """Active ADP agent on GridWorld (AIMA Ch. 22), COST VERSION, plain or door-memory.
+
+    Each step:
+        1. act:     a = argmin_a f(Q(s, a), N(s, a))  over ACTIONS        (best_action)
+        2. observe: record (s, a, s', cost) in the learned model           (TransitionModel)
+        3. every vi_every steps: U+ = value_iteration(model, goals, f)     (Ch. 17, with f inside)
+
+    State key s (team plan section 3, "Who knows what"):
+        plain ADP:        s = (cell, adjacent door statuses)          -- only what is visible now
+        door-memory ADP:  s = (cell, last-seen status of EVERY door seen so far, sorted by door id)
+    The memory is updated from obs.adjacent_doors on every observation and is never cleared, so it
+    carries across episodes and into Phase 2. Once a door is seen in a new status, every state is a
+    new key with N = 0, so the before/after experience is kept apart (see exploration_function).
+
+    The agent does NOT know the map or the goal cell. Goal states are the states in which
+    obs.at_goal was observed. Before the goal is ever seen, the optimism of f (and U = 0 for
+    unknown states) drives exploration.
+
+    Why value iteration stays bounded, even before the goal is seen: every state with an
+    under-tried action has the fixed value c+, so every state with a known route to such a state
+    (or to a goal) has a finite U, at most the known cost of that route. The goal is reachable and
+    an agent cannot use up N_e everywhere without reaching it, so an exploring agent always has
+    such a frontier. Only a state with no known route to any frontier or goal keeps growing (by at
+    least c per sweep); max_sweeps stops that, and its U >= max_sweeps * c is then far above any
+    real route, so it is never chosen.
+
+    Parameters
+        n_e         -- N_e of the exploration function (required: its effect is measured)
+        c_plus      -- optimistic value c+ of an under-tried action (0 <= c+ <= c)
+        gamma       -- discount factor (1 = expected travel cost, comparable to the A* oracle)
+        vi_every    -- rerun value iteration every k steps. Default 5: AIMA re-solves every step,
+                       the team plan says "every few steps (keeps it fast)". Between runs only U is
+                       stale (by at most k - 1 steps); N(s, a) is read live inside f.
+        door_memory -- False: plain ADP; True: door-memory ADP
+        max_sweeps  -- cap per value-iteration run (see "bounded" above)
+    """
+
+    def __init__(self, n_e, c_plus=0.0, gamma=1.0, vi_every=5, door_memory=False, max_sweeps=1000):
+        if vi_every < 1:
+            raise ValueError(f"vi_every must be >= 1, got {vi_every}")
+        self.n_e = n_e
+        self.c_plus = c_plus
+        self.gamma = gamma
+        self.vi_every = int(vi_every)
+        self.door_memory = bool(door_memory)
+        self.max_sweeps = int(max_sweeps)
+        self.name = "adp_door_memory" if self.door_memory else "adp_plain"
+
+        self._f = exploration_function(n_e, c_plus)   # validates n_e and c_plus
+        self.model = TransitionModel()
+        self.U = {}               # values from the last value-iteration run (empty = all 0)
+        self._goals = {}          # ordered set of goal states, learned from obs.at_goal
+        self._memory = {}         # door_id -> last-seen is_open (kept in both modes; only the
+                                  # door-memory key uses it)
+        self._state = None        # current state key
+        self._steps = 0           # steps observed, over all episodes
+        self._vi_runs = 0
+        self._total_sweeps = 0
+
+    # ---------- state keys ----------
+
+    def state_key(self, obs):
+        """The state for an observation. Reads the door memory, never changes it."""
+        if self.door_memory:
+            return (obs.cell, tuple(sorted(self._memory.items())))
+        return (obs.cell, tuple(obs.adjacent_doors.items()))  # GridWorld lists them sorted by id
+
+    def _remember(self, obs):
+        """Update the door memory from what is visible now. Returns True if a remembered status
+        changed (a door already in memory is now seen open/closed the other way)."""
+        changed = False
+        for door, is_open in obs.adjacent_doors.items():
+            if door in self._memory and self._memory[door] != is_open:
+                changed = True
+            self._memory[door] = is_open
+        return changed
+
+    def _see(self, obs):
+        """Update the memory, compute the state key, and note it as a goal if at_goal."""
+        self._remember(obs)
+        s = self.state_key(obs)
+        if obs.at_goal:
+            self._goals[s] = None
+        return s
+
+    # ---------- the Agent interface ----------
+
+    def reset(self, observation):
+        """Start of an episode. The model, values, goals and door memory are all KEPT."""
+        self._state = self._see(observation)
+
+    def act(self, observation):
+        """a = argmin over ACTIONS of f(Q(s, a), N(s, a)); ties go to the first in ACTIONS.
+        A brand-new state has every action untried, so it gets ACTIONS[0] at value c+."""
+        if self._state is None:                     # act() before reset(): be safe
+            self._state = self._see(observation)
+        a, _ = best_action(self.model, self.U, self._state, ACTIONS, self.gamma, self._f)
+        return a
+
+    def observe(self, transition):
+        """Learn from one step: record (s, a, s', cost), then replan every vi_every steps."""
+        s_next = self._see(transition.observation)
+        self.model.record(self._state, transition.action, s_next, transition.cost)
+        self._state = s_next
+        self._steps += 1
+        if self._steps % self.vi_every == 0:
+            self._replan()
+
+    def _replan(self):
+        """U+ = value iteration on the learned model, with the exploration function inside."""
+        self.U, sweeps = value_iteration(self.model, self._goals, gamma=self.gamma,
+                                         max_sweeps=self.max_sweeps,
+                                         actions=lambda s: ACTIONS, exploration=self._f)
+        self._vi_runs += 1
+        self._total_sweeps += sweeps
+
+    # ---------- read-only views for tests, logging and the dashboard ----------
+
+    @property
+    def state(self):
+        return self._state
+
+    @property
+    def memory(self):
+        """door_id -> last-seen is_open (a copy)."""
+        return dict(self._memory)
+
+    @property
+    def goals(self):
+        return list(self._goals)
+
+    def log(self):
+        """Algorithm internals as a plain dict (full version, with timing, in the next sub-step)."""
+        return {"vi_runs": self._vi_runs, "total_sweeps": self._total_sweeps,
+                "model_states": len(self.model.states()), "goal_states": len(self._goals)}
