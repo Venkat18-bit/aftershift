@@ -50,6 +50,21 @@ has stopped there, and the robot rarely goes near B to notice that it reopened. 
 the last-seen status of every door in the state: after the robot sees B open once, every state is new
 (N = 0), and the exploration function is optimistic again everywhere.
 
+## ADP on GridWorld: correctness check with the true model
+**Equation checked:** with the exact deterministic model (P = 1 for the one real outcome), the cost
+version of the Bellman equation becomes U(s) = min_a [c(s,a) + U(s′)] with U(G) = 0. This is the
+shortest-path equation, so U(s) must equal the breadth-first-search distance from s to G
+(every move costs 1; a failed move costs 1 + penalty and leads back to s, so it is never optimal).
+
+Before the agent learns anything, we checked that value iteration solves the real buildings correctly.
+For each of the three maps and each open/closed combination of its doors (16 configurations in all),
+we built the true transition model directly from the grid. We built it independently of the
+simulator code, so this is a separate check. Value iteration on that model gave exactly the
+breadth-first-search shortest cost to the goal from every enterable cell, and it converged well within the sweep cap.
+This confirms the cost-version update, the goal handling and the stopping rule on the real maps. Any
+later gap between ADP and the oracle comes from the learned model or from exploration, not from the
+planner.
+
 ## Design decisions
 - **γ = 1 (no discounting).** Each episode ends at the goal G, all move costs are positive and G is
   reachable (the map validator guarantees this even with every door closed). This is an episodic
