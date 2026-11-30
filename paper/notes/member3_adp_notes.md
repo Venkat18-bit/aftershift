@@ -217,3 +217,27 @@ Two ways to apply the decay were compared before implementing.
 - **Consequence:** per-pair recency forgets only what the robot revisits. It should help when the
   current route is blocked (H3), but it does not make the robot revisit an area where a door has
   reopened (H4); door-memory ADP addresses that case. Under per-pair decay, counts only grow once tried, so it never restarts exploration.
+
+## Scratch run: blocked route on map 2 (ONE run, one seed — not a result)
+**Setup:** map 2, no slips, seed 0, N_e = 1, c⁺ = 0, replan every 5 steps. Phase 1: 30 episodes (A open,
+B closed, optimum 18). Then door A is closed. Phase 2: 100 episodes (new optimum 36). All four versions
+settled on 18 from Phase-1 episode 6, so decay did not slow down initial learning in this run.
+
+| Version | First Phase-2 episode: cost (steps) | Cost stays at 36 from episode | Phase-2 excess cost over 100 × 36 | Final N((9,13), down) |
+|---|---|---|---|---|
+| Plain ADP | 906 (900) | 2 | 870 | 470 |
+| Door-memory ADP | 646 (504), then 72 | 3 | 646 | n/a (different key) |
+| Recency ADP, λ = 0.95 | 184 (178) | 2 | 148 | 19.8 |
+| Recency ADP, λ = 0.99 | 434 (428) | 2 | 398 | 88.1 |
+
+**What this run shows (explanation of one run, to be tested over 10 seeds):** measured in episodes,
+every version recovers almost at once (episode 2 or 3), so "episodes until recovery" hides the
+difference here. The cost of adapting is concentrated in the first Phase-2 episode. Plain ADP keeps
+walking down to the closed door at (10,12): the pair "down at (9,13)" was tried about 30 times in Phase 1
+and needed about 440 more tries in one episode before its counts made the detour look cheaper. With
+per-pair decay the old tries fade, so fewer tries are needed: about 6 times less excess cost with
+λ = 0.95 (148 vs 870), and about 2 times less with λ = 0.99 (398 vs 870; longer memory, half-life 69 tries). Door-memory ADP
+starts Phase 2 with brand-new states after seeing A closed, so it has to explore them again (N = 0
+everywhere), which also costs a long episode here. Hypothesis H3 as stated ("≥ 50% fewer episodes")
+may therefore be the wrong measure on map 2; excess cost in the first Phase-2 episode (or steps until
+recovery) separates the versions more clearly. This needs the 10-seed runs before it can be claimed.
