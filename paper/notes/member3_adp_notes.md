@@ -161,3 +161,22 @@ after each move, not only the action choice.
   the equal-computation comparison. The agent therefore logs, per step, decision_time (act only),
   vi_time_step (value iteration in that step's observe, 0 if none), and total_step_time (both), and
   latency comparisons between agents use total_step_time.
+
+## Recency-weighted model (per-pair decay)
+**Equations (exponentially weighted maximum-likelihood model; team plan §4):** before each new
+observation of (s,a), with decay factor λ ∈ (0,1):
+N(s,a) ← λ·N(s,a) + 1,  N(s,a,s′) ← λ·N(s,a,s′) + [s′ observed],  C(s,a) ← λ·C(s,a) + c,
+so P̂(s′|s,a) = N(s,a,s′)/N(s,a) and ĉ(s,a) = C(s,a)/N(s,a) as before. Weight of an observation k tries
+ago: λ^k; half-life ln 2/(−ln λ) = 13.5 tries (λ = 0.95) to 69 tries (λ = 0.99); N(s,a) → 1/(1−λ).
+
+Plain ADP weights every observation equally, so after a change the model needs as many new
+observations as it had old ones before the new outcome dominates. The recency-weighted model
+multiplies a pair's old counts, and its cost total, by λ each time that pair is updated. All three are
+scaled together, so the probabilities and the mean cost remain consistent ratios; scaling alone does
+not change them, and only the new observation, which keeps weight 1, gains influence. The estimate
+becomes an exponential moving average whose step size 1/N(s,a) tends to 1−λ (0.05 to 0.01), the same
+recency bias as Q-learning with a fixed learning rate. With no decay the model is unchanged (checked
+with a before/after snapshot of plain and door-memory runs, which are identical).
+
+Example (λ = 0.5; outcomes x, x, y at costs 1, 1, 3): N = 1.75, N(x) = 0.75, N(y) = 1, C = 3.75, so
+P̂(y) = 0.571 and ĉ = 2.14, against 0.333 and 1.67 with plain counts.

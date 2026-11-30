@@ -41,11 +41,29 @@ class TransitionModel:
     So outcome-dependent costs (a blocked move costs c + penalty, a normal move costs c) are still
     handled exactly in expectation.
 
-    Counts are stored as plain numbers (float-friendly), not forced to int, so the later
-    recency-weighted ADP can multiply old counts by a decay factor.
+    RECENCY WEIGHTING (optional, team plan section 4, "recency-weighted ADP"). With decay = lambda,
+    each time a pair (s, a) gets a new observation, its OLD data is first multiplied by lambda:
+
+        N(s, a)     <- lambda * N(s, a)      + 1
+        N(s, a, s') <- lambda * N(s, a, s')  + [s' is the observed result]
+        C(s, a)     <- lambda * C(s, a)      + cost          (C = cost total)
+
+    All three are scaled together. P = N(s,a,s')/N(s,a) and mean_cost = C/N are ratios, so scaling
+    alone changes nothing; only the new observation, which keeps full weight 1, gains influence:
+        mean_cost_new = (lambda * C + cost) / (lambda * N + 1).
+    An observation k tries ago has weight lambda^k (half-life ln 2 / -ln lambda: 13.5 tries at 0.95,
+    69 at 0.99). N(s, a) grows towards 1 / (1 - lambda) (20 at 0.95, 100 at 0.99), so the estimates
+    become exponential moving averages with step size 1/N -> 1 - lambda, like fixed-alpha Q-learning.
+    Only the pair being updated is decayed ("per-pair"): a pair the robot does not revisit keeps its
+    data, and counts never shrink, so this never restarts exploration of old places.
+    Decayed counts stay > 0, so P(s'|s,a) == 0 still means "never observed".
+    decay = None (default): plain counts, exactly the code path and int counts as before.
     """
 
-    def __init__(self):
+    def __init__(self, decay=None):
+        if decay is not None and not 0 < decay < 1:
+            raise ValueError(f"decay must be None or in (0, 1), got {decay}")
+        self.decay = decay
         self._n_sa = {}       # (s, a) -> N(s, a)
         self._n_sas = {}      # (s, a) -> {s' : N(s, a, s')}
         self._cost_sum = {}   # (s, a) -> total cost paid over all N(s, a) tries
@@ -59,6 +77,15 @@ class TransitionModel:
     def record(self, s, a, s_next, cost):
         """Add one observed transition: in state s, action a led to s_next and cost `cost`."""
         key = (s, a)
+        if self.decay is not None and key in self._n_sa:
+            # Recency weighting: shrink this pair's OLD counts and cost total together, before
+            # adding the new observation (so the ratios P and mean_cost stay consistent).
+            lam = self.decay
+            self._n_sa[key] *= lam
+            outcomes = self._n_sas[key]
+            for s_seen in outcomes:
+                outcomes[s_seen] *= lam
+            self._cost_sum[key] *= lam
         self._n_sa[key] = self._n_sa.get(key, 0) + 1
         self._actions_of.setdefault(s, {})[a] = None
         outcomes = self._n_sas.setdefault(key, {})
@@ -68,7 +95,8 @@ class TransitionModel:
         self._states[s_next] = None
 
     def tried(self, s, a):
-        """N(s, a): how many times action a has been tried in state s (0 if never)."""
+        """N(s, a): how many times action a has been tried in state s (0 if never).
+        With decay this is the recency-weighted count, a float."""
         return self._n_sa.get((s, a), 0)
 
     def prob(self, s, a, s_next):
