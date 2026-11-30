@@ -123,11 +123,41 @@ goal with cost ≤ (1 + θ) · oracle cost.
   code is needed. Phase 1's total and excess cost, and the levelled-off measurement, are also
   reported.
 
+## Running experiments and reproducibility (experiments/runner.py, experiments/configs/)
+An experiment is described by one configuration file: the scenarios, the agents with their parameters,
+the seed set and the phase lengths. One command runs every combination and can run them in parallel:
+`python -m experiments.runner --config experiments/configs/core_eval.json --workers 4`.
+
+| Config | Purpose | Agents | Scenarios | Seeds | Runs |
+|---|---|---|---|---|---|
+| core_eval | reported core results | plain, door-memory and recency-weighted ADP (λ = 0.95); Q-learning | 3 maps × 2 tests | eval 0–9 | 240 |
+| core_dev | tuning only | as core_eval, plus recency-weighted ADP with λ = 0.99 | same | dev 100–109 | 300 |
+| repeated_eval | extension | as core_eval | 3 maps × 3 periods | eval 0–9 | 360 |
+| smoke | pipeline check | plain ADP, Q-learning | 2 | 1 | 4 |
+
+LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added to these files by their owners.
+The agent parameters (e.g. N_e = 1) are placeholders until tuned on the development seeds.
+
+**Reproducibility, tested:** the same configuration and seed give identical step and episode logs
+(apart from the measured computation times) when run twice, when run sequentially or in parallel, and
+when run in two separate Python processes with different string-hash seeds. That covers both with and
+without slips. Different seeds give different runs. Each experiment folder keeps a copy of the
+configuration used, and a table with one row per run (and one per run and change) for the analysis.
+
 ## Design decisions (and why)
-- **Within-episode recovery is anchored to episode recovery.** The first definition considered was
-  "the first step from which the rest of the episode is near-optimal". Near the goal every remaining
-  path is optimal, so this is satisfied in every successful episode, even by an agent that never
-  discovers a new shortcut. In a test on map 3 (a fixed-route agent that never sees the opened door B),
+- **Labels separate agent versions.** Each agent entry has a label that names its results folder, so
+  the same algorithm with different parameters (recency-weighted ADP with λ = 0.95 and λ = 0.99) is
+  stored and compared side by side.
+- **Timing runs go to a separate folder**, so they never overwrite the detailed logs.
+- **A failed run does not stop a sweep.** It is recorded with its error in the summary table, and
+  the command reports failure at the end.
+- **Within-episode recovery is anchored to episode recovery (change from the plan's literal
+  wording).** The team plan (section 5) defines recovery (a) as "steps within an episode until back
+  within 10% of oracle cost". Read literally, as "the first step from which the rest of the episode
+  is within 10% of the oracle's remaining cost", it is meaningless: the last steps before the goal are
+  always optimal (from the cell next to the goal, one move is the oracle's cost-to-go), so every
+  successful episode would count as recovered at some step, even for an agent that never discovers a
+  new shortcut. In a test on map 3 (a fixed-route agent that never sees the opened door B),
   it would have reported recovery 12 steps into the first episode, although every episode cost 22
   instead of 18. Requiring the near-optimal stretch to lead straight into five good episodes makes
   that case "not recovered", as it should be.

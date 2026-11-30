@@ -13,8 +13,9 @@ One run = one agent, one schedule (sim/schedules.py, which names the map), one s
                 that had not levelled off by the end of Phase 1.
                 Why fixed, although the team plan says "train until performance levels off": the
                 experiment is about count mixing, which depends on how much old experience an
-                agent carries into Phase 2. Stopping by the rule gave ADP about 60 and Q-learning
-                about 130 Phase-1 episodes in check runs, which would confound the comparison.
+                agent carries into Phase 2. Stopping by a levelled-off rule would have given ADP
+                about 25-60 and Q-learning 60-160 Phase-1 episodes in check runs (depending on the
+                rule), which would confound the comparison.
                 With a fixed length every agent carries the same number of old episodes, and
                 phase1_converged checks that each one had levelled off before the change.
     prechange   tau_extra(seed) more stable episodes (0-20, distinct per seed in a seed set):
@@ -30,20 +31,40 @@ Timing. For each step the runner measures the time in agent.act() plus the time 
 agent.observe() (time.perf_counter); the simulator's own step() and all logging are outside the
 timed part. This counts planning wherever an agent does it (MCTS in act(), ADP in observe()), so
 every agent's latency is measured the same way without any agent code.
+
+Command line (a sweep = every agent x schedule x seed of an experiment config):
+    python -m experiments.runner --config experiments/configs/core_eval.json [--workers 4]
+           [--timing] [--out results] [--only agent=adp_plain --only map=map2_offices
+           --only test=blocked_route --only seed=3] [--list]
+Experiment config (JSON):
+    name             results go to <out>/<name>/ (<name>_timing/ with --timing)
+    seed_set         "eval" or "dev" (sim/schedules.py), or give "seeds": [..] explicitly
+    schedules        schedule files, relative to the config file's folder
+    agents           [{"label": folder name, "agent": registry name, "params": {...}}, ...]
+    phase1, phase2_episodes, max_extra, slip_prob, cost, penalty, max_steps  (optional)
+Outputs per run: see logging_utils/run_logger.py. Per experiment: config.json (copy of the
+config used), summary.csv (one row per run) and segments.csv (one row per run and segment).
 """
 
+import argparse
+import csv
+import json
+import sys
 import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
 from experiments.metrics import summarize
 from experiments.oracle import oracle_cost
 from experiments.registry import make_agent
-from logging_utils.run_logger import encode_doors
+from logging_utils.run_logger import REPO_ROOT, RunLogger, encode_doors, run_dir_for
 from sim.grid import GridWorld
 from sim.maps.loader import load_map
-from sim.schedules import MAX_EXTRA_STABLE, derive_seeds, tau_extra
+from sim.schedules import MAX_EXTRA_STABLE, SEED_SETS, derive_seeds, load_schedule, tau_extra
 
 # Phase 1: a FIXED length for every agent (owner's decision, see the module docstring), with
 # the levelled-off rule (levelled_off) kept as a MEASUREMENT. "plateau" mode, which instead stops
@@ -360,3 +381,202 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
         logger.write_settings(settings)
         logger.write_summary(result.summary)
     return result
+
+
+# ---------- sweeps: experiment configs ----------
+
+RUN_KEYS = ("slip_prob", "cost", "penalty", "max_steps", "phase1", "phase2_episodes", "max_extra")
+
+
+def load_config(path):
+    """Read and check an experiment config; schedule paths are resolved against its folder."""
+    path = Path(path)
+    with path.open(encoding="utf-8") as f:
+        cfg = json.load(f)
+    for key in ("name", "schedules", "agents"):
+        if key not in cfg:
+            raise ValueError(f"config {path} needs {key!r}")
+    if ("seeds" in cfg) == ("seed_set" in cfg):
+        raise ValueError(f"config {path} needs exactly one of 'seeds' or 'seed_set'")
+    if "seed_set" in cfg and cfg["seed_set"] not in SEED_SETS:
+        raise ValueError(f"seed_set must be one of {sorted(SEED_SETS)}, got {cfg['seed_set']!r}")
+    labels = [a.get("label", a["agent"]) for a in cfg["agents"]]
+    if len(set(labels)) != len(labels):
+        raise ValueError(f"agent labels must be unique, got {labels}")
+    unknown = set(cfg) - {"name", "description", "seeds", "seed_set", "schedules", "agents", *RUN_KEYS}
+    if unknown:
+        raise ValueError(f"unknown config keys {sorted(unknown)}")
+    cfg["_path"] = path.resolve()
+    return cfg
+
+
+def make_jobs(cfg, out_root, timing=False, only=None):
+    """The list of runs of a config (agent x schedule x seed, in that nesting order), as plain
+    dicts that can be sent to worker processes. `only` filters by agent label, map, test, seed."""
+    only = only or {}
+    seeds = list(cfg["seeds"]) if "seeds" in cfg else list(SEED_SETS[cfg["seed_set"]])
+    seed_set = cfg.get("seed_set", "custom")
+    experiment = cfg["name"] + ("_timing" if timing else "")
+    base = cfg["_path"].parent
+    run_kwargs = {k: cfg[k] for k in RUN_KEYS if k in cfg}
+    jobs = []
+    for spec in cfg["agents"]:
+        label = spec.get("label", spec["agent"])
+        for sched_file in cfg["schedules"]:
+            sched_path = (base / sched_file).resolve()
+            schedule = load_schedule(sched_path)
+            for seed in seeds:
+                facts = {"agent": label, "map": schedule.map_name, "test": schedule.test,
+                         "seed": str(seed)}
+                if any(facts[k] != v for k, v in only.items()):
+                    continue
+                jobs.append({
+                    "experiment": experiment, "label": label, "agent": spec["agent"],
+                    "params": spec.get("params", {}), "schedule_path": str(sched_path),
+                    "seed": seed, "seed_set": seed_set, "run_kwargs": run_kwargs,
+                    "detailed": not timing, "out_root": str(out_root),
+                    "config_path": _repo_relative(cfg["_path"]),
+                })
+    return jobs
+
+
+def _repo_relative(path):
+    try:
+        return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
+
+
+def run_job(job):
+    """Run one job (top-level function so worker processes can import it).
+    Returns {"job", "summary"} or {"job", "error"}; never raises, so one failure does not stop
+    a sweep."""
+    try:
+        schedule = load_schedule(job["schedule_path"])
+        run_dir = run_dir_for(job["out_root"], job["experiment"], schedule.map_name, schedule.test,
+                              job["label"], job["seed"])
+        with RunLogger(run_dir, detailed=job["detailed"]) as logger:
+            result = run_single(
+                schedule, job["agent"], job["params"], job["seed"], logger=logger,
+                settings_extra={"experiment": job["experiment"], "config": job["config_path"],
+                                "schedule_file": _repo_relative(job["schedule_path"]),
+                                "agent_label": job["label"], "seed_set": job["seed_set"]},
+                **job["run_kwargs"])
+        return {"job": job, "summary": result.summary, "run_dir": str(run_dir)}
+    except Exception:                                   # recorded, the sweep goes on
+        return {"job": job, "error": traceback.format_exc()}
+
+
+def flatten(d, prefix=""):
+    """{"a": {"b": 1}} -> {"a.b": 1}; lists are left out (segments go to segments.csv)."""
+    out = {}
+    for k, v in d.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict):
+            out.update(flatten(v, key + "."))
+        elif not isinstance(v, list):
+            out[key] = v
+    return out
+
+
+def _write_table(path, rows):
+    """CSV with the union of all keys (first-seen order); missing values are blank."""
+    fields = list(dict.fromkeys(k for r in rows for k in r))
+    with Path(path).open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: ("" if r.get(k) is None else r.get(k)) for k in fields})
+
+
+def run_sweep(cfg, out_root="results", workers=1, timing=False, only=None, progress=print):
+    """Run every job of a config; write <out>/<experiment>/{config.json, summary.csv,
+    segments.csv}. Returns the list of job outcomes (in job order)."""
+    jobs = make_jobs(cfg, out_root, timing, only)
+    if not jobs:
+        raise ValueError("no runs match the config and --only filters")
+    exp_dir = Path(out_root) / jobs[0]["experiment"]
+    exp_dir.mkdir(parents=True, exist_ok=True)
+    with (exp_dir / "config.json").open("w", encoding="utf-8", newline="\n") as f:
+        json.dump({k: v for k, v in cfg.items() if k != "_path"}, f, indent=2)
+        f.write("\n")
+
+    t0 = time.perf_counter()
+    outcomes = [None] * len(jobs)          # kept in JOB order, so the tables are deterministic
+
+    def report(done, out):
+        j = out["job"]
+        status = "FAILED" if "error" in out else "ok"
+        progress(f"[{done}/{len(jobs)}] {j['label']} {Path(j['schedule_path']).stem} "
+                 f"seed {j['seed']}: {status} ({time.perf_counter() - t0:.0f}s)")
+
+    if workers <= 1:
+        for i, job in enumerate(jobs):
+            outcomes[i] = run_job(job)
+            report(i + 1, outcomes[i])
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(run_job, job): i for i, job in enumerate(jobs)}
+            for done, fut in enumerate(as_completed(futures), start=1):
+                outcomes[futures[fut]] = fut.result()
+                report(done, outcomes[futures[fut]])
+
+    summary_rows, segment_rows = [], []
+    for out in outcomes:
+        j = out["job"]
+        ident = {"agent_label": j["label"], "agent": j["agent"],
+                 "schedule": Path(j["schedule_path"]).stem, "seed": j["seed"]}
+        if "error" in out:
+            summary_rows.append({**ident, "status": "error", "error": out["error"].strip().splitlines()[-1]})
+            continue
+        s = out["summary"]
+        summary_rows.append({**ident, "status": "ok", **flatten(s)})
+        for g, seg in enumerate(s["segments"]):
+            segment_rows.append({**ident, "map": s["map"], "test": s["test"], "segment": g,
+                                 **flatten(seg)})
+    _write_table(exp_dir / "summary.csv", summary_rows)
+    if segment_rows:
+        _write_table(exp_dir / "segments.csv", segment_rows)
+    failed = [o for o in outcomes if "error" in o]
+    for o in failed:
+        progress(f"--- {o['job']['label']} {Path(o['job']['schedule_path']).stem} seed "
+                 f"{o['job']['seed']} failed:\n{o['error']}")
+    progress(f"{len(jobs) - len(failed)}/{len(jobs)} runs ok in {time.perf_counter() - t0:.0f}s; "
+             f"results in {exp_dir}")
+    return outcomes
+
+
+def _parse_only(items):
+    only = {}
+    for item in items or []:
+        key, sep, value = item.partition("=")
+        if not sep or key not in ("agent", "map", "test", "seed"):
+            raise SystemExit(f"--only expects agent=, map=, test= or seed=, got {item!r}")
+        only[key] = value
+    return only
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="AfterShift experiment runner")
+    parser.add_argument("--config", required=True, help="experiment config JSON")
+    parser.add_argument("--out", default=str(REPO_ROOT / "results"), help="results root folder")
+    parser.add_argument("--workers", type=int, default=1, help="parallel worker processes")
+    parser.add_argument("--timing", action="store_true",
+                        help="timing run: detailed logging off, results in <name>_timing/")
+    parser.add_argument("--only", action="append", metavar="KEY=VALUE",
+                        help="run a subset: agent=<label>, map=<name>, test=<test>, seed=<n> (repeatable)")
+    parser.add_argument("--list", action="store_true", help="list the runs and exit")
+    args = parser.parse_args(argv)
+
+    cfg = load_config(args.config)
+    only = _parse_only(args.only)
+    if args.list:
+        for j in make_jobs(cfg, args.out, args.timing, only):
+            print(j["label"], Path(j["schedule_path"]).stem, j["seed"])
+        return 0
+    outcomes = run_sweep(cfg, args.out, args.workers, args.timing, only)
+    return 1 if any("error" in o for o in outcomes) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

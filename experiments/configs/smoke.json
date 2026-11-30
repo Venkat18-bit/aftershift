@@ -1,0 +1,17 @@
+{
+  "name": "smoke",
+  "description": "Quick end-to-end check of the whole pipeline (about a minute): one seed, short phases. Not an experiment.",
+  "seeds": [0],
+  "slip_prob": 0.0,
+  "phase1": {"mode": "fixed", "episodes": 30},
+  "phase2_episodes": 10,
+  "max_extra": 20,
+  "schedules": [
+    "schedules/map2_offices_blocked_route.json",
+    "schedules/map3_deadends_new_shortcut.json"
+  ],
+  "agents": [
+    {"label": "adp_plain", "agent": "adp_plain", "params": {"n_e": 1}},
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}}
+  ]
+}
