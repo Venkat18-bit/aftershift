@@ -1,5 +1,6 @@
 """Tests for the Q-learning baseline (agents/qlearning.py)."""
 
+import numpy as np
 import pytest
 
 from agents.base import ACTIONS, Observation, Transition
@@ -104,6 +105,43 @@ def test_reset_keeps_the_table():
     agent.observe(step(C0, "right", C1, 1.0))
     agent.reset(obs(C0))
     assert agent.state == S0 and agent.tried(S0, "right") == 1
+
+
+# ---------- log() ----------
+
+COUNT_KEYS = ["q_updates", "q_states", "pairs_tried", "pairs_under_n_e",
+              "n_sa_min", "n_sa_mean", "n_sa_max"]
+TIME_KEYS = ["decision_time", "update_time_step", "total_step_time"]
+
+
+def test_log_of_a_fresh_agent_is_empty_but_complete():
+    log = QLearningAgent(n_e=1).log()
+    assert set(log) == set(COUNT_KEYS) | set(TIME_KEYS)
+    assert log["q_updates"] == 0 and log["pairs_tried"] == 0 and log["n_sa_max"] == 0.0
+    assert all(len(log[k]) == 0 for k in TIME_KEYS)
+
+
+def test_log_counts_and_aligned_per_step_times():
+    agent = QLearningAgent(n_e=2)
+    agent.reset(obs(C0))
+    for a in ACTIONS:                                  # 4 scripted bumps in C0: each action N = 1
+        agent.act(obs(C0))                             # (with N_e = 2 it would pick "up" again;
+        agent.observe(step(C0, a, C0, 2.0))            #  called only so act() time is logged)
+    agent.observe(step(C0, "right", C1, 1.0))          # no act() before it: right N = 2
+
+    log = agent.log()
+    assert set(log) == set(COUNT_KEYS) | set(TIME_KEYS)
+    assert all(isinstance(log[k], (int, float)) for k in COUNT_KEYS)
+    assert log["q_updates"] == 5
+    assert log["q_states"] == 2                        # S0 and S1
+    assert log["pairs_tried"] == 4
+    assert log["pairs_under_n_e"] == 3                 # up, down, left tried once, N_e = 2
+    assert (log["n_sa_min"], log["n_sa_mean"], log["n_sa_max"]) == (1.0, 1.25, 2.0)
+
+    assert all(isinstance(log[k], np.ndarray) and len(log[k]) == 5 for k in TIME_KEYS)
+    assert np.allclose(log["total_step_time"], log["decision_time"] + log["update_time_step"])
+    assert log["decision_time"][-1] == 0.0             # the last step had no act()
+    assert np.all(log["update_time_step"] > 0)
 
 
 # ---------- parameters ----------

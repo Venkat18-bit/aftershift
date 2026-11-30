@@ -50,6 +50,14 @@ this optimism spreads backwards through the updates. Both agents use the same st
   the targets: about 1/3 for α = 0.5 and 1/19 for 0.1. Without slips, α = 1 would be exact, but with
   slips it would copy every unlucky sample. α = 0.5 adapts within a few visits and still averages out
   part of the noise. The values 0.1, 0.2 and 1.0 are candidates to test, not results.
+- **Logging and timing.** For every run the agent logs the number of Q updates, the size of its table
+  (states and tried state–action pairs), the exploration counts N(s,a) (minimum, mean, maximum, and
+  how many pairs are still below N_e), and the time of every step. Total step time = time to choose
+  the action (an argmin over four actions) + time of the one Q update after the move. Q-learning plans
+  nothing, so this time is small and nearly constant. It is logged under the same name as ADP's
+  (action choice plus value iteration) and MCTS's (action choice with search), so that latency
+  comparisons use the same quantity for every agent. Q-learning's cost shows up instead in the number
+  of environment steps it needs.
 - **Learning about the chosen action.** After a slip the robot moved sideways, but the update is made for
   the action the agent chose, because that is the only thing it controls. The learned Q values
   therefore include the effect of slips, just as ADP's learned transition probabilities do.

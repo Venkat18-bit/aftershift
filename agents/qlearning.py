@@ -2,7 +2,8 @@
 
 Owner: Vaenkatakrishnan Srinivasan (Member 3)
 Status: in progress. Built so far: the update rule (cost version), goal/timeout handling, the
-learning-rate schedules and the action choice with ADP's exploration function. Next: log().
+learning-rate schedules, the action choice with ADP's exploration function, and log().
+Next: correctness and reproducibility tests on GridWorld.
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Q-learning is MODEL-FREE: unlike ADP it never estimates P(s'|s,a) and never runs value iteration.
@@ -11,6 +12,10 @@ It keeps one number Q(s, a) per state-action pair and corrects it a little after
 Our problem MINIMISES travel cost, while AIMA writes Q-learning with rewards that are MAXIMISED.
 Every place where this file differs from the book because of that is marked "COST VERSION".
 """
+
+import time
+
+import numpy as np
 
 from agents.adp import exploration_function
 from agents.base import ACTIONS, Agent
@@ -114,6 +119,11 @@ class QLearningAgent(Agent):
         self._states = {}   # ordered set of every state seen (start or result)
         self._state = None  # current state key
         self._q_updates = 0
+        # Per-step timing (perf_counter seconds), one entry per observed step, all the same length
+        # (same pattern as ADPAgent):
+        self._pending_decision = 0.0  # time of the last act(), waiting for its observe()
+        self._decision_time = []      # time in act() only
+        self._update_time_step = []   # time of the Q update in that step's observe()
 
     # ---------- the table ----------
 
@@ -155,9 +165,11 @@ class QLearningAgent(Agent):
 
     def act(self, observation):
         """a = argmin over ACTIONS of f(Q(s, a), N(s, a)); ties go to the first in ACTIONS."""
+        t0 = time.perf_counter()
         if self._state is None:                    # act() before reset(): be safe
             self._state = self._see(observation)
         a, _ = self.best_action(self._state)
+        self._pending_decision = time.perf_counter() - t0
         return a
 
     def observe(self, transition):
@@ -170,6 +182,7 @@ class QLearningAgent(Agent):
 
         N is counted first, as in AIMA, so the decaying schedule uses alpha(1) = 1 on the first visit.
         """
+        t0 = time.perf_counter()
         s_next = self._see(transition.observation)
         s, a = self._state, transition.action
         key = (s, a)
@@ -186,6 +199,10 @@ class QLearningAgent(Agent):
         self._q_updates += 1
         self._state = s_next
 
+        self._update_time_step.append(time.perf_counter() - t0)
+        self._decision_time.append(self._pending_decision)
+        self._pending_decision = 0.0                 # 0 if the next observe() has no act() before it
+
     # ---------- read-only views for tests, logging and the dashboard ----------
 
     @property
@@ -196,3 +213,41 @@ class QLearningAgent(Agent):
     def memory(self):
         """door_id -> last-seen is_open (a copy)."""
         return self._keys.memory
+
+    def log(self):
+        """Algorithm internals as a plain dict of names -> numbers or NumPy arrays, over the agent's
+        whole life (all episodes), in the same style as ADPAgent.log(). The exact logging format is
+        defined later by logging_utils/.
+
+        Counts:
+            q_updates        -- Q updates done (one per observed step)
+            q_states         -- states in the table (seen as a start or a result)
+            pairs_tried      -- (s, a) pairs with N(s, a) > 0  (= pairs with a Q entry)
+            pairs_under_n_e  -- tried, but still chosen optimistically by f (N < N_e)
+            n_sa_min/mean/max -- summary of N(s, a) over the tried pairs (exploration counts)
+
+        Timing (per observed step, all arrays the same length):
+            decision_time    -- seconds in act() only (the argmin over 4 actions)
+            update_time_step -- seconds of the Q update in that step's observe()
+            total_step_time  -- decision_time + update_time_step
+        Q-learning plans nothing: its whole per-step computation is one argmin in act() and one
+        update over 4 actions in observe(), so total_step_time is tiny and almost constant. It is
+        logged under the same name as ADP's (act + value iteration) and MCTS's (act with search), so
+        latency comparisons between agents always use the same column: computation per real step.
+        Q-learning's price is paid in environment steps instead, which the runner logs.
+        """
+        n = np.array(list(self.N.values()), dtype=float)
+        decision = np.array(self._decision_time, dtype=float)
+        update = np.array(self._update_time_step, dtype=float)
+        return {
+            "q_updates": self._q_updates,
+            "q_states": len(self._states),
+            "pairs_tried": len(n),
+            "pairs_under_n_e": int(np.sum(n < self.n_e)),
+            "n_sa_min": float(n.min()) if len(n) else 0.0,
+            "n_sa_mean": float(n.mean()) if len(n) else 0.0,
+            "n_sa_max": float(n.max()) if len(n) else 0.0,
+            "decision_time": decision,
+            "update_time_step": update,
+            "total_step_time": decision + update,
+        }
