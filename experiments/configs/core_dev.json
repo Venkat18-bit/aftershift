@@ -1,0 +1,24 @@
+{
+  "name": "core_dev",
+  "description": "Development runs for tuning ONLY (never reported as results); same scenarios as core_eval: 3 maps x 2 tests (blocked route, new shortcut), development seeds 100-109, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added by their owners (one entry each). Adds recency-weighted ADP with decay 0.99.",
+  "seed_set": "dev",
+  "slip_prob": 0.0,
+  "phase1": {"mode": "fixed", "episodes": 200},
+  "phase2_episodes": 100,
+  "max_extra": 20,
+  "schedules": [
+    "schedules/map1_corridors_blocked_route.json",
+    "schedules/map1_corridors_new_shortcut.json",
+    "schedules/map2_offices_blocked_route.json",
+    "schedules/map2_offices_new_shortcut.json",
+    "schedules/map3_deadends_blocked_route.json",
+    "schedules/map3_deadends_new_shortcut.json"
+  ],
+  "agents": [
+    {"label": "adp_plain", "agent": "adp_plain", "params": {"n_e": 1}},
+    {"label": "adp_door_memory", "agent": "adp_door_memory", "params": {"n_e": 1}},
+    {"label": "adp_recency_0.95", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.95}},
+    {"label": "adp_recency_0.99", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.99}},
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}}
+  ]
+}

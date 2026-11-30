@@ -1,0 +1,221 @@
+# Member 3 notes: experiment infrastructure (schedules, oracle, logging, runner, metrics)
+
+The experiment infrastructure was planned as Member 2's shared work; Member 3 built it so the core
+experiments could start. Changes to `sim/` and `logging_utils/` were agreed with the team.
+
+## Disruption schedules (sim/schedules.py)
+A schedule describes one disruption scenario on one map: which doors change and when. The change
+time is counted from the change itself (Phase-2 episode 0 is the first episode after it), so the same
+saved scenario serves every agent, however long that agent's Phase 1 lasts. A schedule may also
+override the map's starting doors for Phase 1. Every schedule is checked against its map before use:
+each change must alter a door and must alter the best route cost, so no disruption is invisible.
+Scenarios are saved as JSON in `experiments/configs/schedules/` and are identical for all methods.
+
+| Test | Map 1 (corridors) | Map 2 (offices) | Map 3 (dead ends) |
+|---|---|---|---|
+| Blocked route (close A) | 12 → 18 | 18 → 36 | 22 → 32 |
+| New shortcut | A closed in Phase 1, opened: 18 → 12 | open B: 18 → 6 | open B: 22 → 18 |
+| Repeated changes (extension) | toggle A every 10, 25 or 50 episodes (200 Phase-2 episodes) | same | same |
+
+**Seeds.** Evaluation seeds 0–9 produce the reported results; development seeds 100–109 are used
+only for tuning, so tuning never sees an evaluation scenario. Each run seed is split with NumPy's
+`SeedSequence` into three independent streams: the simulator (slips), the agent (e.g. MCTS rollouts),
+and the change time.
+
+**Seeded change time τ.** After Phase 1 has levelled off, each run adds a seeded number of extra
+stable episodes, between 0 and 20, before the change. This is the team plan's unknown change time τ.
+Within each seed set the numbers are all different: a seeded random permutation of 0–20 is drawn once
+per set, and the i-th seed gets its i-th value (evaluation seeds 0–9: 14, 18, 19, 15, 0, 12, 8, 17, 9, 5;
+development seeds: 15, 14, 13, 11, 8, 10, 7, 18, 12, 1). Independent draws were used at first, but they
+repeated values (two pairs of evaluation seeds shared τ). At p = 0, equal τ means identical runs, so ten
+seeds would have been only eight independent runs, and the confidence intervals would have been too
+narrow. Distinct τ does not by itself guarantee distinct runs: an agent whose estimates no longer
+change during stable episodes would behave the same after the change whatever τ was. The analysis
+should therefore check for identical Phase-2 trajectories across seeds and report the number of
+distinct runs. It matters most without slips: the
+simulator, ADP and Q-learning are then deterministic, so without τ all ten seeds would produce
+identical runs. With τ, each seed carries a different amount of old experience into Phase 2, which
+varies exactly the effect the experiments measure (old counts mixing with new ones). Agent
+tie-breaking is unchanged. τ is recorded in each run's settings file.
+
+## Oracle reference (experiments/oracle.py, stand-in for the A* oracle)
+**Definition:** oracle cost = c · (fewest moves from S to G on the current true map), and
+h*(s) = c · (fewest moves from s to G) for every cell s, which satisfies the shortest-path Bellman equation
+h*(s) = c + min over neighbours s′ of h*(s′) (tested on all maps).
+
+The oracle is the best possible route on the true current map, including the door states no agent can
+see. It is a benchmark with an information advantage, not a competitor; excess cost is measured
+against it. Until Member 1's A* (`agents/astar.py`) is finished, a stand-in computes it with the map
+checker's breadth-first search. Every move costs the same, so breadth-first search finds the same
+optimal cost as A*. The stand-in has the same interface the A* will provide (`oracle_cost`,
+`oracle_cost_to_go`), and the tests describe that interface, so the A* can be swapped in with one
+import. An optimal route never bumps into a wall or a closed door, so the penalty never appears in the
+oracle cost. With slips, no policy can guarantee the oracle cost: the oracle is then a lower bound, and
+excess cost includes unavoidable slip cost. The cost-to-go from every cell is used by the
+within-episode recovery metric.
+
+## Run logging (logging_utils/run_logger.py)
+Every run (one agent, map, scenario and seed) is stored in its own folder under `results/`, in the
+formats the team plan requires:
+- **Settings (JSON):** map, scenario, seed, change time τ, agent parameters, Git commit (with an
+  uncommitted-changes flag), and Python/NumPy versions.
+- **Steps (gzip-compressed CSV):** for every step, the position before and after, the chosen action,
+  whether the move was blocked (wall or door), whether it slipped, the doors observed, cost, and
+  computation time.
+- **Episodes (CSV):** success, total cost, steps, blocked moves (wall and door), the true door states,
+  the oracle cost and the excess cost.
+- **Agent internals (compressed NumPy):** each agent's own log at the end of Phase 1, just before the
+  change and at the end, plus its counters after every episode (e.g. value-iteration sweeps, Q updates).
+- **Metrics (JSON).**
+
+Every file reads back exactly with the standard library and NumPy. Floats are written in Python's
+exact round-trip form; agent internals must be numeric, so no pickled objects are stored. For timing
+runs, detailed logging is switched off: no per-step file and no internals file are written, so disk
+writes do not distort the measured computation time.
+
+## Experiment runner: two phases (experiments/runner.py, experiments/registry.py)
+Every agent runs through the same protocol on the same saved scenario:
+1. **Phase 1, stable building:** a fixed 200 episodes for every agent.
+2. **Pre-change:** the seeded extra stable episodes (0–20).
+3. **The change**, at episode τ = 200 + extra.
+4. **Phase 2:** a fixed number of episodes (100 for single changes, 200 for repeated changes).
+
+All measurements are taken in Phase 2. Doors change only between episodes. The agent is created once
+and keeps everything it has learned across the phases. Agents are created by name from a registry, so
+any agent written to the shared interface is added with one line. Per-step computation time is
+measured by the runner as the time spent in the agent's decision plus the time spent processing the
+result. That counts planning wherever an agent does it (MCTS while choosing, ADP after the move,
+during value iteration) and excludes the simulator and logging.
+
+**Levelled-off rule (used as a measurement).** With window W = 10, an agent counts as levelled off
+after n ≥ 2W Phase-1 episodes when (1) all of the last W episodes reached the goal, (2) the mean cost of
+the last W is within 5% of the mean of the W before, and (3) the coefficient of variation of the last W
+costs (std/mean) is at most 0.25. The rule never uses the oracle, so it treats all agents alike and
+also works with slips. Because an agent can look flat for a while and then explore again, the
+measurement looks back over the whole of Phase 1. It records the first episode at which the rule
+held, the episode from which it held until the end of Phase 1 (the "levelled-off" point; its
+environment steps are the Phase-1 learning cost), and whether it held at the end of Phase 1
+(`phase1_converged`). A run with `phase1_converged = false` is flagged: that agent had not levelled
+off before the change.
+
+## Metrics (experiments/metrics.py)
+All metrics are computed after the change. With repeated changes, each change starts a segment that
+lasts until the next change; a recovery that has not happened within its segment is reported as not
+recovered (censored). Thresholds θ = 5%, 10% (main) and 20%. An episode is **θ-good** if it reaches the
+goal with cost ≤ (1 + θ) · oracle cost.
+
+- **Recovery in episodes (b):** the smallest k ≥ 0 such that episodes k, …, k+4 after the change are
+  all θ-good (5 consecutive). k = 0 means performance was never lost.
+- **Recovery in steps (a):** the number of environment steps from the change until the agent starts
+  the final near-optimal stretch that leads straight into the sustained recovery of (b). A step t of
+  an episode that reaches the goal is near-optimal if the cost paid from t to the goal is
+  ≤ (1 + θ) · h*(s_t), where h* is the oracle's cost-to-go. The stretch is looked for in the last bad
+  episode before recovery (episode k − 1; episode 0 if k = 0). If that episode failed, recovery starts
+  with episode k. If (b) never recovers, (a) is undefined.
+- **Excess cost** (sum and mean over episodes of cost − oracle cost), **success rate**, **blocked-move
+  attempts** (walls and doors separately), and the **first episode after the change** (cost, steps,
+  excess, success). In the scratch runs most of the adaptation cost fell in that one episode.
+- **Latency:** mean, median, 95th percentile and maximum of per-step computation time after the
+  change.
+- **Learning and planning cost:** environment steps and wall-clock time per phase; for every counter
+  in the agent's own log (value-iteration sweeps, Q updates, and later LRTA* updates or MCTS
+  simulations), its value at the end of Phase 1 and its increase after the change. No agent-specific
+  code is needed. Phase 1's total and excess cost, and the levelled-off measurement, are also
+  reported.
+
+## Running experiments and reproducibility (experiments/runner.py, experiments/configs/)
+An experiment is described by one configuration file: the scenarios, the agents with their parameters,
+the seed set and the phase lengths. One command runs every combination and can run them in parallel:
+`python -m experiments.runner --config experiments/configs/core_eval.json --workers 4`.
+
+| Config | Purpose | Agents | Scenarios | Seeds | Runs |
+|---|---|---|---|---|---|
+| core_eval | reported core results | plain, door-memory and recency-weighted ADP (λ = 0.95); Q-learning | 3 maps × 2 tests | eval 0–9 | 240 |
+| core_dev | tuning only | as core_eval, plus recency-weighted ADP with λ = 0.99 | same | dev 100–109 | 300 |
+| repeated_eval | extension | as core_eval | 3 maps × 3 periods | eval 0–9 | 360 |
+| smoke | pipeline check | plain ADP, Q-learning | 2 | 1 | 4 |
+
+LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added to these files by their owners.
+The agent parameters (e.g. N_e = 1) are placeholders until tuned on the development seeds.
+
+**Reproducibility, tested:** the same configuration and seed give identical step and episode logs
+(apart from the measured computation times) when run twice, when run sequentially or in parallel, and
+when run in two separate Python processes with different string-hash seeds. That covers both with and
+without slips. Different seeds give different runs. Each experiment folder keeps a copy of the
+configuration used, and a table with one row per run (and one per run and change) for the analysis.
+
+## Run time (measured, 2026-11-30)
+- **One evaluation seed** of the core experiments (4 agents × 3 maps × 2 tests = 24 runs, 4 parallel
+  workers, detailed logging): 8 min 44 s, 5.8 MB of logs. That gives about 1.5 hours and 60 MB for all
+  10 seeds.
+- **Where the time goes:** the ADP versions. The longest single run (plain ADP, blocked route on
+  map 2) took about 520 s under parallel load, mostly in its long first episode after the change.
+  Q-learning needs about 1 s per run.
+- **Logging cost:** detailed logging adds about 15% wall time (25.2 s against 22.0 s for one run).
+  Latency figures for the paper should come from timing runs.
+- **Results and storage:** results are stored in the repository (`results/`), with a README that
+  describes every file and how to rerun any run.
+
+## Open items
+- **ADP with slips (to investigate after the core experiments; slips are an extension).** In one
+  check run (map 3, new-shortcut scenario, p = 0.1, N_e = 1, seed 1000, 4 + 3 + 3 episodes), plain
+  ADP timed out after 900 steps in every episode, at about 28 s per episode, while Q-learning
+  reached the goal from the fourth episode and took well under a second. Two separate questions:
+  (1) why it is slow: a guess, not checked, is that with slips the same state–action pair keeps
+  producing outcomes the model has not seen, so the "surprising outcome" rule reruns value
+  iteration almost every step; (2) why it never reaches the goal. Until this is understood, ADP
+  runs with slips would take hours, and the reproducibility tests use ADP without slips (Q-learning
+  covers slips).
+- **Agent parameters are placeholders** (N_e = 1 for ADP and Q-learning, α = 0.5) until tuned on
+  the development seeds.
+- **The oracle is a stand-in** until Member 1's A* is available (one import to swap).
+
+## Design decisions (and why)
+- **Labels separate agent versions.** Each agent entry has a label that names its results folder, so
+  the same algorithm with different parameters (recency-weighted ADP with λ = 0.95 and λ = 0.99) is
+  stored and compared side by side.
+- **Timing runs go to a separate folder**, so they never overwrite the detailed logs.
+- **A failed run does not stop a sweep.** It is recorded with its error in the summary table, and
+  the command reports failure at the end.
+- **Within-episode recovery is anchored to episode recovery (change from the plan's literal
+  wording).** The team plan (section 5) defines recovery (a) as "steps within an episode until back
+  within 10% of oracle cost". Read literally, as "the first step from which the rest of the episode
+  is within 10% of the oracle's remaining cost", it is meaningless: the last steps before the goal are
+  always optimal (from the cell next to the goal, one move is the oracle's cost-to-go), so every
+  successful episode would count as recovered at some step, even for an agent that never discovers a
+  new shortcut. In a test on map 3 (a fixed-route agent that never sees the opened door B),
+  it would have reported recovery 12 steps into the first episode, although every episode cost 22
+  instead of 18. Requiring the near-optimal stretch to lead straight into five good episodes makes
+  that case "not recovered", as it should be.
+- **Fixed Phase-1 length instead of "train until performance levels off" (deviation from the
+  plan's wording).** The plan's wording suggests stopping Phase 1 when the rule fires. In check runs
+  (one seed, p = 0; not results) that would have given ADP about 25 Phase-1 episodes and Q-learning
+  60–160. The experiments measure count mixing, which depends on how much old experience an agent
+  carries into Phase 2, so unequal Phase-1 lengths would confound the comparison. A fixed 200
+  episodes gives every agent the same amount of old experience, and the levelled-off measurement
+  checks that each agent had levelled off well before the change (in the check runs ADP levelled off
+  after 22–25 episodes and Q-learning after 138–164, all well before 200).
+- **Spread condition (3) added after a check run.** With only conditions (1) and (2), Q-learning on
+  map 2 counted as levelled off at episode 22 with recent costs 38, 354, 50, 538, 56: two equally
+  chaotic windows have similar means. The spread condition rejects that. A slow, steady learner can
+  still look flat for a while (map 1 Q-learning met the rule temporarily at episode 37), which is why
+  the measurement uses the point from which the rule holds until the end of Phase 1, not the first
+  time it holds.
+- **Latency measured by the runner, not by each agent.** It is the same for every agent without
+  extra code; the agents' own timing arrays are still saved with their internals.
+- **Logger only stores, runner decides.** The logger has no knowledge of agents or phases beyond
+  column names, so every agent's runs produce the same files. The data the metrics need (step times,
+  the Phase-2 trace) stays in the runner's memory even when detailed logging is off.
+- **Compressed step file.** A full sweep would produce roughly 300 MB of plain CSV; gzip reduces it
+  about tenfold and still opens with any standard tool. It is written with a fixed timestamp, so two
+  identical runs give byte-identical files.
+- **Change time relative to the change, not absolute.** Phase-1 length differs between agents (it
+  stops when performance levels off), so an absolute episode number would put the change at
+  different points of learning for different agents.
+- **Map 1 shortcut through a Phase-1 override, not a map edit.** All of map 1's doors start open; the
+  schedule closes A during Phase 1 and opens it at the change. The map file and its tests stay as they
+  were, and every map gets both core tests.
+- **Repeated changes listed explicitly.** The JSON lists every toggle instead of a rule, so the exact
+  scenario can be read straight from the file.
+- **Independent seed streams.** Switching slips on does not change τ, and an agent's own randomness
+  does not change the simulator's, so results with and without slips use the same change times.

@@ -1,0 +1,131 @@
+{
+  "name": "map3_deadends_repeated_10",
+  "map": "map3_deadends",
+  "test": "repeated",
+  "description": "Door A toggles every 10 episodes (Phase-2 episodes 0..199).",
+  "initial_doors": {},
+  "period": 10,
+  "horizon": 200,
+  "changes": [
+    {
+      "phase2_episode": 0,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 10,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 20,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 30,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 40,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 50,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 60,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 70,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 80,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 90,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 100,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 110,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 120,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 130,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 140,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 150,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 160,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 170,
+      "doors": {
+        "A": true
+      }
+    },
+    {
+      "phase2_episode": 180,
+      "doors": {
+        "A": false
+      }
+    },
+    {
+      "phase2_episode": 190,
+      "doors": {
+        "A": true
+      }
+    }
+  ]
+}

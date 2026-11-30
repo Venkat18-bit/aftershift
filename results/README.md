@@ -1,2 +1,277 @@
 # Results
-Logged run data for all three algorithms, for the professor to inspect. This README will explain every file and how to rerun any experiment from its saved settings and seed.
+
+Logged run data for every algorithm in AfterShift, kept so the professor and TAs can inspect any run
+and rerun it exactly. Everything here is produced by `experiments/runner.py`. Nothing is edited by
+hand.
+
+- Design: `docs/AfterShift_Team_Context.md` (sections 3, 5 and 6).
+- Notes behind every choice described here: `paper/notes/member3_experiments_notes.md`.
+
+## Contents
+
+- [Folder layout](#folder-layout)
+- [Files of one run](#files-of-one-run)
+- [How a run works](#how-a-run-works)
+- [Metrics (summary.json, summary.csv)](#metrics-summaryjson-summarycsv)
+- [How to rerun](#how-to-rerun)
+- [Reading the files](#reading-the-files)
+- [Run time](#run-time)
+- [Open items and limitations](#open-items-and-limitations)
+
+## Folder layout
+
+```
+results/
+└── <experiment>/                   one experiment config, e.g. core_eval (…_timing for timing runs)
+    ├── config.json                 copy of the experiment config that was run
+    ├── summary.csv                 one row per run: all metrics, flattened (see "Metrics")
+    ├── segments.csv                one row per run and door change (repeated-change runs have several)
+    └── <map>/<test>/<agent label>/seed_<n>/      one run
+        ├── settings.json
+        ├── episodes.csv
+        ├── steps.csv.gz            (detailed runs only)
+        ├── agent_log.npz           (detailed runs only)
+        └── summary.json
+```
+
+- **`<map>`:** `map1_corridors`, `map2_offices` or `map3_deadends` (`sim/maps/`).
+- **`<test>`:** `blocked_route`, `new_shortcut` or `repeated`.
+- **`<agent label>`:** the label from the config, e.g. `adp_recency_0.95`. The same algorithm with
+  different parameters gets a different label.
+
+`summary.csv` and `segments.csv` are rebuilt from every run folder after each sweep. Rerunning a
+subset, or adding another agent's runs later, never drops the other rows.
+
+## Files of one run
+
+### settings.json — everything needed to reproduce the run
+
+| Field | Meaning |
+|---|---|
+| `experiment`, `config`, `agent_label`, `seed_set` | which experiment config produced this run (`seed_set` is `eval`, `dev` or `custom`) |
+| `map`, `schedule`, `schedule_file` | the map and the full disruption scenario (copied in, not only referenced) |
+| `seed`, `derived_seeds` | the run seed and the three independent streams derived from it: `env` (slips), `agent` (the agent's own randomness), `tau` |
+| `agent` | registry name, Python class and parameters |
+| `env` | `slip_prob`, move `cost`, `penalty` for a failed move, `max_steps` per episode |
+| `phase1_rule`, `phase2_episodes` | the phase settings |
+| `tau_extra`, `tau` | seeded extra stable episodes, and the index of the first episode after the change (see "How a run works") |
+| `phase1_episodes`, `phase1_first_levelled`, `phase1_levelled_after`, `phase1_converged`, `phase1_steps_to_level` | the Phase-1 levelled-off measurement (see "How a run works") |
+| `doors_phase1`, `doors_after_change` | door states before and right after the change, e.g. `A=1;B=0` (1 = open) |
+| `oracle` | which oracle was used (currently the breadth-first-search stand-in, see "Open items") |
+| `git` | `commit` hash and `dirty` (uncommitted changes when the run started) |
+| `environment` | Python, NumPy and OS versions |
+| `detailed_logging` | false for timing runs |
+| `status` | `complete`; `running` means the run was interrupted |
+
+### episodes.csv — one row per episode (always written)
+
+| Column | Meaning |
+|---|---|
+| `episode` | index over the whole run, from 0 |
+| `phase` | `phase1`, `prechange` (the seeded extra stable episodes) or `phase2` |
+| `phase2_episode` | episodes since the change (0 = first episode after it); empty before the change |
+| `doors` | true door states during the episode, `A=1;B=0` |
+| `success` | 1 if the goal was reached before the step limit |
+| `total_cost`, `steps` | cost paid and steps taken |
+| `blocked_wall`, `blocked_door` | failed moves into a wall or into a closed door |
+| `oracle_cost` | best possible route cost on the true map this episode |
+| `excess_cost` | `total_cost − oracle_cost` |
+| `step_time_sum`, `step_time_max` | computation time of the agent this episode (seconds; see `total_step_time`) |
+
+### steps.csv.gz — one row per step (detailed runs only)
+
+This is gzip-compressed CSV. It opens with any gzip tool, or with Python's `gzip` + `csv` modules.
+
+| Column | Meaning |
+|---|---|
+| `episode`, `phase`, `step` | which step (`step` from 0 within the episode) |
+| `row`, `col` | robot cell before the step (row 0 is the top) |
+| `action` | the action the agent chose (`up`, `down`, `left`, `right`) |
+| `new_row`, `new_col` | robot cell after the step (unchanged if the move failed) |
+| `blocked` | empty, `wall` or `door` |
+| `slipped` | 1 if the move went sideways |
+| `observation` | doors the robot sees after the step, `A=1;B=0` (empty if none adjacent) |
+| `at_goal` | 1 if the robot is on the goal |
+| `cost` | cost of the step (move cost, plus the penalty if the move failed) |
+| `total_step_time` | seconds in the agent's `act()` plus `observe()`, measured by the runner. Simulator and logging time are excluded, so planning counts wherever an agent does it. |
+
+### agent_log.npz — algorithm internals (detailed runs only)
+
+This is a compressed NumPy archive. Load it with `numpy.load(path)`; no pickle is needed. It holds
+each agent's own `log()` output, so its keys depend on the agent. For ADP: `vi_runs`, `total_sweeps`,
+`model_states`, `n_sa_mean`, `decision_time`, …. For Q-learning: `q_updates`, `q_states`, …. Prefixes:
+
+| Prefix | When |
+|---|---|
+| `p1_<key>` | at the end of Phase 1 |
+| `pre_<key>` | just before the change |
+| `end_<key>` | at the end of the run |
+| `ep_<key>` | the agent's scalar counters after every episode (one value per episode) |
+
+### summary.json — the metrics of the run
+
+Described in "Metrics" below.
+
+## How a run works
+
+1. **Phase 1 — stable building.**
+   - Every agent runs the same fixed number of episodes, 200 in the core experiments.
+   - The doors are as in the map file, with any override from the schedule.
+     - Map 1's new-shortcut test closes door A during Phase 1, because all of map 1's doors start open.
+   - Phase 1 is fixed rather than stopped "when performance levels off": count mixing depends on how
+     much old experience an agent carries into Phase 2, so every agent gets the same amount.
+2. **Pre-change.**
+   - The run continues with `tau_extra` more stable episodes, a number from 0 to 20 taken from the
+     seed. The seeds of a seed set all get **different** values.
+   - Without this, runs without slips would be identical across seeds. The simulator, ADP and
+     Q-learning are deterministic, so the ten seeds would not be ten independent runs.
+3. **The change.**
+   - It happens before episode `tau` = 200 + `tau_extra`.
+   - Doors only ever change between episodes.
+4. **Phase 2.**
+   - A fixed number of episodes follows: 100 for single changes, 200 for repeated changes.
+   - All metrics are measured here.
+
+**Levelled-off measurement.** With window W = 10, Phase 1 counts as levelled off after n episodes
+when:
+- all of the last 10 episodes reached the goal,
+- the mean cost of the last 10 is within 5% of the mean of the 10 before them, and
+- std/mean of the last 10 costs is at most 0.25.
+
+An agent can look flat for a while and then explore again, so the rule is applied looking back over
+the whole of Phase 1:
+- `phase1_levelled_after` — the episode count from which the rule held until the end of Phase 1.
+- `phase1_steps_to_level` — its environment steps: the Phase-1 learning cost.
+- `phase1_converged` — whether the rule held at the end of Phase 1. **A run with
+  `phase1_converged = false` had not levelled off before the change; check before using it.**
+
+**Seeds.** Evaluation seeds 0–9 (`core_eval`, `repeated_eval`) are the reported results.
+Development seeds 100–109 (`core_dev`) are for tuning only and are never reported.
+
+**Oracle.** The oracle is the best route cost on the true current map, including doors the robot
+cannot see. It is a benchmark with an information advantage, not a competitor. With slips it is a
+lower bound.
+
+## Metrics (summary.json, summary.csv)
+
+Thresholds θ = 5%, 10% (main) and 20%. An episode is **θ-good** if it reaches the goal with
+cost ≤ (1 + θ) × oracle cost. Phase 2 is split into one segment per door change; core tests have one
+segment.
+
+| Key | Meaning |
+|---|---|
+| `recovery_episodes.<θ>` | smallest k ≥ 0 such that episodes k … k+4 after the change are all θ-good; 0 = performance never dropped; empty = not recovered within the segment |
+| `recovery_steps.<θ>` | steps after the change until the agent starts the final near-optimal stretch that leads straight into that recovery (see below); empty if not recovered |
+| `first_phase2_episode.*` | cost, steps, excess cost and success of the first episode after the change |
+| `phase2.*` | success rate, total and mean excess cost, blocked moves (wall, door, total), environment steps, number of episodes |
+| `latency_phase2.*`, `latency_phase1.*` | mean, median, 95th percentile and max of `total_step_time` (seconds per step) |
+| `phase1.*` | Phase-1 total and excess cost, and the levelled-off measurement |
+| `learning_cost.env_steps.*`, `learning_cost.wall_time.*` | environment steps and wall-clock seconds per phase |
+| `learning_cost.agent_phase1.*` | the agent's own counters at the end of Phase 1 |
+| `learning_cost.agent_phase2_delta.*` | how much each counter grew during Phase 2 (e.g. value-iteration sweeps, Q updates) |
+| `segments` (in `segments.csv`) | the recovery, excess, success, blocked-move and first-episode metrics for each segment |
+
+**How `recovery_steps` is counted.** A step t of an episode that reaches the goal is near-optimal if
+the cost paid from t to the goal is at most (1 + θ) × the oracle's cost from that cell. The step
+counted is the first such step in the last bad episode before recovery (episode k − 1; episode 0 if
+k = 0), plus all steps before that episode. If that episode failed, the count runs to the start of
+episode k.
+
+This differs from the literal wording "steps within an episode until back within 10% of oracle cost".
+The last steps before the goal are always optimal, so read literally, every successful episode would
+count as recovered, even for an agent that never finds a new shortcut.
+
+Exact definitions are in `experiments/metrics.py`. In the CSV, booleans in `steps.csv.gz` and
+`episodes.csv` are 1/0, and empty cells mean "none" (not recovered, or not applicable).
+
+## How to rerun
+
+These commands run from the repository root, with the virtual environment active. They work the same
+on Windows and macOS.
+
+```bash
+pip install -r requirements.txt
+pytest                                                     # all tests, about a minute
+
+python -m sim.schedules --write-defaults                   # (re)write the scenario files (already committed)
+python -m experiments.runner --config experiments/configs/smoke.json --workers 2      # pipeline check
+
+python -m experiments.runner --config experiments/configs/core_eval.json --workers 4  # core results
+python -m experiments.runner --config experiments/configs/core_eval.json --list       # list its runs
+```
+
+**Rerun one run** from its `settings.json`. Use `config`, `agent_label`, `map`, `schedule.test` and
+`seed`:
+
+```bash
+python -m experiments.runner --config experiments/configs/core_eval.json \
+    --only agent=adp_plain --only map=map2_offices --only test=blocked_route --only seed=3
+```
+
+To reproduce exactly, check out the commit in `settings.json → git.commit` first. A rerun gives
+identical `steps.csv.gz` and `episodes.csv` contents, apart from the measured computation-time
+columns. This is tested across processes, with parallel workers, and with and without slips. The
+internals in `agent_log.npz` also contain the agents' own timing arrays, which differ between runs.
+
+**Timing runs.** Add `--timing` to the command. Detailed logging (steps and internals) is switched
+off, so disk writes do not distort the measured computation time. Results go to
+`results/<experiment>_timing/`. Latency for the paper should come from timing runs.
+
+**Experiment configs** are in `experiments/configs/`:
+
+| Config | What it runs |
+|---|---|
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), and Q-learning |
+| `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
+| `repeated_eval.json` | the repeated-changes extension |
+| `smoke.json` | a one-minute pipeline check |
+
+Scenario files are in `experiments/configs/schedules/`. To add an agent:
+1. Register it with one line in `experiments/registry.py`.
+2. Add an entry to the `agents` list of a config.
+
+## Reading the files
+
+```python
+from logging_utils.run_logger import (read_settings, read_episodes, read_steps,
+                                      read_agent_log, read_summary, decode_doors)
+run = "results/core_eval/map2_offices/blocked_route/adp_plain/seed_0"
+settings = read_settings(run)           # dict
+episodes = read_episodes(run)           # list of dicts, typed values
+steps = read_steps(run)                 # list of dicts, typed values
+internals = read_agent_log(run)         # dict of NumPy arrays
+summary = read_summary(run)             # dict
+```
+
+## Run time
+
+These are measurements, not estimates, taken on the lead's Windows laptop (32 logical cores) on
+2026-11-30, with the 4 agents currently in `core_eval`.
+
+- **One evaluation seed** (24 runs, `--only seed=0 --workers 4`, detailed logging): **8 min 44 s**
+  wall time, and 5.8 MB on disk. Another test job was running at the same time, so this is an upper
+  bound.
+- **Full `core_eval`** (10 seeds, 240 runs, `--workers 4`): about **1.5 hours**, and about 60 MB.
+- **Where the time goes.** The ADP versions take almost all of it; Q-learning takes about 1 s per
+  run.
+  - The longest single run is plain ADP on map 2's blocked route: about 520 s under parallel load.
+    Its first episode after the change is long, and value iteration runs on a large model.
+  - Per-run times grow when many runs share the machine. One run took 25 s alone and 65 s inside the
+    4-worker sweep. More workers therefore help less than linearly; measure before raising
+    `--workers` a lot.
+- **Logging overhead.** The same run took 25.2 s with detailed logging and 22.0 s with `--timing`
+  (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
+- **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
+  with `smoke.json` first. MCTS at about 1,000 simulations per move is likely to be the most
+  expensive.
+
+## Open items and limitations
+
+- **The oracle is a stand-in.** It is a breadth-first search in `experiments/oracle.py`, used until
+  the A* oracle in `agents/astar.py` is available. Both give the same optimal costs on these maps,
+  because every move costs the same. The swap is one import.
+- **Agent parameters are placeholders.** N_e = 1, α = 0.5 until tuned on the development seeds.
+- **ADP with slips is very slow and was not yet investigated.** In one check run every episode timed
+  out. Slips are an extension.
+- **LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo** are added to the configs by their
+  owners once implemented.

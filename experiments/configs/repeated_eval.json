@@ -1,0 +1,20 @@
+{
+  "name": "repeated_eval",
+  "description": "Extension: repeated changes (door A toggles every 10, 25 or 50 episodes) on all 3 maps, evaluation seeds, no slips. Phase 2: 200 episodes.",
+  "seed_set": "eval",
+  "slip_prob": 0.0,
+  "phase1": {"mode": "fixed", "episodes": 200},
+  "phase2_episodes": 200,
+  "max_extra": 20,
+  "schedules": [
+    "schedules/map1_corridors_repeated_10.json", "schedules/map1_corridors_repeated_25.json", "schedules/map1_corridors_repeated_50.json",
+    "schedules/map2_offices_repeated_10.json", "schedules/map2_offices_repeated_25.json", "schedules/map2_offices_repeated_50.json",
+    "schedules/map3_deadends_repeated_10.json", "schedules/map3_deadends_repeated_25.json", "schedules/map3_deadends_repeated_50.json"
+  ],
+  "agents": [
+    {"label": "adp_plain", "agent": "adp_plain", "params": {"n_e": 1}},
+    {"label": "adp_door_memory", "agent": "adp_door_memory", "params": {"n_e": 1}},
+    {"label": "adp_recency_0.95", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.95}},
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}}
+  ]
+}
