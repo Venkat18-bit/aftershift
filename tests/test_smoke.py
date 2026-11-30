@@ -6,7 +6,7 @@ MODULES = [
     "sim.grid", "sim.schedules",
     "agents.base", "agents.lrta", "agents.astar", "agents.mcts",
     "agents.adp", "agents.qlearning",
-    "logging_utils.run_logger", "experiments.runner", "analysis.plots",
+    "logging_utils.run_logger", "experiments.runner", "experiments.oracle", "analysis.plots",
 ]
 
 

@@ -137,4 +137,21 @@ def test_tau_extra_deterministic_in_range_and_varies_across_seeds():
     assert values == [tau_extra(s) for s in EVAL_SEEDS]
     assert all(0 <= v <= MAX_EXTRA_STABLE for v in values)
     assert len(set(values)) > 1              # the seeds really give different change times
-    assert tau_extra(5, max_extra=0) == 0
+    assert tau_extra(12345, max_extra=0) == 0  # seed outside the sets: per-seed draw
+
+
+def test_tau_extra_distinct_within_each_seed_set():
+    """At p = 0 equal tau means identical runs, so every seed in a set needs its own tau."""
+    for seed_set in (EVAL_SEEDS, DEV_SEEDS):
+        values = [tau_extra(s) for s in seed_set]
+        assert len(set(values)) == len(seed_set), values
+
+
+def test_tau_extra_outside_sets_is_deterministic():
+    assert tau_extra(12345) == tau_extra(12345)
+    assert 0 <= tau_extra(12345) <= MAX_EXTRA_STABLE
+
+
+def test_tau_extra_rejects_too_small_range_for_a_set():
+    with pytest.raises(ValueError):
+        tau_extra(EVAL_SEEDS[0], max_extra=5)  # 6 values cannot be distinct over 10 seeds

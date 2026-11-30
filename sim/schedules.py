@@ -23,8 +23,9 @@ The three tests (team plan section 5):
 Seeds. EVAL_SEEDS give the reported results; DEV_SEEDS are for tuning only, so tuning never
 sees the evaluation scenarios. One run seed is split by numpy's SeedSequence into three
 independent streams (derive_seeds): the simulator (slips), the agent (e.g. MCTS rollouts), and
-tau (how many extra stable episodes come before the change). They are independent, so switching
-slips on does not change tau, and vice versa.
+tau (used for seeds outside the two sets). They are independent, so switching slips on does not
+change tau, and vice versa. Within EVAL_SEEDS and within DEV_SEEDS, tau_extra values are all
+distinct (a seeded permutation; see tau_extra).
 
 Why tau comes from the seed: without slips the simulator, ADP and Q-learning are deterministic,
 so all 10 seeds would give identical runs. A seeded number of extra stable episodes (0-20) before
@@ -74,10 +75,26 @@ def derive_seeds(seed: int) -> dict[str, int]:
 
 
 def tau_extra(seed: int, max_extra: int = MAX_EXTRA_STABLE) -> int:
-    """Number of extra stable episodes after Phase 1 levels off, before the change: an integer
-    drawn uniformly from 0..max_extra with the run's tau stream. Same seed -> same number."""
+    """Number of extra stable episodes after Phase 1 levels off, before the change.
+
+    Seeds in EVAL_SEEDS or DEV_SEEDS: DISTINCT values within the set. A seeded permutation of
+    0..max_extra is drawn once per set (seeded by the set's own seed list), and the seed at
+    position i in the set gets the i-th value. Why distinct: at p = 0 the agents are deterministic,
+    so two seeds with the same tau would give identical runs, and 10 seeds would really be fewer
+    independent runs (confidence intervals too narrow).
+
+    Any other seed (ad-hoc tests): one uniform draw from 0..max_extra with the run's tau stream.
+    Both cases are deterministic: same seed -> same number.
+    """
     if max_extra < 0:
         raise ValueError(f"max_extra must be >= 0, got {max_extra}")
+    for seed_set in SEED_SETS.values():
+        if seed in seed_set:
+            if max_extra + 1 < len(seed_set):
+                raise ValueError(f"max_extra={max_extra} gives fewer than {len(seed_set)} "
+                                 "distinct values for the seed set")
+            rng = np.random.default_rng(np.random.SeedSequence(list(seed_set)))
+            return int(rng.permutation(max_extra + 1)[seed_set.index(seed)])
     rng = np.random.default_rng(derive_seeds(seed)["tau"])
     return int(rng.integers(0, max_extra + 1))       # upper bound is exclusive in numpy
 
