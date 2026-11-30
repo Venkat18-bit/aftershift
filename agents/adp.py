@@ -18,6 +18,7 @@ import time
 import numpy as np
 
 from agents.base import ACTIONS, Agent
+from agents.state_keys import StateKeys
 
 
 class TransitionModel:
@@ -279,7 +280,8 @@ class ADPAgent(Agent):
         2. observe: record (s, a, s', cost) in the learned model           (TransitionModel)
         3. every vi_every steps: U+ = value_iteration(model, goals, f)     (Ch. 17, with f inside)
 
-    State key s (team plan section 3, "Who knows what"):
+    State key s (team plan section 3, "Who knows what"; built by StateKeys in agents/state_keys.py,
+    the same code the Q-learning baseline uses):
         plain ADP:        s = (cell, adjacent door statuses)          -- only what is visible now
         door-memory ADP:  s = (cell, last-seen status of EVERY door seen so far, sorted by door id)
     The memory is updated from obs.adjacent_doors on every observation and is never cleared, so it
@@ -324,8 +326,8 @@ class ADPAgent(Agent):
         self.model = TransitionModel()
         self.U = {}               # values from the last value-iteration run (empty = all 0)
         self._goals = {}          # ordered set of goal states, learned from obs.at_goal
-        self._memory = {}         # door_id -> last-seen is_open (kept in both modes; only the
-                                  # door-memory key uses it)
+        self._keys = StateKeys(door_memory)   # state keys + door memory (agents/state_keys.py,
+                                              # shared with the Q-learning baseline)
         self._state = None        # current state key
         self._steps = 0           # steps observed, over all episodes
         self._vi_runs = 0
@@ -340,26 +342,13 @@ class ADPAgent(Agent):
     # ---------- state keys ----------
 
     def state_key(self, obs):
-        """The state for an observation. Reads the door memory, never changes it."""
-        if self.door_memory:
-            return (obs.cell, tuple(sorted(self._memory.items())))
-        return (obs.cell, tuple(obs.adjacent_doors.items()))  # GridWorld lists them sorted by id
-
-    def _remember(self, obs):
-        """Update the door memory from what is visible now. Returns True if a remembered status
-        changed (a door already in memory is now seen open/closed the other way)."""
-        changed = False
-        for door, is_open in obs.adjacent_doors.items():
-            if door in self._memory and self._memory[door] != is_open:
-                changed = True
-            self._memory[door] = is_open
-        return changed
+        """The state for an observation (see agents/state_keys.py). Never changes the memory."""
+        return self._keys.key(obs)
 
     def _see(self, obs):
         """Update the memory, compute the state key, and note it as a goal if at_goal.
         Returns (state, door_changed)."""
-        changed = self._remember(obs)
-        s = self.state_key(obs)
+        s, changed = self._keys.see(obs)
         if obs.at_goal:
             self._goals[s] = None
         return s, changed
@@ -437,7 +426,7 @@ class ADPAgent(Agent):
     @property
     def memory(self):
         """door_id -> last-seen is_open (a copy)."""
-        return dict(self._memory)
+        return self._keys.memory
 
     @property
     def goals(self):
