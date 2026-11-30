@@ -98,7 +98,39 @@ environment steps are the Phase-1 learning cost), and whether it held at the end
 (`phase1_converged`). A run with `phase1_converged = false` is flagged: that agent had not levelled
 off before the change.
 
+## Metrics (experiments/metrics.py)
+All metrics are computed after the change. With repeated changes, each change starts a segment that
+lasts until the next change; a recovery that has not happened within its segment is reported as not
+recovered (censored). Thresholds θ = 5%, 10% (main) and 20%. An episode is **θ-good** if it reaches the
+goal with cost ≤ (1 + θ) · oracle cost.
+
+- **Recovery in episodes (b):** the smallest k ≥ 0 such that episodes k, …, k+4 after the change are
+  all θ-good (5 consecutive). k = 0 means performance was never lost.
+- **Recovery in steps (a):** the number of environment steps from the change until the agent starts
+  the final near-optimal stretch that leads straight into the sustained recovery of (b). A step t of
+  an episode that reaches the goal is near-optimal if the cost paid from t to the goal is
+  ≤ (1 + θ) · h*(s_t), where h* is the oracle's cost-to-go. The stretch is looked for in the last bad
+  episode before recovery (episode k − 1; episode 0 if k = 0). If that episode failed, recovery starts
+  with episode k. If (b) never recovers, (a) is undefined.
+- **Excess cost** (sum and mean over episodes of cost − oracle cost), **success rate**, **blocked-move
+  attempts** (walls and doors separately), and the **first episode after the change** (cost, steps,
+  excess, success). In the scratch runs most of the adaptation cost fell in that one episode.
+- **Latency:** mean, median, 95th percentile and maximum of per-step computation time after the
+  change.
+- **Learning and planning cost:** environment steps and wall-clock time per phase; for every counter
+  in the agent's own log (value-iteration sweeps, Q updates, and later LRTA* updates or MCTS
+  simulations), its value at the end of Phase 1 and its increase after the change. No agent-specific
+  code is needed. Phase 1's total and excess cost, and the levelled-off measurement, are also
+  reported.
+
 ## Design decisions (and why)
+- **Within-episode recovery is anchored to episode recovery.** The first definition considered was
+  "the first step from which the rest of the episode is near-optimal". Near the goal every remaining
+  path is optimal, so this is satisfied in every successful episode, even by an agent that never
+  discovers a new shortcut. In a test on map 3 (a fixed-route agent that never sees the opened door B),
+  it would have reported recovery 12 steps into the first episode, although every episode cost 22
+  instead of 18. Requiring the near-optimal stretch to lead straight into five good episodes makes
+  that case "not recovered", as it should be.
 - **Fixed Phase-1 length instead of "train until performance levels off" (deviation from the
   plan's wording).** The plan's wording suggests stopping Phase 1 when the rule fires. In check runs
   (one seed, p = 0; not results) that would have given ADP about 25 Phase-1 episodes and Q-learning

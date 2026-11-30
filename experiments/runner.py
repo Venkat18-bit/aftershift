@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from experiments.metrics import summarize
 from experiments.oracle import oracle_cost
 from experiments.registry import make_agent
 from logging_utils.run_logger import encode_doors
@@ -165,6 +166,7 @@ class RunResult:
     agent_scalars: dict = field(default_factory=dict)     # "p1" / "pre" / "end" -> scalar log()
     wall_time: dict = field(default_factory=dict)         # phase -> seconds (whole phase loop)
     env_steps: dict = field(default_factory=dict)         # phase -> environment steps
+    summary: dict = field(default_factory=dict)           # experiments/metrics.py summarize()
 
 
 # ---------- one episode ----------
@@ -353,6 +355,8 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
         "doors_after_change": encode_doors(schedule.door_states(map_data, 0)),
         "status": "complete",
     })
+    result.summary = summarize(result)
     if logger is not None:
         logger.write_settings(settings)
+        logger.write_summary(result.summary)
     return result
