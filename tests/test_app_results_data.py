@@ -7,7 +7,9 @@ import pytest
 
 from app.results_data import (card_h3, card_phase1_ratio, card_plain_timeouts,
                               card_recovery_vs_base, comparison, display_rows, family,
-                              hypothesis_status, key_numbers, number, read_rows)
+                              family_metric_table, hypothesis_rows, hypothesis_status,
+                              hypothesis_summary, key_numbers, number, own_hypothesis_status,
+                              paired_vs_base, read_rows)
 
 REAL = Path(__file__).resolve().parents[1] / "results" / "core_eval" / "analysis"
 
@@ -156,6 +158,81 @@ def test_cross_member_hypotheses_are_never_given_a_verdict_without_their_output(
     (tmp_path / "hypotheses_h5.csv").write_text("x\n")
     full = {"slip_prob": 0.0, "agents": [{"agent": "mcts"}]}
     assert hypothesis_status("H5", full, ["map1_x_repeated"], tmp_path)["status"] == "tested"
+
+
+# ---------- the Per-member page ----------
+
+def test_family_metric_table_cells(compare_dir):
+    rows = family_metric_table(compare_dir, SC, ["plain", "door"], {"plain": "plain ADP"})
+    plain, door = rows
+    assert plain["agent"] == "plain ADP"
+    assert plain["Phase-2 relative excess cost"] == "1.2 [1.19, 1.21] · d=4 (lower bound)"
+    assert plain["Recovery (b): episodes, at 10%"] == "5 · d=4 · NR 3/10"   # zero-width CI: no []
+    assert door["Recovery (b): episodes, at 10%"] == "NR 10/10"
+    assert plain["Cost of the first episode after the change"] == ""       # no row: empty
+
+
+def test_paired_vs_base_filters_family_and_scenario(tmp_path):
+    base = {"family": "member3", "scenario": SC, "agent": "door", "metric": "rel_excess",
+            "mean_diff": "-0.5", "t_ci_lo": "-0.6", "t_ci_hi": "-0.4", "boot_ci_lo": "-0.6",
+            "boot_ci_hi": "-0.4", "n_pairs": "10", "n_distinct": "4", "note": ""}
+    write(tmp_path / "table_paired_vs_family_base.csv", [
+        base, {**base, "family": "member1"}, {**base, "scenario": "other"},
+        {**base, "metric": "recovery_episodes.0.10", "mean_diff": "", "t_ci_lo": "",
+         "t_ci_hi": "", "boot_ci_lo": "", "boot_ci_hi": "", "n_pairs": "0",
+         "note": "no seed where both recovered"}])
+    rows = paired_vs_base(tmp_path, "member3", SC, {"door": "door-memory ADP"})
+    assert len(rows) == 2
+    assert rows[0]["agent"] == "door-memory ADP" and rows[0]["metric"] == "relative excess"
+    assert rows[0]["mean difference (agent − base)"] == "-0.5"
+    assert rows[0]["95% t-CI"] == "-0.6 – -0.4"
+    assert rows[1]["mean difference (agent − base)"] == "" and rows[1]["seed pairs"] == "0"
+
+
+MD = """# Hypotheses
+## H3: door-memory ADP needs fewer
+| a | b |
+|---|---|
+| 1 | 2 |
+
+**H3 holds on 1 of 3 blocked-route maps (map2_offices).**
+Door-memory seeds decided by an edge-case rule: 0 of 30.
+
+## H4: shortcut
+| x |
+- map1: **untested** (never seen)
+"""
+
+
+def test_hypothesis_summary_takes_the_sentences_not_the_table():
+    assert hypothesis_summary(MD, "H3") == [
+        "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**",
+        "Door-memory seeds decided by an edge-case rule: 0 of 30."]
+    assert hypothesis_summary(MD, "H4") == ["- map1: **untested** (never seen)"]
+    assert hypothesis_summary(MD, "H1") == [] and hypothesis_summary(None, "H3") == []
+
+
+def test_own_hypothesis_status_needs_its_csv(tmp_path):
+    from analysis.families import FAMILIES, resolve_family
+    m1 = resolve_family(next(f for f in FAMILIES if f.key == "member1"), {"agents": []})
+    status = own_hypothesis_status("H1", m1, tmp_path)
+    assert status["status"] == "not tested yet"
+    assert status["reasons"][0].startswith("not run yet: no runs of lrta, lss_lrta")
+    assert status["reasons"][-1] == "no analysis output (hypotheses_h1.csv)"
+    (tmp_path / "hypotheses_h1.csv").write_text("x\n")
+    assert own_hypothesis_status("H1", m1, tmp_path)["status"] == "tested"
+    assert hypothesis_rows(tmp_path, "H1") == []                 # header only
+
+
+@pytest.mark.skipif(not (REAL / "table_paired_vs_family_base.csv").exists(),
+                    reason="core_eval analysis missing")
+def test_real_member3_paired_rows_and_h3_summary():
+    rows = [r for r in paired_vs_base(REAL, "member3", SC, {})
+            if r["metric"] == "recovery (b) episodes, 10%"]
+    assert [(r["agent"], r["mean difference (agent − base)"]) for r in rows] == [
+        ("adp_plain", "-21"), ("adp_door_memory", "-24"), ("adp_recency_0.95", "-25")]
+    summary = hypothesis_summary((REAL / "hypotheses.md").read_text(encoding="utf-8"), "H3")
+    assert summary[0] == "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**"
 
 
 @pytest.mark.skipif(not (REAL / "table_stats.csv").exists(), reason="core_eval analysis missing")

@@ -255,6 +255,92 @@ def display_rows(rows, metric, names):
     return out
 
 
+# ---------- the Per-member page ----------
+
+FAMILY_METRICS = ("recovery_episodes.0.10", "recovery_steps.0.10", "rel_excess",
+                  "first_phase2_episode.cost", "phase2.success_rate")
+PAIRED_LABELS = {"rel_excess": "relative excess", "phase2.excess_cost_total": "Phase-2 excess cost",
+                 "first_phase2_episode.cost": "first-episode cost",
+                 "recovery_episodes.0.10": "recovery (b) episodes, 10%",
+                 "recovery_steps.0.10": "recovery (a) steps, 10%"}
+
+
+def family_metric_table(analysis_dir, scenario, agents, names):
+    """One row per agent (the family's agents, then its base), one column per key metric:
+    "mean [CI lo, hi] · d=k", with "(lower bound)" and "NR k/n" written out."""
+    out = []
+    per_metric = {m: {r["agent"]: r for r in stats_comparison(analysis_dir, scenario, m, agents)[0]}
+                  for m in FAMILY_METRICS}
+    for agent in agents:
+        row = {"agent": names.get(agent, agent)}
+        for m in FAMILY_METRICS:
+            r = per_metric[m].get(agent)
+            if r is None:
+                cell = ""
+            elif r["mean"] is None:
+                cell = f"NR {r['n_not_recovered']}/{r['n_seeds']}"
+            else:
+                cell = f"{_g(r['mean'])}"
+                if r["lo"] is not None and r["lo"] != r["hi"]:
+                    cell += f" [{_g(r['lo'])}, {_g(r['hi'])}]"
+                cell += f" · d={r['n_distinct']}"
+                if r["lower_bound"]:
+                    cell += " (lower bound)"
+                if r["n_not_recovered"]:
+                    cell += f" · NR {r['n_not_recovered']}/{r['n_seeds']}"
+            row[METRICS[m]["label"]] = cell
+        out.append(row)
+    return out
+
+
+def paired_vs_base(analysis_dir, family_key, scenario, names):
+    """table_paired_vs_family_base.csv rows of one family and scenario, for display: the mean
+    per-seed difference (agent - base) with its t and bootstrap CIs and distinct pairs."""
+    out = []
+    for r in read_rows(Path(analysis_dir) / "table_paired_vs_family_base.csv"):
+        if r["family"] != family_key or r["scenario"] != scenario:
+            continue
+        has = number(r["mean_diff"]) is not None
+        out.append({
+            "agent": names.get(r["agent"], r["agent"]),
+            "metric": PAIRED_LABELS.get(r["metric"], r["metric"]),
+            "mean difference (agent − base)": _g(number(r["mean_diff"])) if has else "",
+            "95% t-CI": f"{_g(number(r['t_ci_lo']))} – {_g(number(r['t_ci_hi']))}" if has else "",
+            "bootstrap CI": (f"{_g(number(r['boot_ci_lo']))} – {_g(number(r['boot_ci_hi']))}"
+                             if has else ""),
+            "seed pairs": r["n_pairs"], "distinct pairs": r["n_distinct"], "note": r["note"]})
+    return out
+
+
+def hypothesis_summary(md_text, key):
+    """The verdict sentences of one hypothesis in the generated hypotheses.md: the lines of its
+    "## <key>: ..." section that are not part of the table. [] if the section is missing."""
+    lines, inside = [], False
+    for line in (md_text or "").splitlines():
+        if line.startswith("## "):
+            inside = line.startswith(f"## {key}:")
+            continue
+        if inside and line.strip() and not line.lstrip().startswith("|"):
+            lines.append(line)
+    return lines
+
+
+def own_hypothesis_status(key, resolved, analysis_dir):
+    """A member's own hypothesis: 'tested' only if hypotheses_<key>.csv exists; otherwise 'not
+    tested yet' with the reasons (the family's missing runs, the missing analysis output)."""
+    output = f"hypotheses_{key.lower()}.csv"
+    if (Path(analysis_dir) / output).is_file():
+        return {"key": key, "status": "tested", "reasons": [], "output": output}
+    reasons = [resolved.note] if resolved.note else []
+    reasons.append(f"no analysis output ({output})")
+    return {"key": key, "status": "not tested yet", "reasons": reasons, "output": None}
+
+
+def hypothesis_rows(analysis_dir, key):
+    """Rows of hypotheses_<key>.csv (e.g. hypotheses_h3.csv); [] if there is no such file."""
+    return read_rows(Path(analysis_dir) / f"hypotheses_{key.lower()}.csv")
+
+
 # ---------- cross-member hypotheses (H2, H5): status only, never a verdict without its CSV ----
 
 REQUIREMENTS = {

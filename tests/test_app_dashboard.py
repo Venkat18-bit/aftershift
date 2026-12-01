@@ -137,6 +137,23 @@ def test_comparison_page_defaults_and_latency(overview):
     assert any("Why no t-interval for latency" in m.value for m in at.markdown)
 
 
+def test_member_page_shows_member3_vs_qlearning_and_teammates_not_run_yet(overview):
+    at = overview.switch_page("pages/member.py").run()
+    assert not at.exception, at.exception
+    assert by_key(at.selectbox, "member_family").value == "member3"   # the first family that ran
+    text = " ".join(m.value for m in at.markdown)
+    assert "base: **qlearning_plain**" in text
+    assert "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**" in text
+    assert len(at.dataframe) >= 4                    # metrics, paired, H3, H4
+    assert by_key(at.slider, "member_member3_k").value == 0          # its own replay timeline
+    by_key(at.selectbox, "member_family").set_value("member1").run()
+    assert not at.exception
+    assert any(i.value.startswith("not run yet: no runs of lrta, lss_lrta") for i in at.info)
+    assert "not tested yet" in " ".join(m.value for m in at.markdown)  # H1
+    by_key(at.selectbox, "member_family").set_value("member2").run()
+    assert any("no hypothesis of their own" in c.value for c in at.caption)
+
+
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
     by_key(app.selectbox, "experiment").set_value("core_eval_timing").run()
     assert not app.exception
