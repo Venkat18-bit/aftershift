@@ -8,8 +8,8 @@ import pytest
 from analysis.load import WINDOW_AFTER, WINDOW_BEFORE, RunRecord
 from analysis.plots import (agent_styles, bar_data, change_window_data, fig1_change_window,
                             fig2_relative_excess, fig3_first_episode_cost, fig4_recovery,
-                            fig5_tradeoff, fig6_latency, latency_data, recovery_data,
-                            tradeoff_data)
+                            fig5_tradeoff, fig6_latency, fig6_latency_detailed, latency_data,
+                            recovery_data, tradeoff_data)
 
 AGENTS = ["adp_plain", "adp_door_memory"]
 N = WINDOW_BEFORE + WINDOW_AFTER
@@ -76,6 +76,11 @@ def add_metrics(r, rec_ep=None, rec_st=None, p1=800.0, times=(1e-5, 1e-5, 1e-3))
     r.summary["phase2.episodes"] = 100.0
     r.summary["phase1.steps_to_level"] = p1
     r.step_times = np.asarray(times, dtype=float)
+    t = r.step_times          # the per-run latency summary a timing run keeps
+    r.summary.update({"latency_phase2.n": float(t.size), "latency_phase2.mean": float(t.mean()),
+                      "latency_phase2.median": float(np.median(t)),
+                      "latency_phase2.p95": float(np.percentile(t, 95)),
+                      "latency_phase2.max": float(t.max())})
     return r
 
 
@@ -145,6 +150,7 @@ def test_figures_are_written(tmp_path):
                + fig3_first_episode_cost(runs, AGENTS, scenarios, tmp_path)
                + fig4_recovery(runs, AGENTS, scenarios, tmp_path)
                + fig5_tradeoff(runs, AGENTS, scenarios, tmp_path)
+               + fig6_latency_detailed(runs, AGENTS, scenarios, tmp_path)
                + fig6_latency(runs, AGENTS, scenarios, tmp_path))
     names = sorted(p.name for p in written)
     assert names == sorted(["fig1_change_window.csv", "fig1_change_window_main.png",
@@ -152,6 +158,7 @@ def test_figures_are_written(tmp_path):
                             "fig2_relative_excess.png", "fig3_first_episode_cost.csv",
                             "fig3_first_episode_cost.png", "table_recovery.csv",
                             "fig4_recovery.png", "fig5_tradeoff.csv", "fig5_tradeoff.png",
+                            "fig6_latency_detailed.csv", "fig6_latency_detailed.png",
                             "fig6_latency.csv", "fig6_latency.png"])
     for p in written:
         assert p.exists() and p.stat().st_size > 0

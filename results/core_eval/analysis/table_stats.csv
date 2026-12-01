@@ -12,8 +12,6 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,recovery_ste
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,1819,1819,1819,0,0,1819,1819,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,phase2.success_rate,10,10,,4,phase-2 trajectory,0.98,0.98,0.98,0,0,0.98,0.98,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,phase2.blocked_total,10,10,,4,phase-2 trajectory,6.6,5.523072593,7.676927407,1.076927407,1.505545305,5,9,only 4 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.01224191287,0.01115103435,0.0133327914,0.001090878524,0.001525048977,0.01039123455,0.01452266287,only 4 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,latency_phase2.median,10,10,,4,phase-2 trajectory,1.277999836e-05,1.206803731e-05,1.349195942e-05,7.119610549e-07,9.953220773e-07,1.179998799e-05,1.430000702e-05,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),633,633,633,0,0,633,633,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),2898,2898,2898,0,0,2898,2898,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,rel_excess,10,10,,2,phase-2 trajectory,0.2564444444,0.255104,0.2577848889,0.001340444444,0.001873942317,0.2555555556,0.26,only 2 distinct runs of 10: CI likely too narrow
@@ -29,8 +27,6 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,recove
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,recovery_steps.0.20,10,10,0,2,phase-2 trajectory,387.8,386.5936,389.0064,1.2064,1.686548085,387,391,only 2 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,phase2.success_rate,10,10,,2,phase-2 trajectory,1,1,1,0,0,1,1,only 2 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,phase2.blocked_total,10,10,,2,phase-2 trajectory,144.8,143.5936,146.0064,1.2064,1.686548085,144,148,only 2 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,latency_phase2.mean,10,10,,2,phase-2 trajectory,0.01960018966,0.01804533022,0.0211550491,0.001554859443,0.002173694642,0.01632620822,0.02239138152,only 2 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,latency_phase2.median,10,10,,2,phase-2 trajectory,1.78050017e-05,1.732473205e-05,1.828527135e-05,4.802696468e-07,6.714173188e-07,1.690001227e-05,1.889999112e-05,only 2 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1361,1361,1361,0,0,1361,1361,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),3854,3854,3854,0,0,3854,3854,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,rel_excess,10,10,,4,phase-2 trajectory,0.05844444444,0.05724785844,0.05964103045,0.001196586008,0.001672828117,0.05666666667,0.06111111111,only 4 distinct runs of 10: CI likely too narrow
@@ -46,8 +42,6 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,recov
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,91.6,90.52307259,92.67692741,1.076927407,1.505545305,90,94,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,phase2.success_rate,10,10,,4,phase-2 trajectory,1,1,1,0,0,1,1,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,phase2.blocked_total,10,10,,4,phase-2 trajectory,6.6,5.523072593,7.676927407,1.076927407,1.505545305,5,9,only 4 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.009726836748,0.009362969462,0.01009070403,0.0003638672852,0.0005086867318,0.008863277356,0.01045090901,only 4 distinct runs of 10: CI likely too narrow
-map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,latency_phase2.median,10,10,,4,phase-2 trajectory,1.783000116e-05,1.717958936e-05,1.848041297e-05,6.504118053e-07,9.092761812e-07,1.659999543e-05,1.940001675e-05,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),633,633,633,0,0,633,633,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),2898,2898,2898,0,0,2898,2898,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,0.2922222222,0.2922222222,0.2922222222,0,0,0.2922222222,0.2922222222,"CI not informative: 10 seeds, 1 distinct run"
@@ -63,8 +57,6 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,recove
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,675,675,675,0,0,675,675,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,137,137,137,0,0,137,137,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,5.349127476e-06,4.180157382e-06,6.518097571e-06,1.168970094e-06,1.63422105e-06,4.014892943e-06,9.595979856e-06,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,4.88999649e-06,4.22540722e-06,5.55458576e-06,6.6458927e-07,9.290962872e-07,3.899986041e-06,6.999980542e-06,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),2594,2594,2594,0,0,2594,2594,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),5082,5082,5082,0,0,5082,5082,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
@@ -80,8 +72,6 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,recovery_steps
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.002455179917,0.002257090981,0.002653268853,0.000198088936,0.000276928478,0.001970437778,0.002787494222,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,1.179499959e-05,1.104317921e-05,1.254681997e-05,7.518203795e-07,1.051045442e-06,9.950003005e-06,1.27999956e-05,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),730,730,730,0,0,730,730,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),4060,4060,4060,0,0,4060,4060,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
@@ -97,8 +87,6 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,recovery
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.01025508897,0.009172942186,0.01133723575,0.001082146781,0.001512841994,0.008407526,0.012689696,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,latency_phase2.median,10,10,,1,phase-2 trajectory,1.629999679e-05,1.545430716e-05,1.714568642e-05,8.456896289e-07,1.182274722e-06,1.489999704e-05,1.839999459e-05,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1435,1435,1435,0,0,1435,1435,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),4972,4972,4972,0,0,4972,4972,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
@@ -114,8 +102,6 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,recover
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.007242013272,0.003458427578,0.01102559897,0.003783585694,0.005289455578,0.003227892056,0.01681875739,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,latency_phase2.median,10,10,,1,phase-2 trajectory,2.509999831e-05,1.540567691e-05,3.479431971e-05,9.694321402e-06,1.355266844e-05,1.689999772e-05,5.129998317e-05,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),730,730,730,0,0,730,730,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),4060,4060,4060,0,0,4060,4060,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
@@ -131,8 +117,6 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,recovery
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,8.295966619e-06,6.70624125e-06,9.885691987e-06,1.589725369e-06,2.222437232e-06,5.536333208e-06,1.223516684e-05,"CI not informative: 10 seeds, 1 distinct run"
-map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,7.540002116e-06,6.257224036e-06,8.822780196e-06,1.28277808e-06,1.793324697e-06,5.299996701e-06,1.1000011e-05,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3229,3229,3229,0,0,3229,3229,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),6620,6620,6620,0,0,6620,6620,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,rel_excess,10,10,,4,phase-2 trajectory,1.2015,1.201266773,1.201733227,0.0002332274628,0.0003260521641,1.201111111,1.201944444,only 4 distinct runs of 10: CI likely too narrow
@@ -148,8 +132,6 @@ map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,recovery_steps.0
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,4500,4500,4500,0,0,4500,4500,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,phase2.success_rate,10,10,,4,phase-2 trajectory,0.95,0.95,0.95,0,0,0.95,0.95,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,phase2.blocked_total,10,10,,4,phase-2 trajectory,5.4,4.560381134,6.239618866,0.8396188659,1.173787791,4,7,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.05524394766,0.04977091348,0.06071698185,0.005473034184,0.007651305806,0.04757874129,0.06632062206,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,latency_phase2.median,10,10,,4,phase-2 trajectory,1.588000596e-05,1.553152988e-05,1.622848204e-05,3.484760772e-07,4.871698117e-07,1.530001464e-05,1.660000999e-05,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),962,962,962,0,0,962,962,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),4272,4272,4272,0,0,4272,4272,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,rel_excess,10,10,,4,phase-2 trajectory,0.1798333333,0.1791830429,0.1804836238,0.0006502904289,0.0009091064969,0.1788888889,0.1811111111,only 4 distinct runs of 10: CI likely too narrow
@@ -165,8 +147,6 @@ map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,recovery_s
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,565.9,564.758991,567.041009,1.141009045,1.595131482,564,568,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,phase2.success_rate,10,10,,4,phase-2 trajectory,1,1,1,0,0,1,1,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,phase2.blocked_total,10,10,,4,phase-2 trajectory,151.5,150.2271015,152.7728985,1.272898503,1.779513042,150,154,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.03715244197,0.03570946176,0.03859542217,0.001442980206,0.002017287387,0.03506137261,0.04120680073,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,latency_phase2.median,10,10,,4,phase-2 trajectory,1.767999784e-05,1.718350193e-05,1.817649375e-05,4.964959096e-07,6.941016461e-07,1.689999772e-05,1.899999916e-05,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1199,1199,1199,0,0,1199,1199,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),4602,4602,4602,0,0,4602,4602,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,rel_excess,10,10,,4,phase-2 trajectory,0.04355555556,0.04308910063,0.04402201048,0.0004664549255,0.0006521043282,0.04277777778,0.04444444444,only 4 distinct runs of 10: CI likely too narrow
@@ -182,8 +162,6 @@ map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,recovery_
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,134.4,133.5603811,135.2396189,0.8396188659,1.173787791,133,136,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,phase2.success_rate,10,10,,4,phase-2 trajectory,1,1,1,0,0,1,1,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,phase2.blocked_total,10,10,,4,phase-2 trajectory,5.4,4.560381134,6.239618866,0.8396188659,1.173787791,4,7,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.02170556501,0.02062926841,0.0227818616,0.001076296597,0.001504663433,0.0201088112,0.02457472828,only 4 distinct runs of 10: CI likely too narrow
-map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,latency_phase2.median,10,10,,4,phase-2 trajectory,1.625000004e-05,1.589916626e-05,1.660083383e-05,3.508337891e-07,4.904658946e-07,1.569998858e-05,1.72e-05,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),962,962,962,0,0,962,962,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),4272,4272,4272,0,0,4272,4272,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,0.9461111111,0.9461111111,0.9461111111,0,0,0.9461111111,0.9461111111,"CI not informative: 10 seeds, 1 distinct run"
@@ -199,8 +177,6 @@ map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,recovery_s
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,3589,3589,3589,0,0,3589,3589,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,710,710,710,0,0,710,710,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,7.461548641e-06,4.886558599e-06,1.003653868e-05,2.574990042e-06,3.599837969e-06,4.103367103e-06,1.51532402e-05,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,5.509996845e-06,4.60491647e-06,6.41507722e-06,9.050803747e-07,1.265303028e-06,3.999986802e-06,7.499984349e-06,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),4848,4848,4848,0,0,4848,4848,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),8498,8498,8498,0,0,8498,8498,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
@@ -216,8 +192,6 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,recovery_steps.0.1
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.005469008861,0.004876540285,0.006061477437,0.0005924685761,0.0008282715042,0.004333766445,0.006956041389,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,1.427500029e-05,1.362611195e-05,1.492388862e-05,6.488883317e-07,9.07146364e-07,1.299999713e-05,1.609999163e-05,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),962,962,962,0,0,962,962,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),4272,4272,4272,0,0,4272,4272,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
@@ -233,8 +207,6 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,recovery_ste
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.009474254117,0.008981468877,0.009967039356,0.0004927852393,0.0006889141263,0.008336646333,0.01043951828,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,latency_phase2.median,10,10,,1,phase-2 trajectory,1.735500118e-05,1.652347008e-05,1.818653228e-05,8.315311025e-07,1.162481092e-06,1.610000618e-05,1.94000022e-05,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1199,1199,1199,0,0,1199,1199,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),4602,4602,4602,0,0,4602,4602,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
@@ -250,8 +222,6 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,recovery_st
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.006255421772,0.005758082078,0.006752761467,0.0004973396946,0.0006952812581,0.005357603833,0.007697047222,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,latency_phase2.median,10,10,,1,phase-2 trajectory,1.710500437e-05,1.672185197e-05,1.748815677e-05,3.831524001e-07,5.356473366e-07,1.620000694e-05,1.810001413e-05,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),962,962,962,0,0,962,962,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),4272,4272,4272,0,0,4272,4272,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
@@ -267,8 +237,6 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,recovery_ste
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,1.28085111e-05,6.034253619e-06,1.958276858e-05,6.77425748e-06,9.470416929e-06,4.267888742e-06,2.50032777e-05,"CI not informative: 10 seeds, 1 distinct run"
-map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,6.670000585e-06,5.118501553e-06,8.221499616e-06,1.551499032e-06,2.168996785e-06,4.100002116e-06,1.009999687e-05,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),4848,4848,4848,0,0,4848,4848,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),8498,8498,8498,0,0,8498,8498,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,rel_excess,10,10,,10,phase-2 trajectory,0.53728125,0.5265386879,0.5480238121,0.01074256212,0.01501810973,0.5090625,0.554375,
@@ -284,8 +252,6 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,recovery_steps
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,recovery_steps.0.20,10,10,0,10,phase-2 trajectory,1837.2,1802.639482,1871.760518,34.56051758,48.31562894,1746,1894,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,phase2.success_rate,10,10,,10,phase-2 trajectory,0.99,0.99,0.99,0,0,0.99,0.99,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,phase2.blocked_total,10,10,,10,phase-2 trajectory,9.1,7.958990955,10.24100904,1.141009045,1.595131482,7,11,
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,latency_phase2.mean,10,10,,10,phase-2 trajectory,0.009765769913,0.00934891795,0.01018262188,0.0004168519638,0.0005827593513,0.009250107809,0.01084956151,
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,latency_phase2.median,10,10,,10,phase-2 trajectory,1.454999874e-05,1.39020392e-05,1.519795829e-05,6.479595447e-07,9.058479191e-07,1.359998714e-05,1.579998934e-05,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),800,800,800,0,0,800,800,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),4838,4838,4838,0,0,4838,4838,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,rel_excess,10,10,,4,phase-2 trajectory,0.1506875,0.1497114321,0.1516635679,0.0009760678527,0.001364543574,0.149375,0.153125,only 4 distinct runs of 10: CI likely too narrow
@@ -301,8 +267,6 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,recovery
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,373.1,370.929056,375.270944,2.170943951,3.034981237,370,378,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,phase2.success_rate,10,10,,4,phase-2 trajectory,1,1,1,0,0,1,1,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,phase2.blocked_total,10,10,,4,phase-2 trajectory,130.1,128.958991,131.241009,1.141009045,1.595131482,129,133,only 4 distinct runs of 10: CI likely too narrow
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.0184360008,0.01743953615,0.01943246546,0.0009964646544,0.001393058318,0.01651881124,0.02076500752,only 4 distinct runs of 10: CI likely too narrow
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,latency_phase2.median,10,10,,4,phase-2 trajectory,1.718999847e-05,1.643415108e-05,1.794584586e-05,7.55847394e-07,1.056675212e-06,1.569998858e-05,1.840000914e-05,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1114,1114,1114,0,0,1114,1114,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),5282,5282,5282,0,0,5282,5282,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,rel_excess,10,10,,4,phase-2 trajectory,0.0288125,0.02809936935,0.02952563065,0.0007131306529,0.0009969571762,0.0275,0.03,only 4 distinct runs of 10: CI likely too narrow
@@ -318,8 +282,6 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,recover
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,recovery_steps.0.20,10,10,0,4,phase-2 trajectory,93.1,91.95899096,94.24100904,1.141009045,1.595131482,91,95,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,phase2.success_rate,10,10,,4,phase-2 trajectory,1,1,1,0,0,1,1,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,phase2.blocked_total,10,10,,4,phase-2 trajectory,9.1,7.958990955,10.24100904,1.141009045,1.595131482,7,11,only 4 distinct runs of 10: CI likely too narrow
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,latency_phase2.mean,10,10,,4,phase-2 trajectory,0.00770283621,0.007353524911,0.008052147508,0.0003493112985,0.0004883374517,0.006911712454,0.008612459683,only 4 distinct runs of 10: CI likely too narrow
-map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,latency_phase2.median,10,10,,4,phase-2 trajectory,1.5729999e-05,1.53499186e-05,1.611007939e-05,3.800803945e-07,5.313526705e-07,1.459999476e-05,1.640000846e-05,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),800,800,800,0,0,800,800,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),4838,4838,4838,0,0,4838,4838,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,0.688125,0.688125,0.688125,0,0,0.688125,0.688125,"CI not informative: 10 seeds, 1 distinct run"
@@ -335,8 +297,6 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,recovery
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,2434,2434,2434,0,0,2434,2434,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,557,557,557,0,0,557,557,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,9.736679092e-06,5.41140958e-06,1.40619486e-05,4.325269512e-06,6.046729952e-06,4.265263111e-06,2.275991749e-05,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,5.06999786e-06,4.152061306e-06,5.987934414e-06,9.179365537e-07,1.283275976e-06,4.099987564e-06,7.900016499e-06,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3041,3041,3041,0,0,3041,3041,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),7350,7350,7350,0,0,7350,7350,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
@@ -352,8 +312,6 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,recovery_steps.0
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.004535728373,0.003725559676,0.005345897069,0.0008101686962,0.001132616432,0.003480723227,0.0069703345,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,1.354500127e-05,1.208465062e-05,1.500535193e-05,1.460350655e-06,2.041571287e-06,1.19000033e-05,1.770000381e-05,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,phase1.steps_to_level,10,10,,1,values (phase 1),800,800,800,0,0,800,800,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,phase1.total_cost,10,10,,1,values (phase 1),4838,4838,4838,0,0,4838,4838,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
@@ -369,8 +327,6 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,recovery_s
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.009837403745,0.009471505038,0.01020330245,0.0003658987078,0.0005115266621,0.008785080727,0.01039315882,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,latency_phase2.median,10,10,,1,phase-2 trajectory,1.708999771e-05,1.656820836e-05,1.761178706e-05,5.217893499e-07,7.294618942e-07,1.629999315e-05,1.830000838e-05,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,phase1.steps_to_level,10,10,,1,values (phase 1),1114,1114,1114,0,0,1114,1114,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,phase1.total_cost,10,10,,1,values (phase 1),5282,5282,5282,0,0,5282,5282,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
@@ -386,8 +342,6 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,recovery_
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,latency_phase2.mean,10,10,,1,phase-2 trajectory,0.004868542886,0.004225958226,0.005511127547,0.0006425846602,0.0008983338266,0.003447709818,0.006623885364,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,latency_phase2.median,10,10,,1,phase-2 trajectory,1.546000276e-05,1.438786418e-05,1.653214134e-05,1.072138576e-06,1.498850517e-06,1.319999865e-05,1.819999306e-05,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,phase1.steps_to_level,10,10,,1,values (phase 1),800,800,800,0,0,800,800,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,phase1.total_cost,10,10,,1,values (phase 1),4838,4838,4838,0,0,4838,4838,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
@@ -403,7 +357,5 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,recovery_s
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,latency_phase2.mean,10,10,,1,phase-2 trajectory,1.618177264e-05,9.464454746e-06,2.289909053e-05,6.717317891e-06,9.390815342e-06,6.547681696e-06,3.114163632e-05,"CI not informative: 10 seeds, 1 distinct run"
-map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,latency_phase2.median,10,10,,1,phase-2 trajectory,1.055000102e-05,6.662070368e-06,1.443793168e-05,3.887930657e-06,5.435329912e-06,5.099995178e-06,1.94000022e-05,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3041,3041,3041,0,0,3041,3041,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),7350,7350,7350,0,0,7350,7350,"CI not informative: 10 seeds, 1 distinct run"

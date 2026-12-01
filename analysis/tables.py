@@ -43,8 +43,7 @@ STATS_METRICS = {
     **{m: "phase2" for m in RECOVERY_METRICS},
     "phase2.success_rate": "phase2",
     "phase2.blocked_total": "phase2",
-    "latency_phase2.mean": "phase2",
-    "latency_phase2.median": "phase2",
+    # latency is not here: it comes from the --timing runs (analysis/timing.py, fig6_latency.csv)
     "phase1.steps_to_level": "phase1",
     "phase1.total_cost": "phase1",
 }

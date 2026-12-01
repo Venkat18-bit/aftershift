@@ -15,6 +15,7 @@ the command give byte-identical output files.
   [Paired comparisons](#paired-comparisons-against-plain-adp-results) ·
   [Hypotheses](#hypotheses-h3-and-h4-analysishypothesespy) ·
   [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
+- [Timing runs: consistency check](#timing-runs-consistency-check-analysistimingpy)
 - [Limitations and open items](#limitations-and-open-items)
 
 ## Outputs
@@ -31,7 +32,10 @@ All in `results/core_eval/analysis/`; every figure has the CSV of the numbers dr
 | `fig3_first_episode_cost.png` + `.csv` | first Phase-2 episode cost, with the oracle |
 | `fig4_recovery.png` + `table_recovery.csv` | recovery (a) steps and (b) episodes, NR shown as such |
 | `fig5_tradeoff.png` + `.csv` | Phase-1 learning cost vs Phase-2 relative excess |
-| `fig6_latency.png` + `.csv` | computation time per step (detailed-logging runs) |
+| `fig6_latency.png` + `.csv` | computation time per step, from the `--timing` runs (`results/core_eval_timing`) |
+| `fig6_latency_detailed.png` + `.csv` | the same from the detailed-logging runs (box plots), for comparison |
+| `table_latency_timing_vs_detailed.csv` | the same latency statistics from both experiments, with ratios |
+| `timing_consistency.csv`, `timing_differences.csv` | timing runs vs detailed runs: what was compared, every difference (none) |
 
 ## Key results (core_eval, p = 0)
 Logged results from the 240 evaluation runs; details and caveats in the sections below.
@@ -44,9 +48,12 @@ Logged results from the 240 evaluation runs; details and caveats in the sections
 - **Plain ADP's first episode after a blocked route times out in all 30 runs.** Its costs are
   therefore lower bounds, and comparisons against it are conservative where the other agent does
   better.
-- **ADP levels off in Phase 1 after 2.9–4.4× fewer environment steps than Q-learning.** An ADP
-  step's median time is about 15 µs, but its mean is 200–3500× larger because value iteration
-  reruns. These times come from detailed-logging runs, so they are provisional.
+- **ADP levels off in Phase 1 after 2.9–4.4× fewer environment steps than Q-learning.** In the
+  `--timing` runs an ADP step's median time is 12–15 µs, but its mean is 220–3000× larger,
+  because value iteration reruns. A Q-learning step takes 4–10 µs at the median, mean and 95th
+  percentile alike.
+- **The timing runs behaved exactly like the detailed runs.** All 240 runs, 74,808 episodes:
+  0 differences outside the timing columns (see the consistency check).
 - **Most CIs rest on few distinct runs** (often 1–4 of 10 seeds), because runs at p = 0 are
   deterministic and differ only through τ.
 
@@ -157,7 +164,8 @@ and the bootstrap seed is fixed.
   t-CI, the spread (std, min, max) and the honesty note.
   - Metrics: relative excess, Phase-2 excess total, first-episode cost / steps / success,
     recovery (b) episodes and (a) steps at 5/10/20%, Phase-2 success rate, blocked moves,
-    Phase-2 latency mean and median, and the Phase-1 levelled-off steps and total cost.
+    and the Phase-1 levelled-off steps and total cost. Latency is not in this table: it comes
+    from the timing runs (`fig6_latency.csv`), so there is only one set of latency numbers.
   - **Recovery statistics use only the recovered seeds.** The not-recovered seeds are counted in
     n_not_recovered, never averaged in as a number.
   - For Phase-1 metrics there is no trajectory fingerprint, so n_distinct counts distinct
@@ -422,34 +430,109 @@ within a row.
 - Door memory costs Phase-1 steps: 1237 against plain ADP's 814, because its state space is
   larger. Plain and recency ADP have identical Phase-1 costs (see the tuning notes).
 
-**Figure 6, `fig6_latency.png` + `fig6_latency.csv`.** Box plots of Phase-2 computation time per
-step (`total_step_time` = time in the agent's `act()` + `observe()`), all seeds pooled, log
-scale, one panel per scenario.
-- Box = 25th–75th percentile, line = median, whiskers = 5th–95th percentile, ◇ = mean,
-  • = maximum.
-- **These come from detailed-logging runs, not timing runs.** Detailed logging adds about 15%
-  wall time overall, and `results/core_eval_timing` does not exist yet. The README says the
-  paper's latency should come from `--timing` runs, so these numbers are provisional. Making the
-  timing runs is a decision for the team: about 1.5 h for `core_eval`.
-- As measured (ranges over the 6 scenarios):
+**Figure 6, `fig6_latency.png` + `fig6_latency.csv`: from the `--timing` runs.** Phase-2
+computation time per step (`total_step_time` = time in the agent's `act()` + `observe()`; MCTS
+plans in `act()`, ADP in `observe()`, so both are counted). Log scale, one panel per scenario.
+- **Why the timing runs:** detailed logging writes every step to disk during the run and adds
+  about 15% wall time. `results/core_eval_timing` holds the same 240 runs with per-step logging
+  off, and they behaved identically (see the consistency check below).
+- **What a timing run keeps** is not every step's time, only per run the number of Phase-2 steps
+  nᵢ and that run's mean, median, 95th percentile and max. Over the 10 seeds of one agent and
+  scenario:
+  - mean, pooled exactly: Σ nᵢ · meanᵢ / Σ nᵢ (= total time / total steps);
+  - max, pooled exactly: the largest of the per-run maxima;
+  - median and 95th percentile **cannot** be pooled from per-run values. They are reported as
+    the median over the seeds of each run's median (and p95), with the min–max across seeds
+    drawn as a vertical bar. This was the owner's choice; the alternative, logging per-step
+    times in timing runs, would change shared logging code and need another 1.5 h sweep.
+- Markers per agent: ○ median, △ 95th percentile, ◇ mean, ▽ max.
+- As measured (ranges over the 6 scenarios; the median's seed range in brackets):
 
 | Agent | median | mean | 95th percentile | max |
 |---|---|---|---|---|
-| plain ADP | 12–16 µs | 2.5–55 ms | 12–276 ms | 4.8 s |
-| door-memory ADP | 16–18 µs | 9.5–37 ms | 45–188 ms | 1.4 s |
-| recency ADP | 15–20 µs | 4.9–22 ms | 20–100 ms | 1.1 s |
-| Q-learning | 4.5–8.5 µs | 5–16 µs | 8–75 µs | 5.7 ms |
+| plain ADP | 12–14 µs (10–15) | 2.8–40 ms | 13–241 ms | 1.75 s |
+| door-memory ADP | 13–15 µs (12–17) | 7.8–31 ms | 37–155 ms | 1.99 s |
+| recency ADP | 13–15 µs (12–18) | 3.3–18 ms | 16–83 ms | 0.98 s |
+| Q-learning | 4.4–6.3 µs (3.4–27) | 5.1–9.8 µs | 5.4–9.7 µs | 15 ms |
 
-- **For ADP the mean is about 200–3500× the median** (per scenario: plain 210–3474, door-memory
-  544–2099, recency 320–1340; Q-learning 1–2). Most steps only look up the policy (about
-  15 µs); a few steps rerun value iteration on the learned model, and those dominate the total.
+- **For ADP the mean is 220–3000× the median** (per scenario: plain 241–3000, door-memory
+  571–2107, recency 224–1339; Q-learning 1–2). Most steps only look up the policy (about
+  13 µs); a few steps rerun value iteration on the learned model, and those dominate the total.
   Q-learning has no planning step: its mean and median are close, and it is faster at every
-  percentile.
+  statistic shown.
+
+**`fig6_latency_detailed.png` + `.csv`: the detailed-logging runs, for comparison.** The box
+plots of the earlier figure 6, unchanged: all Phase-2 steps of the 10 seeds pooled, box 25th–75th
+percentile, line median, whiskers 5th–95th, ◇ mean, • max. `table_latency_timing_vs_detailed.csv`
+applies the timing-run statistics above to both experiments and gives the ratio detailed / timing
+per agent and scenario (ranges over the 6 scenarios):
+
+| Agent | mean | median | 95th percentile | max |
+|---|---|---|---|---|
+| plain ADP | 0.83–1.37 | 0.93–1.22 | 0.81–1.14 | 0.84–2.74 |
+| door-memory ADP | 1.08–1.26 | 1.07–1.26 | 1.03–1.24 | 0.46–1.65 |
+| recency ADP | 1.18–2.19 | 1.15–1.31 | 1.12–1.27 | 0.84–1.55 |
+| Q-learning | 0.88–3.16 | 0.72–1.67 | 1.02–3.84 | 0.06–59.5 |
+
+- Steps in the detailed runs were mostly slower: for the ADP versions the median and 95th
+  percentile were typically 5–30% higher, in line with the ~15% wall-time overhead. The effect is not uniform, though: some ratios are below 1,
+  and the max (a single step) varies by up to 60× for Q-learning, whose steps take microseconds.
+  So per-step time carries measurement noise of this order (machine load was not controlled),
+  and the latency numbers should be read to about one significant figure. Orders of magnitude
+  and the ADP-vs-Q-learning comparison are the same in both experiments.
 
 Tests: `tests/test_analysis_plots.py`. They cover recovery counts and censoring (k ≤ 95), "not
 recovered in any seed", the trade-off rows (pooled vs per scenario, with a CI over scenario means
 checked by hand: 12.706 × 200 for means 600 and 1000), pooling of latency over seeds, and that
-all 13 files of figures 1–6 are written.
+all 15 files of figures 1–6 are written. The timing-run latency rows are tested in
+`tests/test_analysis_timing.py`: weighted mean, for example n = 1, 3, 2 with means 1, 2, 1.5
+gives 10/6, not 1.5; max of maxima; seed median and range; and the detailed / timing ratios.
+
+## Timing runs: consistency check (analysis/timing.py)
+Latency comes from `results/core_eval_timing` and everything else from `results/core_eval`. That
+is valid only if both ran the same episodes. At p = 0 the runs are deterministic, so they must
+match exactly. `python -m analysis.make_figures --experiment core_eval` checks this every time it
+runs (`compare_experiments`). **It stops with an error if any difference is found**, so figure 6
+can never be built from runs that behaved differently.
+- **What is compared:** the raw text of the CSV cells, so the match is exact, with no tolerance:
+  - `summary.csv` per run: all columns except the measured times (`latency_*` mean, median, p95
+    and max, and `learning_cost.wall_time.*`); `latency_*.n`, the step count, is compared;
+  - `segments.csv` per run and segment: all columns;
+  - each run's `episodes.csv`, row by row: all columns except `step_time_sum` and
+    `step_time_max` (costs, steps, success, doors, oracle, excess, blocked moves);
+  - each run's `settings.json`: all keys except `experiment`, `git` and `detailed_logging`, which
+    name the run rather than describe its behaviour. The seeds, τ, agent parameters and
+    environment are therefore compared.
+- **Result** (`timing_consistency.csv`, `timing_differences.csv`):
+
+| File | Compared | Columns | Differences |
+|---|---|---|---|
+| summary.csv | 240 runs | 65 | 0 |
+| segments.csv | 240 segments | 30 | 0 |
+| episodes.csv | 74,808 episodes | 11 | 0 |
+| settings.json | 240 runs | all but 3 metadata keys | 0 |
+
+  So episode costs, steps, success, recovery metrics (both kinds at 5/10/20%), blocked moves,
+  first-episode values and Phase-1 levelling are identical in every run. Only measured times
+  differ.
+- **The two experiments were made at different commits:** d43e717 for the detailed runs and
+  43e3157 for the timing runs, both with `git.dirty = false`. To show that no code that affects
+  a run changed in between:
+
+  ```
+  git diff --stat d43e717 43e3157 -- agents sim experiments logging_utils
+  ```
+
+  The output is **empty**: no agent, simulator, runner, metric, config, schedule or logging file
+  changed. The 8 commits in between (`git log --oneline d43e717..43e3157`: f2e5ac7, the
+  `core_eval` results, then analysis steps 1–7 and the merge of PR #9) touch only `analysis/`,
+  `tests/`, `paper/` and `results/` (`git diff --name-only d43e717 43e3157`). The identical results are therefore the
+  expected outcome, not a coincidence.
+
+Tests: `tests/test_analysis_timing.py`, on small fake experiment folders. Folders that differ
+only in timing columns and metadata give 0 differences. A changed episode cost is reported with
+its run, row and column, a changed recovery value in both runs, and a missing run as a missing
+run.
 
 ### Figure captions (draft, for the paper)
 - **Figure 1.** Episode cost around a blocked route on map 2 (mean of 10 evaluation seeds, 95%
@@ -473,10 +556,15 @@ all 13 files of figures 1–6 are written.
   scenarios, not uncertainty from the seeds. The ADP versions level off after 2.9–4.4× fewer
   environment steps than Q-learning. Their Phase-2 excess cannot be ranked at this level of
   pooling (see the paired comparisons).
-- **Figure 6.** Computation time per step after the change (log scale; box 25–75%, whiskers
-  5–95%, ◇ mean, • max), from detailed-logging runs. ADP's median step takes about 15 µs, but
-  value-iteration reruns make its mean 200–3500× larger. Q-learning stays below 0.1 ms at the
-  95th percentile.
+- **Figure 6.** Computation time per step after the change (time in the agent's act() and
+  observe(); log scale), measured in runs without per-step logging. ○ median and △ 95th
+  percentile: median over the 10 seeds of each run's value, bar = range across seeds; ◇ mean and
+  ▽ maximum over all steps of the 10 seeds. ADP's median step takes 12–15 µs, but value-iteration
+  reruns make its mean 220–3000× larger. Q-learning stays below 10 µs at the 95th percentile.
+- **Figure 6 (detailed runs, for comparison; appendix).** The same measurement in the runs with
+  per-step logging, all steps of the 10 seeds pooled (box 25–75%, whiskers 5–95%, ◇ mean,
+  • max). ADP's median and 95th-percentile step times were mostly 5–30% higher than in the
+  timing runs, with the same orders of magnitude.
 
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t
@@ -496,8 +584,12 @@ bootstrap (10,000 resamples) intervals.
   it is worse (Q-learning, map 3).
 - **H4 could not be tested** with these scenarios: no agent ever sees the opened door. Possible
   follow-ups (team decision): a shortcut door next to the old route, or more exploration.
-- **Latency is from detailed-logging runs.** `--timing` runs for `core_eval` (about 1.5 h) are
-  needed before latency goes into the paper.
+- **Latency median and 95th percentile are not pooled percentiles.** Timing runs keep per-run
+  statistics only, so these two are medians over the seeds of each run's value; mean and max are
+  exact over all steps. Medians and 95th percentiles of the ADP versions differ by up to about
+  30% between the two experiments. Means differ by up to 2.2× (recency ADP, one scenario), and
+  the max and Q-learning's microsecond steps differ more. Read the latency to about one
+  significant figure.
 - **Rules fixed after a first look:** the H3 edge-case rules and the H4 definition (see the
   honesty statement). None of them affected a verdict.
 - **Figure 5 deviates from the plan:** its CI is over the 6 scenario means instead of the 60 runs
