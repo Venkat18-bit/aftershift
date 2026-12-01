@@ -18,8 +18,8 @@ rarely does."  Operational definition (confirmed by the owner):
     Verdict per new-shortcut scenario:
       door-memory ADP never sees the door in any run -> "untested"
       otherwise holds if door-memory uses it soon in >= H4_DOOR_MEMORY_MIN seeds AND plain ADP
-      in <= RARELY_MAX seeds. H4_DOOR_MEMORY_MIN = 8 mirrors H3's "8 of 10"; it is a proposal
-      that has not been needed on the data so far (see the notes).
+      in <= RARELY_MAX seeds. H4_DOOR_MEMORY_MIN = 8, the same as H3's "8 of 10" (confirmed by
+      the owner).
 """
 
 from analysis.stats import H3_SEEDS_NEEDED, count_distinct, h3_seed_outcome, h3_verdict

@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from analysis.load import (WINDOW_AFTER, WINDOW_BEFORE, agent_order, change_window,
+                           change_window_success,
                            load_experiment, parse_value, scenario_order)
 from logging_utils.run_logger import RunLogger
 from sim.maps.loader import load_map
@@ -89,6 +90,14 @@ def test_change_window_alignment(tmp_path):
     # index 20 = Phase-2 episode 0 (cost 100), last index = Phase-2 episode 29 (cost 129)
     assert r.window_costs[WINDOW_BEFORE] == 100.0 and r.window_costs[-1] == 129.0
     assert r.window_oracle[WINDOW_BEFORE - 1] == 18.0 and r.window_oracle[WINDOW_BEFORE] == 6.0
+    assert (r.window_success == 1.0).all()
+
+
+def test_change_window_success_marks_timeouts():
+    eps = [{"episode": e, "success": e != 6} for e in range(10)]
+    s = change_window_success(eps, tau=5)
+    assert s[WINDOW_BEFORE + 1] == 0.0 and s[WINDOW_BEFORE] == 1.0      # episode 6 timed out
+    assert np.isnan(s[0]) and np.isnan(s[-1])
 
 
 def test_change_window_pads_with_nan_when_run_is_short():

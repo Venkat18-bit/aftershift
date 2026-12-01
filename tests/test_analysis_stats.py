@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import pytest
 
 from analysis.stats import (bootstrap_mean_ci, ci_note, count_distinct, h3_seed_outcome,
@@ -54,9 +55,11 @@ def test_mean_ci_constant_data_has_zero_width():
 
 def test_mean_ci_identical_floats_have_exactly_zero_spread():
     # 0.946... ten times: the computed mean can differ from the value in the last bit.
-    v = 0.9461538461538461
-    r = mean_ci([v] * 10)
-    assert r["std"] == 0.0 and r["mean"] == v and r["ci_lo"] == r["ci_hi"] == v
+    # Values from core_eval whose NumPy mean of ten copies is off in the last bit.
+    for v in (0.688125, 0.2222222222222222):
+        assert float(np.mean([v] * 10)) != v
+        r = mean_ci([v] * 10)
+        assert r["std"] == 0.0 and r["mean"] == v and r["ci_lo"] == r["ci_hi"] == v
 
 
 def test_mean_ci_single_value_and_empty():

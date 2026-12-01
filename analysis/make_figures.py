@@ -10,6 +10,8 @@ Reads results/<experiment>/ (never changes it) and writes into results/<experime
     hypotheses_h3.csv          H3 per blocked-route scenario (+ recency ADP, Q-learning)
     hypotheses_h4.csv          H4 per new-shortcut scenario and agent
     hypotheses.md              both verdicts in words, generated from the two CSVs
+    door_visibility.csv        new-shortcut runs: door seen/bumped before the change, closest
+                               approach after it (why no agent finds the shortcut)
 (Figures are added in later steps.)
 Excluded runs (failed or not levelled off in Phase 1) are printed, and never used.
 """
@@ -17,7 +19,9 @@ Excluded runs (failed or not levelled off in Phase 1) are printed, and never use
 import argparse
 from pathlib import Path
 
+from analysis.door_check import door_rows
 from analysis.hypotheses import h3_rows, h4_rows, summary_markdown
+from analysis.plots import fig1_change_window, fig2_relative_excess, fig3_first_episode_cost
 from analysis.load import agent_order, load_experiment, scenario_order
 from analysis.tables import paired_rows, stats_rows, write_csv
 
@@ -49,6 +53,14 @@ def build(exp_dir):
     path = out / "hypotheses.md"
     path.write_text(summary_markdown(h3, h4), encoding="utf-8", newline="\n")
     written.append(path)
+
+    path = out / "door_visibility.csv"
+    write_csv(path, door_rows(runs))
+    written.append(path)
+
+    written += fig1_change_window(runs, agents, scenarios, out)
+    written += fig2_relative_excess(runs, agents, scenarios, out)
+    written += fig3_first_episode_cost(runs, agents, scenarios, out)
 
     return out, written, excluded, len(runs)
 

@@ -180,14 +180,59 @@ observed the opened door in Phase 2, so none used it. Every agent kept its old r
 Phase-2 episodes, and none recovered. H4's condition, "after seeing it", never arose. The data
 therefore neither confirm nor refute H4. What they do show: none of the four agents discovers a
 shortcut it cannot see.
-- **Possible explanation, not yet checked against the logs:** the team plan's own note on H4,
-  "the exploration function stops after N_e tries". With N_e = 1, an agent's learned route never
-  passes next to the closed door, so it has no reason to go there again. Checking this would mean
-  reading the Phase-1 steps, i.e. whether and when each agent was next to the door while it was
-  closed.
-- **Untested threshold:** the door-memory part of the verdict ("uses it soon" in ≥ 8 of 10 seeds,
-  mirroring H3) is a proposal that has not been needed yet. It applies only if a later run sees
-  the door.
+- **Threshold for the door-memory part** (confirmed by the owner): "uses it soon" in at least 8 of
+  10 seeds, the same as H3. It was not applied here, because no run saw the door.
+
+**Why no agent finds the shortcut: evidence from the step logs** (`analysis/door_check.py`,
+output `door_visibility.csv`, one row per new-shortcut run). Every number below is identical in
+all 10 seeds of each agent and map. Phase 1 is deterministic at p = 0, and Phase 2 is a single
+distinct run per cell.
+
+| Map (door) | Agent | Episodes next to the closed door | Bumps into it (episodes) | Closest approach in Phase 2: moves (grid distance) |
+|---|---|---|---|---|
+| map 1 (A) | plain ADP | 1 (ep. 2) | 1 (2) | 6 (3) |
+| | door-memory ADP | 2 (ep. 2, 6) | 2 (2, 6) | 6 (3) |
+| | recency ADP | 1 (ep. 2) | 1 (2) | 6 (3) |
+| | Q-learning | 7 (ep. 2–35) | 7 (2, 6, 11, 16, 21, 25, 35) | 6 (3) |
+| map 2 (B) | plain ADP | 3 (ep. 1–3) | 5 (1, 2, 3) | 3 (3) |
+| | door-memory ADP | 2 (ep. 1, 3) | 2 (1, 3) | 3 (3) |
+| | recency ADP | 3 (ep. 1–3) | 5 (1, 2, 3) | 3 (3) |
+| | Q-learning | 10 (ep. 1–24) | 11 (1, 3, 4, 5, 8, 11, 14, 18, 21, 24) | 3 (3) |
+| map 3 (B) | plain ADP | 1 (ep. 0) | 1 (0) | 2 (2) |
+| | door-memory ADP | 2 (ep. 0, 1) | 2 (0, 1) | 2 (2) |
+| | recency ADP | 1 (ep. 0) | 1 (0) | 2 (2) |
+| | Q-learning | 5 (ep. 0–9) | 5 (0, 4, 5, 6, 9) | 2 (2) |
+
+"Moves" is the fewest moves from any cell visited in Phase 2 to the door cell on the true map.
+"Grid distance" is |Δrow| + |Δcol|. The robot sees only doors next to it (distance 1).
+
+What this shows:
+1. **Every agent found the door closed early in Phase 1 and stopped going there.** Each agent
+   was next to the door and bumped into it, but only in the first few episodes: by episode 6 for
+   the ADP versions and by episode 35 for Q-learning. It never came back in the remaining Phase-1
+   episodes or the 0–20 pre-change episodes.
+   - The ADP versions bumped 1–5 times. That fits N_e = 1: each state–action pair into the door
+     is tried about once, after which the model records "blocked" with certainty and the
+     exploration function no longer treats it optimistically.
+   - The exact count depends on how many distinct states lead into the door, which was not
+     analysed further.
+   - Q-learning, which has no model, bumped 5–11 times before its Q-values steered it away.
+2. **After the change no agent came within sight of the door.** Their routes pass 6, 3 and 2 moves
+   from it on maps 1, 2 and 3 (grid distance 3, 3, 2). On maps 1 and 2 the closest cell is the
+   start S itself.
+   - Since observations are local, an agent can learn that the door opened only by walking next
+     to it. Nothing in what it has learned makes that worthwhile: in every learned model or
+     Q-table the door is blocked.
+   - So the change is invisible to every agent on these maps. That is the plan's own remark on H4
+     ("the exploration function stops after N_e tries"), now backed by the logs.
+3. **This also explains why door memory cannot help here.** Its state stores the *last-seen*
+   status of each door. Door B was last seen closed (in Phase 1) and is never seen again, so the
+   door-memory state stays in the "closed" part of the model. Separating old and new experience
+   requires new experience of the door, and the agent gets none.
+
+Possible follow-ups (team decision, not done): a new-shortcut test where the opened door is next
+to the old route, so the change can be seen; or a larger N_e or a periodic exploration bonus.
+Either is a design change, not a fix.
 
 Tests: `tests/test_analysis_hypotheses.py`. They cover the 8/10 threshold, each edge case being
 recorded, blocked-route-only H3 rows, H4 counts with the 5-episode limit (a gap of 5 counts as
@@ -199,7 +244,72 @@ within 10% of the oracle) in 2 episodes against plain ADP's 5 on map 2, in all 1
 it was slower (4 vs 3), and on map 3 equal (4 vs 4). H3 holds on 1 of 3 maps. Recency-weighted
 ADP recovered fastest on every map (1, 1, 3 episodes), and Q-learning slowest (17, 26, 30). H4
 could not be tested: in no new-shortcut run did any agent come next to the opened door, so no
-agent ever discovered the shortcut, and all four kept their old route.
+agent ever discovered the shortcut, and all four kept their old route. The step logs show why.
+Every agent bumped into the closed door in its first few Phase-1 episodes (ADP 1–5 times, by
+episode 6; Q-learning 5–11 times, by episode 35) and never returned. After the change, their
+routes passed 2–6 moves from the door, while the robot sees only doors next to it. With local
+observations and N_e = 1, a door learned to be closed is never re-checked. The change is therefore
+invisible to all four agents, including door-memory ADP, whose memory of the door stays "closed".
+
+## Figures 1–3 (analysis/plots.py)
+Each figure is written as a PNG next to the CSV of exactly the numbers drawn in it (its table
+view). Reruns give byte-identical PNGs and CSVs.
+
+**Conventions, the same in every figure:**
+- One fixed colour per agent, in config order: plain ADP blue, door-memory ADP orange, recency
+  ADP aqua, Q-learning yellow. The palette is the dataviz reference palette; its validator passes
+  colour-vision separation (worst adjacent pair ΔE 11.8).
+- Aqua and yellow are below 3:1 contrast on white, so every figure has a legend and a CSV.
+- Means carry 95% t-CIs. The bar charts print **d = n_distinct** on every bar. Values cut off by
+  the 900-step limit are marked as lower bounds (hatched bars; an × on a line).
+
+**Figure 1, `fig1_change_window_main.png` (map 2, blocked route) and `fig1_change_window_all.png`
+(all six scenarios).**
+- What it shows: episode cost from 20 episodes before the change to Phase-2 episode 29, one line
+  per agent (mean over the 10 seeds with the CI band), and the oracle as a dashed step.
+- Log y-axis only when the drawn costs span more than 10× (the blocked routes, about 12 to 900).
+  The new-shortcut panels are linear from 0.
+- A panel where all agents' means coincide says "all agents identical: lines overlap" (the three
+  new-shortcut panels), so a single visible line is not mistaken for missing agents.
+- The CI bands are mostly invisible because the seeds give near-identical runs (n_distinct in
+  the CSV).
+- Main figure, as drawn: after the change plain ADP times out in Phase-2 episodes 0–4, then
+  follows the new route at oracle cost. Door-memory and recency ADP spike in episode 0 and are at
+  oracle cost by episodes 2 and 1. Q-learning stays well above the oracle for about 25 episodes.
+
+**Figure 2, `fig2_relative_excess.png`.** Phase-2 relative excess (excess / (oracle cost after
+the change × 100 episodes)), grouped by map, one panel per test, shared y-axis. Plain ADP's
+blocked-route bars are hatched: some of its Phase-2 episodes timed out, so these are lower bounds.
+
+**Figure 3, `fig3_first_episode_cost.png`.** Cost of the first episode after the change, with the
+oracle cost after the change as a dashed line per map. The two panels have their own y-axes: the
+blocked-route costs reach about 900, while the new-shortcut costs are 18–22. Plain ADP's
+blocked-route bars are hatched, because that episode timed out in all 30 runs.
+
+Change made while building the figures:
+- **`mean_ci`: the mean of identical values is now that value itself** (step 3's version set
+  the spread to 0 but kept the computed mean, which differed in the last bit, e.g.
+  0.6881250000000001, and gave an interval inverted by 1e-16). A test with two such values from
+  `core_eval` covers it. The tables are unchanged at 10 significant digits.
+- **The loader keeps per-episode success in the change window** (`window_success`), so figure 1
+  can mark timeouts.
+
+Tests: `tests/test_analysis_plots.py`. They check the fixed colours, the 8-agent cap, the change
+window means and timeout counts, the refusal of differing oracle costs across seeds, the bar
+data's lower-bound and distinct counts, and that every figure file is written.
+
+### Figure captions (draft, for the paper)
+- **Figure 1.** Episode cost around a blocked route on map 2 (mean of 10 evaluation seeds, 95%
+  t-interval band; log scale). The dashed line is the oracle, the best route on the true map.
+  × marks episodes that hit the 900-step limit, whose cost is therefore a lower bound. Plain ADP
+  needs five timed-out episodes before it abandons the blocked route; door-memory and
+  recency-weighted ADP adapt within one or two episodes; Q-learning approaches the oracle only
+  after about 25 episodes.
+- **Figure 2.** Phase-2 excess cost relative to the oracle (mean, 95% t-interval; d = number of
+  distinct runs among the 10 seeds). Hatched: includes timed-out episodes (lower bound). In the
+  new-shortcut tests all agents are identical: none of them finds the shortcut.
+- **Figure 3.** Cost of the first episode after the change, with the oracle cost after the
+  change (dashed). Hatched: the episode hit the 900-step limit (lower bound).
 
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t

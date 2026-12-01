@@ -10,6 +10,7 @@ design). Nothing is written. What each record holds, and where it comes from:
   window_costs   -- episode costs from WINDOW_BEFORE episodes before the change to WINDOW_AFTER-1
                     after it (index 0 of Phase 2 = settings.tau), across phase1/prechange/phase2
   window_oracle  -- the oracle cost of the same episodes
+  window_success -- 1 / 0 (timed out) for the same episodes
   signature      -- a fingerprint of the Phase-2 trajectory, to count distinct runs: the sequence
                     (phase-2 episode, row, col, action) of every Phase-2 step from steps.csv.gz;
                     the (cost, steps) of every Phase-2 episode if the run has no step file
@@ -56,6 +57,7 @@ class RunRecord:
     detailed: bool
     step_times: np.ndarray = field(default_factory=lambda: np.zeros(0))
     opened_door: dict | None = None
+    window_success: np.ndarray = field(default_factory=lambda: np.zeros(0))   # 1/0/NaN
 
 
 # ---------- summary.csv ----------
@@ -108,6 +110,17 @@ def change_window(episodes, tau, before=WINDOW_BEFORE, after=WINDOW_AFTER):
             costs[i] = by_index[ep]["total_cost"]
             oracle[i] = by_index[ep]["oracle_cost"]
     return costs, oracle
+
+
+def change_window_success(episodes, tau, before=WINDOW_BEFORE, after=WINDOW_AFTER):
+    """Success (1 reached the goal, 0 timed out, NaN no episode) for the same window as
+    change_window, so a figure can mark episodes whose cost is cut off by the step limit."""
+    by_index = {e["episode"]: e for e in episodes}
+    out = np.full(before + after, np.nan)
+    for i, ep in enumerate(range(tau - before, tau + after)):
+        if ep in by_index:
+            out[i] = float(by_index[ep]["success"])
+    return out
 
 
 def _digest(items):
@@ -177,7 +190,8 @@ def load_run(exp_dir, raw):
         summary={k: parse_value(v) for k, v in raw.items()},
         rel_excess=relative_excess(raw),
         window_costs=costs, window_oracle=oracle, signature=signature, detailed=detailed,
-        step_times=step_times, opened_door=door_info)
+        step_times=step_times, opened_door=door_info,
+        window_success=change_window_success(episodes, tau))
 
 
 # ---------- the whole experiment ----------
