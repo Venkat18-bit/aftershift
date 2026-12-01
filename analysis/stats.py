@@ -70,7 +70,11 @@ def mean_ci(values):
     out.update(mean=mean, min=float(x.min()), max=float(x.max()))
     if n == 1:
         return out
-    std = float(x.std(ddof=1))
+    # Identical values: spread exactly 0. Computed, the mean of ten equal floats can differ from
+    # them in the last bit (e.g. std 1e-16), which would print as a tiny, meaningless CI.
+    std = 0.0 if (x == x[0]).all() else float(x.std(ddof=1))
+    if std == 0.0:
+        mean = float(x[0])
     half = t_critical_95(n - 1) * std / math.sqrt(n)
     out.update(std=std, half_width=half, ci_lo=mean - half, ci_hi=mean + half)
     return out

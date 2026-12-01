@@ -100,6 +100,46 @@ tests use the same file formats as the runner. They cover the window alignment, 
 τ check, relative excess, fingerprints (same behaviour with different τ gives one run; one changed
 action gives two), Phase-2-only step times, door seen/used detection, and exclusions.
 
+## Tables (analysis/tables.py, analysis/make_figures.py)
+`python -m analysis.make_figures --experiment core_eval` writes into `results/core_eval/analysis/`.
+Two runs of the command give byte-identical files: values are written with 10 significant digits
+and the bootstrap seed is fixed.
+- **`table_stats.csv`**: one row per agent, scenario and metric. It has n_seeds and n_used; for
+  recovery metrics also n_not_recovered. It then has n_distinct and its basis, the mean, the 95%
+  t-CI, the spread (std, min, max) and the honesty note.
+  - Metrics: relative excess, Phase-2 excess total, first-episode cost / steps / success,
+    recovery (b) episodes and (a) steps at 5/10/20%, Phase-2 success rate, blocked moves,
+    Phase-2 latency mean and median, and the Phase-1 levelled-off steps and total cost.
+  - **Recovery statistics use only the recovered seeds.** The not-recovered seeds are counted in
+    n_not_recovered, never averaged in as a number.
+  - For Phase-1 metrics there is no trajectory fingerprint, so n_distinct counts distinct
+    values, which is a lower bound on distinct runs.
+- **`table_paired_vs_plain.csv`**: for every other agent and scenario, the per-seed differences
+  dᵢ = agent − plain ADP. It reports their mean, the t-CI, the bootstrap CI, the spread and the
+  per-seed list.
+  - Recovery differences use only the seeds where both agents recovered.
+  - n_distinct counts distinct (agent run, plain run) pairs.
+- **Identical values give exactly zero spread** (`mean_ci`). Computed naively, the mean of ten
+  equal floats can differ from them in the last bit, which printed as std ≈ 1e-16.
+
+**Observations when the tables were first built (facts of the logged runs, to be interpreted in
+the results section):**
+- **Plain ADP's first episode after a blocked route timed out at the 900-step limit in all 30
+  runs** (first-episode success 0 on all three maps). Its first-episode cost (about 905) and
+  hence its excess are cut off by the step limit: they are lower bounds, not true costs. Every
+  other agent reached the goal in its first Phase-2 episode. Plain ADP's Phase-2 success rate is
+  0.98 / 0.95 / 0.99 (maps 1 / 2 / 3); every other agent has 1.0.
+- **New shortcut:** every agent has the same relative excess in all runs: 0.5 on map 1, 2.0 on
+  map 2 and 0.222 on map 3. That equals (old route cost − new oracle cost) / new oracle cost:
+  (18 − 12)/12, (18 − 6)/6 and (22 − 18)/18. So every agent keeps its old route for all 100
+  episodes, and the paired differences are exactly 0.
+- **Distinct runs:** Q-learning gives 1 distinct run per scenario, and every new-shortcut cell
+  gives 1. The ADP blocked-route cells give 2–4, except plain ADP on map 3, which gives 10. So
+  most CIs are flagged.
+- **Phase-1 learning cost** (steps until levelled off) is identical across seeds, because
+  Phase 1 is deterministic at p = 0 and τ only adds episodes after it. Plain and recency ADP
+  have equal Phase-1 cost, as expected (see the tuning notes).
+
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t
 confidence interval, the standard deviation, minimum and maximum. Because runs without slips are

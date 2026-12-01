@@ -52,6 +52,13 @@ def test_mean_ci_constant_data_has_zero_width():
     assert r["ci_lo"] == r["ci_hi"] == 7.0
 
 
+def test_mean_ci_identical_floats_have_exactly_zero_spread():
+    # 0.946... ten times: the computed mean can differ from the value in the last bit.
+    v = 0.9461538461538461
+    r = mean_ci([v] * 10)
+    assert r["std"] == 0.0 and r["mean"] == v and r["ci_lo"] == r["ci_hi"] == v
+
+
 def test_mean_ci_single_value_and_empty():
     one = mean_ci([4.0])
     assert one["mean"] == 4.0 and one["std"] is None and one["ci_lo"] is None
