@@ -72,6 +72,34 @@ run H4's condition never arises, so the run neither confirms nor refutes H4.
 Tests: `tests/test_analysis_stats.py` (hand-worked examples, e.g. x = 1…5 gives half-width
 2.776 · 0.7071 = 1.963; x = [0, 10] gives the bootstrap CI [0, 10]; every H3 edge case).
 
+## Reading the runs (analysis/load.py)
+`load_experiment(results/<experiment>)` gives one record per run, from `summary.csv` and the run's
+own files (read with the shared readers in `logging_utils/run_logger.py`; nothing is written):
+- **Exclusions:** a run with `status` other than `ok`, with `phase1.converged = false` (it had not
+  levelled off before the change, so its recovery is not a valid measurement), or without
+  `episodes.csv` is listed with its reason and left out of every statistic. In `core_eval`: none
+  of the 240 runs is excluded.
+- **Relative excess** = Phase-2 excess / (oracle cost after the change × Phase-2 episodes), the
+  same measure as the tuning rule (`analysis.select_tuning.relative_excess`, reused), so every
+  scenario counts equally whatever its oracle cost (6 to 36).
+- **Change window (figure 1):** episode costs and oracle costs from 20 episodes before the change
+  to Phase-2 episode 29, across Phase 1, the pre-change episodes and Phase 2. It is aligned on
+  `settings.tau` and checks that episode τ really is Phase-2 episode 0.
+- **Trajectory fingerprint (distinct runs):** a hash of the sequence (Phase-2 episode, row, column,
+  action) over all Phase-2 steps. Episodes are counted from the change, so two seeds with different
+  τ but the same behaviour after it count as one run. Runs without a step file (timing runs) fall
+  back to the (cost, steps) sequence of their Phase-2 episodes, which can only merge more runs,
+  never split identical ones.
+- **Latency:** the Phase-2 `total_step_time` values (time in the agent's `act()` + `observe()`).
+- **Opened door (H4):** for the door opened at the change, the first Phase-2 episode in which the
+  robot observes it open (it sees adjacent doors after each step) and the first in which it enters
+  the door's cell. `None` = never.
+
+Tests: `tests/test_analysis_load.py`. Fake runs are written with the real `RunLogger`, so the
+tests use the same file formats as the runner. They cover the window alignment, NaN padding, the
+τ check, relative excess, fingerprints (same behaviour with different τ gives one run; one changed
+action gives two), Phase-2-only step times, door seen/used detection, and exclusions.
+
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t
 confidence interval, the standard deviation, minimum and maximum. Because runs without slips are
