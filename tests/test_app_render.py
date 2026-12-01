@@ -1,0 +1,148 @@
+"""Tests for app/render.py: colours, the grid panel, the episode-cost graph and the CI bars.
+They check what the figures must show (not pixels)."""
+
+import numpy as np
+import pytest
+from matplotlib.colors import to_rgb
+from matplotlib.patches import Circle
+
+from analysis.plots import PALETTE
+from app.data import index_experiment, load_replay_run
+from app.render import (DOOR_CLOSED_COLOR, WALL_COLOR, close, counters_text, draw_ci_bars,
+                        draw_episode_costs, draw_grid, grid_legend, rgb_image, styles_for, tint,
+                        wrap_name)
+from app.replay import episode_costs, frame, grid_codes
+from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
+
+SCEN = f"{MAP}_blocked_route"
+GOAL_EPISODE = [(4, 10, "down", 5, 10, "", "", False, 1.0),
+                (5, 10, "down", 6, 10, "", "B=1", True, 1.0)]
+
+
+@pytest.fixture
+def run(tmp_path):
+    exp = tmp_path / "exp"
+    rows = [write_run(exp, "a", 0, tau=2, episodes=[DEFAULT_EPISODE, DEFAULT_EPISODE,
+                                                     GOAL_EPISODE, DEFAULT_EPISODE])]
+    idx = index_experiment(write_experiment(exp, rows, labels=["a"]))
+    return load_replay_run(idx.run(SCEN, "a", 0).run_dir)
+
+
+def texts(fig):
+    return [t.get_text() for ax in fig.axes for t in ax.texts]
+
+
+# ---------- colours ----------
+
+def test_colour_follows_the_agent_not_the_selection():
+    agents = ["p", "d", "r", "q"]
+    full = styles_for(agents, agents)
+    subset = styles_for(agents, ["q", "d"])
+    assert full["q"][0] == subset["q"][0] == PALETTE[3]
+    assert full["d"][0] == subset["d"][0] == PALETTE[1]
+
+
+def test_more_than_eight_agents_never_get_an_invented_colour():
+    agents = [f"a{i}" for i in range(13)]              # like tune_dev
+    s = styles_for(agents, ["a12", "a3"])              # no fixed colours: follow the selection
+    assert [s["a12"][0], s["a3"][0]] == PALETTE[:2]
+    with pytest.raises(ValueError, match="at most 8"):
+        styles_for(agents, agents[:9])
+
+
+def test_tint_and_image_colours(run):
+    assert tint("#ff0000", 0.0) == (1.0, 1.0, 1.0) and tint("#ff0000", 1.0) == (1.0, 0.0, 0.0)
+    f = frame(run, 0, 1)                               # after the change: A and B closed
+    img = rgb_image(grid_codes(run.map, f.doors, f.route, f.robot), PALETTE[0])
+    assert tuple(img[10, 12]) == to_rgb(DOOR_CLOSED_COLOR)      # door A, red
+    assert tuple(img[0, 0]) == to_rgb(WALL_COLOR)
+    assert tuple(img[5, 10]) == pytest.approx(tint(PALETTE[0]))  # robot cell painted as route
+    assert tuple(img[1, 1]) == (1.0, 1.0, 1.0)                  # untouched floor
+
+
+# ---------- the grid panel ----------
+
+def test_grid_panel_shows_letters_robot_and_counters(run):
+    f = frame(run, -2, 3)                              # the door bump, end of a timed-out episode
+    fig = draw_grid(run.map, f, grid_codes(run.map, f.doors, f.route, f.robot), PALETTE[0],
+                    "plain ADP")
+    ax = fig.axes[0]
+    assert {"S", "G", "A", "B"} <= set(texts(fig))
+    robots = [p for p in ax.patches if isinstance(p, Circle)]
+    assert len(robots) == 1 and robots[0].center == (10, 6)     # (col, row) of cell (6, 10)
+    assert ax.get_title(loc="left") == "plain ADP"
+    assert "cost 4 · 3 steps · blocked 1 (wall 0, door 1)" in ax.get_xlabel()
+    assert "timed out after 3 steps" in ax.get_xlabel()
+    close(fig)
+
+
+def test_missing_episode_panel(run):
+    f = frame(run, 5, 0)
+    fig = draw_grid(run.map, f, grid_codes(run.map, {}), PALETTE[0], "x")
+    assert counters_text(f) == "no episode here" and "no episode" in fig.axes[0].get_xlabel()
+    close(fig)
+    close(grid_legend())
+
+
+# ---------- the episode-cost graph ----------
+
+def test_episode_costs_marks_timeouts_change_and_current_episode(run):
+    styles = styles_for(["a"], ["a"])
+    fig = draw_episode_costs({"a": episode_costs(run, -2, 1)}, styles, k_current=0)
+    ax = fig.axes[0]
+    xs = [line for line in ax.lines if line.get_marker() == "x"]
+    assert len(xs) == 1 and list(xs[0].get_xdata()) == [-2, -1, 1]   # the 3 timed-out episodes
+    current = [line for line in ax.lines if line.get_marker() == "o"]
+    assert list(current[0].get_xdata()) == [0]
+    labels = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert "timed out at the step limit: cost is a lower bound" in labels
+    assert ax.get_yscale() == "linear"                 # costs 4-6 and oracle 6: small span
+    close(fig)
+
+
+def test_episode_costs_log_scale_for_a_wide_span():
+    styles = styles_for(["a"], ["a"])
+    series = {"a": (np.array([-1, 0, 1]), np.array([12.0, 904.0, 14.0]),
+                    np.array([12.0, 14.0, 14.0]), np.array([True, False, True]))}
+    fig = draw_episode_costs(series, styles, k_current=0)
+    assert fig.axes[0].get_yscale() == "log"
+    close(fig)
+
+
+# ---------- bars with CIs ----------
+
+def test_ci_bars_lower_bound_distinct_and_not_recovered():
+    styles = styles_for(["p", "d", "q"], ["p", "d", "q"])
+    rows = [{"agent": "p", "mean": 5.0, "lo": 5.0, "hi": 5.0, "n_distinct": 4, "n_seeds": 10,
+             "n_not_recovered": 0, "lower_bound": True},
+            {"agent": "d", "mean": 2.0, "lo": 1.5, "hi": 2.5, "n_distinct": 2, "n_seeds": 10,
+             "n_not_recovered": 3, "lower_bound": False},
+            {"agent": "q", "mean": None, "lo": None, "hi": None, "n_distinct": 0, "n_seeds": 10,
+             "n_not_recovered": 10, "lower_bound": False}]
+    fig = draw_ci_bars(rows, styles, "recovery (b) episodes")
+    ax = fig.axes[0]
+    t = texts(fig)
+    assert "5\nd=4" in t and "2\nd=2\nNR 3/10" in t and "NR 10/10 ↑" in t
+    assert ax.patches[0].get_hatch() == "////"          # plain ADP's lower bound
+    legend = [x.get_text() for x in ax.get_legend().get_texts()]
+    assert "interval: 95% t-CI" in legend
+    assert any(x.startswith("NR k/n") for x in legend)
+    close(fig)
+
+
+def test_wrap_name_breaks_before_the_parameter():
+    assert wrap_name("recency ADP (λ = 0.95)") == "recency ADP\n(λ = 0.95)"
+    assert wrap_name("door-memory ADP") == "door-memory\nADP"
+    assert wrap_name("lss_10") == "lss_10"
+
+
+def test_ci_bars_without_interval_and_log_scale():
+    styles = styles_for(["p"], ["p"])
+    rows = [{"agent": "p", "mean": 1.3e-5, "lo": 1.2e-5, "hi": 1.5e-5, "n_distinct": 10,
+             "n_seeds": 10, "n_not_recovered": 0, "lower_bound": False}]
+    fig = draw_ci_bars(rows, styles, "seconds per step", log=True,
+                       interval_label="range of the 10 seeds' medians")
+    assert fig.axes[0].get_yscale() == "log"
+    assert "interval: range of the 10 seeds' medians" in [
+        x.get_text() for x in fig.axes[0].get_legend().get_texts()]
+    close(fig)
