@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.story import (NOTES, PROJECT_SECTION, STORYLINE_SECTION, TEAM_DOC, markdown_section,
-                       project_title, read_text, research_question, storyline,
+from app.story import (NOTES, PROJECT_SECTION, STORYLINE_SECTION, TEAM_DOC, figure_captions,
+                       markdown_section, project_title, read_text, research_question, storyline,
                        storyline_message)
 
 DOC = f"""# Team context
@@ -84,6 +84,27 @@ def test_storyline_without_caveats():
     assert s["caveats"] == "" and s["points"].endswith("Plain ADP pays.")
 
 
+CAPTIONS_SAMPLE = """## Figures
+### Figure captions (draft, for the paper)
+- **Figure 1.** Episode cost around a blocked route
+  on map 2 (mean of 10 seeds).
+- **Figure 6 (detailed runs, for comparison; appendix).** The same measurement.
+- A note that is not a caption
+  with a continued line.
+
+### Summary for the paper
+- **Figure 5 deviates from the plan:** not a caption.
+"""
+
+
+def test_figure_captions_read_only_the_captions_section():
+    captions = figure_captions(CAPTIONS_SAMPLE)
+    assert captions == {
+        "Figure 1": "Episode cost around a blocked route on map 2 (mean of 10 seeds).",
+        "Figure 6 (detailed runs, for comparison; appendix)": "The same measurement."}
+    assert figure_captions(None) == {} and figure_captions("no section") == {}
+
+
 def test_read_text_missing_file(tmp_path):
     assert read_text(tmp_path / "nope.md") is None
 
@@ -94,6 +115,10 @@ def test_real_documents_give_title_and_message():
     assert storyline_message(read_text(NOTES)) == ("A learned model helps enormously, but only "
                                                    "if it can forget.")
     assert research_question(read_text(TEAM_DOC)).startswith("When a previously reliable route")
+    captions = figure_captions(read_text(NOTES))
+    assert sorted(captions) == ["Figure 1", "Figure 2", "Figure 3", "Figure 4", "Figure 5",
+                                "Figure 6", "Figure 6 (detailed runs, for comparison; appendix)"]
+    assert captions["Figure 4"].startswith("Recovery at θ = 10%")
     s = storyline(read_text(NOTES))
     assert s["points"].startswith("- **The model helps.**")
     assert s["caveats"].startswith("- **Equal episodes, not equal computation.**")

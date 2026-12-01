@@ -154,6 +154,20 @@ def test_member_page_shows_member3_vs_qlearning_and_teammates_not_run_yet(overvi
     assert any("no hypothesis of their own" in c.value for c in at.caption)
 
 
+def test_results_page_shows_every_figure_with_its_caption(overview):
+    at = overview.switch_page("pages/results.py").run()
+    assert not at.exception, at.exception
+    text = [m.value for m in at.markdown]
+    assert sum(t.startswith("**Figure ") for t in text) == 8          # 8 figures, all captioned
+    assert any(t.startswith("**Figure 4.** Recovery at θ = 10%") for t in text)
+    assert any("H3 holds on 1 of 3" in t for t in text)               # the Hypotheses tab
+    assert len(at.dataframe) == 1                                     # the selected table
+    by_key(at.segmented_control, "results_table").set_value("All statistics").run()
+    by_key(at.multiselect, "stats_metric").set_value(["rel_excess"]).run()
+    assert not at.exception
+    assert len(at.dataframe[0].value) == 24                           # 6 scenarios x 4 agents
+
+
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
     by_key(app.selectbox, "experiment").set_value("core_eval_timing").run()
     assert not app.exception

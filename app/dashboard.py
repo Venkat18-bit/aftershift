@@ -12,6 +12,7 @@ Pages:
     Behind the scenes -- one agent's logged internals (agent_log.npz); a view per agent class
     Comparison -- one metric across agents with 95% CIs; status of the cross-member H2 and H5
     Per member -- one algorithm family next to its own base: replay, metrics, own hypotheses
+    Results    -- the analysis figures with their captions, the hypotheses, the key tables
     (Behind the scenes, Comparison, Per member and Results follow in the next steps.)
 Logic lives in plain, tested modules (app/data.py, app/replay.py, app/render.py); the pages and
 app/widgets.py only lay it out.
@@ -37,4 +38,5 @@ st.navigation([
     st.Page(PAGES / "behind.py", title="Behind the scenes", icon=":material/memory:"),
     st.Page(PAGES / "comparison.py", title="Comparison", icon=":material/bar_chart:"),
     st.Page(PAGES / "member.py", title="Per member", icon=":material/groups:"),
+    st.Page(PAGES / "results.py", title="Results", icon=":material/insert_chart:"),
 ]).run()

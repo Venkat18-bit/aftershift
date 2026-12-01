@@ -82,6 +82,32 @@ def storyline(notes_text):
             "caveats": caveats.strip()}
 
 
+CAPTIONS_HEADING = "### Figure captions"
+
+
+def figure_captions(notes_text):
+    """{label: caption} from the notes' "### Figure captions ..." section, whose bullets read
+    "- **Figure 1.** text" (continued on indented lines). The label is the bold part without its
+    final full stop, e.g. "Figure 1" or "Figure 6 (detailed runs, for comparison; appendix)".
+    Only that section is read, so other "**Figure ...**" bullets elsewhere never count."""
+    if notes_text is None:
+        return {}
+    heading = next((line.strip() for line in notes_text.splitlines()
+                    if line.startswith(CAPTIONS_HEADING)), None)
+    section = markdown_section(notes_text, heading) if heading else None
+    captions, label = {}, None
+    for line in (section or "").splitlines():
+        m = re.match(r"^- \*\*(Figure .+?)\.\*\*\s*(.*)$", line)
+        if m:
+            label = m.group(1)
+            captions[label] = m.group(2).strip()
+        elif label and line.startswith("  ") and line.strip():
+            captions[label] += " " + line.strip()          # a continued line of the bullet
+        elif line.startswith("- "):
+            label = None                                   # a bullet that is not a caption
+    return captions
+
+
 def storyline_message(notes_text):
     """The core message: the first line of the storyline section that is entirely bold,
     e.g. "A learned model helps enormously, but only if it can forget." """

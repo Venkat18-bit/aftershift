@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.results_data import (card_h3, card_phase1_ratio, card_plain_timeouts,
+from app.results_data import (FIGURES, card_h3, card_phase1_ratio, card_plain_timeouts,
+                              figure_list, filter_rows,
                               card_recovery_vs_base, comparison, display_rows, family,
                               family_metric_table, hypothesis_rows, hypothesis_status,
                               hypothesis_summary, key_numbers, number, own_hypothesis_status,
@@ -158,6 +159,36 @@ def test_cross_member_hypotheses_are_never_given_a_verdict_without_their_output(
     (tmp_path / "hypotheses_h5.csv").write_text("x\n")
     full = {"slip_prob": 0.0, "agents": [{"agent": "mcts"}]}
     assert hypothesis_status("H5", full, ["map1_x_repeated"], tmp_path)["status"] == "tested"
+
+
+# ---------- the Results page ----------
+
+def test_figure_list_pairs_figures_with_captions_and_tables(tmp_path):
+    (tmp_path / "fig2_relative_excess.png").write_bytes(b"png")
+    (tmp_path / "fig2_relative_excess.csv").write_text("a\n")
+    (tmp_path / "fig3_first_episode_cost.png").write_bytes(b"png")        # no CSV, no caption
+    shown, missing = figure_list(tmp_path, {"Figure 2": "Relative excess."})
+    assert [f["label"] for f in shown] == ["Figure 2", "Figure 3"]
+    assert shown[0]["caption"] == "Relative excess." and shown[0]["csv"].name.endswith(".csv")
+    assert shown[1]["caption"] is None and shown[1]["csv"] is None
+    assert "fig1_change_window_main.png" in missing and len(missing) == len(FIGURES) - 2
+
+
+def test_filter_rows():
+    rows = [{"agent": "a", "metric": "x"}, {"agent": "b", "metric": "x"},
+            {"agent": "a", "metric": "y"}]
+    assert filter_rows(rows, agent=["a"], metric=[]) == [rows[0], rows[2]]
+    assert filter_rows(rows, agent=["a"], metric=["y"]) == [rows[2]]
+    assert filter_rows(rows) == rows
+
+
+@pytest.mark.skipif(not (REAL / "fig1_change_window_main.png").exists(),
+                    reason="core_eval analysis missing")
+def test_real_figures_all_present_with_captions():
+    from app.story import NOTES, figure_captions, read_text
+    shown, missing = figure_list(REAL, figure_captions(read_text(NOTES)))
+    assert missing == [] and len(shown) == len(FIGURES)
+    assert all(f["caption"] and f["csv"] for f in shown)
 
 
 # ---------- the Per-member page ----------

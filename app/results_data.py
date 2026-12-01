@@ -255,6 +255,70 @@ def display_rows(rows, metric, names):
     return out
 
 
+# ---------- the Results page ----------
+
+# The figures of analysis/make_figures.py, in paper order: (PNG file, title, caption label in
+# the notes, note shown with the caption, CSV of the numbers drawn).
+FIGURES = (
+    ("fig1_change_window_main.png", "Figure 1: episode cost around the change (map 2)",
+     "Figure 1", "", "fig1_change_window.csv"),
+    ("fig1_change_window_all.png", "Figure 1, all six scenarios", "Figure 1",
+     "The caption describes map 2's blocked route; this version shows all six scenarios.",
+     "fig1_change_window.csv"),
+    ("fig2_relative_excess.png", "Figure 2: Phase-2 relative excess cost", "Figure 2", "",
+     "fig2_relative_excess.csv"),
+    ("fig3_first_episode_cost.png", "Figure 3: first episode after the change", "Figure 3", "",
+     "fig3_first_episode_cost.csv"),
+    ("fig4_recovery.png", "Figure 4: recovery", "Figure 4", "", "table_recovery.csv"),
+    ("fig5_tradeoff.png", "Figure 5: learning cost vs excess cost", "Figure 5", "",
+     "fig5_tradeoff.csv"),
+    ("fig6_latency.png", "Figure 6: computation time per step (timing runs)", "Figure 6", "",
+     "fig6_latency.csv"),
+    ("fig6_latency_detailed.png", "Figure 6, detailed-logging runs (appendix)",
+     "Figure 6 (detailed runs, for comparison; appendix)", "", "fig6_latency_detailed.csv"),
+)
+
+# Key tables: (CSV file, title, what it holds).
+TABLES = (
+    ("table_recovery.csv", "Recovery", "Recovery (a) steps and (b) episodes at 5 / 10 / 20% per "
+     "agent and scenario; not-recovered seeds counted, never averaged in."),
+    ("table_paired_vs_plain.csv", "Paired vs plain ADP", "Per-seed differences agent − plain "
+     "ADP, with t and bootstrap CIs and distinct pairs."),
+    ("table_paired_vs_family_base.csv", "Paired vs family base", "Each method against its own "
+     "base (the ADP versions − Q-learning), the same statistics."),
+    ("families.csv", "Families", "Each algorithm family, its base and whether it ran."),
+    ("door_visibility.csv", "Door visibility (H4)", "New-shortcut runs: whether the opened door "
+     "was ever seen or bumped, and the closest approach after the change."),
+    ("fig5_tradeoff.csv", "Learning cost vs excess", "Phase-1 steps to level off and Phase-2 "
+     "relative excess per agent; CI over the six scenario means."),
+    ("timing_consistency.csv", "Timing-run check", "Timing runs vs detailed runs: what was "
+     "compared and the number of differences."),
+    ("table_stats.csv", "All statistics", "Mean, 95% t-CI, spread and n_distinct per agent, "
+     "scenario and metric."),
+)
+
+
+def figure_list(analysis_dir, captions):
+    """The figures that exist, with their caption from the notes (None if the notes have none),
+    and the labels of figures that are missing from the folder."""
+    shown, missing = [], []
+    for png, title, label, note, csv_name in FIGURES:
+        path = Path(analysis_dir) / png
+        if not path.is_file():
+            missing.append(png)
+            continue
+        table = Path(analysis_dir) / csv_name
+        shown.append({"path": path, "title": title, "caption": captions.get(label),
+                      "label": label, "note": note, "csv": table if table.is_file() else None})
+    return shown, missing
+
+
+def filter_rows(rows, **chosen):
+    """Rows whose column values are in the chosen lists (an empty or missing list keeps all)."""
+    return [r for r in rows if all(not values or r.get(col) in values
+                                   for col, values in chosen.items())]
+
+
 # ---------- the Per-member page ----------
 
 FAMILY_METRICS = ("recovery_episodes.0.10", "recovery_steps.0.10", "rel_excess",
