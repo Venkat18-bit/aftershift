@@ -1,0 +1,22 @@
+# Streamlit settings for the AfterShift dashboard (app/dashboard.py).
+# Streamlit reads this file from the folder it is started in: run the dashboard from the
+# repository root,  streamlit run app/dashboard.py
+#
+# A fixed LIGHT theme, so the page matches the figures (white surface, dark ink), whatever the
+# viewer's system setting, and reads well on a projector. The accent (buttons, sliders) is the
+# neutral dark ink, NOT a palette colour: palette colours identify agents, and the full team
+# experiment will use every palette slot.
+
+[theme]
+base = "light"
+primaryColor = "#191919"              # accent: dark ink (figures' text colour)
+backgroundColor = "#ffffff"           # figures' surface
+secondaryBackgroundColor = "#f5f5f5"  # sidebar, input fields
+textColor = "#191919"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

@@ -735,3 +735,19 @@ bootstrap (10,000 resamples) intervals.
   ADP, and H3/H4, which name the ADP versions. Teammates' families (`analysis/families.py`) are
   compared with their own base automatically once their runs are in the config; members 1 and 2
   confirm their family definitions in review.
+- **Open: agent colours beyond 8 agents (to do before the full team experiment).** The palette
+  has 8 validated colours (`analysis/plots.py` `PALETTE`), one per agent in config order, and
+  `agent_styles` refuses a 9th rather than inventing one.
+  - The full team experiment will have more than 8 agents: LRTA*, several LSS-LRTA* sizes, A*
+    replanning, MCTS, pure Monte Carlo, and the four ADP / Q-learning agents. The analysis
+    figures would then stop with an error, and the dashboard could only colour a selection of at
+    most 8.
+  - **Planned scheme:** one hue per family (`analysis/families.py`), with shades of that hue for
+    the variants, e.g. LSS-LRTA* sizes from light to dark. Each family's base gets the darkest
+    shade, or a neutral, plus a distinct marker or line style.
+    - Identity would then never rest on colour alone: legends always, markers per variant.
+  - The shades must pass the palette validator (lightness band and colour-vision separation of
+    neighbouring shades) before use.
+  - Not done yet: it needs the teammates' final agent lists.
+  - The dashboard already uses neutral dark ink, not a palette colour, as its accent colour, so
+    no slot is taken by the interface.

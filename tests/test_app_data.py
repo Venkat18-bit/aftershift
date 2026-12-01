@@ -5,8 +5,8 @@ import gzip
 import numpy as np
 import pytest
 
-from app.data import (BLOCKED_CODES, index_experiment, list_experiments, load_agent_log,
-                      load_replay_run)
+from app.data import (BLOCKED_CODES, default_choice, index_experiment, list_experiments,
+                      load_agent_log, load_replay_run, scenario_label)
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
 
 SCEN = f"{MAP}_blocked_route"
@@ -103,6 +103,19 @@ def test_step_count_mismatch_is_refused(exp):
         f.writelines(lines[:-1])                    # drop the last step of episode 3
     with pytest.raises(ValueError, match="episode 3 has 2 logged steps"):
         load_replay_run(run_dir)
+
+
+def test_default_choice():
+    assert default_choice(["a", "core_eval", "b"], "core_eval") == "core_eval"
+    assert default_choice([3, 1], 0) == 3                 # preferred missing: the first option
+    assert default_choice([], 0) is None
+
+
+def test_scenario_label():
+    assert scenario_label("map2_offices_blocked_route") == "Map 2 (offices), blocked route"
+    assert scenario_label("map3_deadends_new_shortcut") == "Map 3 (dead ends), new shortcut"
+    assert scenario_label("map9_x_new_shortcut") == "map9_x, new shortcut"   # unknown map kept
+    assert scenario_label("something_else") == "something_else"
 
 
 def test_agent_log_is_read(exp):

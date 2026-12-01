@@ -1,0 +1,65 @@
+"""Text the dashboard shows about the project, READ from the project's own documents so the
+dashboard never drifts from them: the title (docs/AfterShift_Team_Context.md, section 2) and the
+storyline (paper/notes/member3_analysis_notes.md, "Storyline for the presentation and paper").
+
+Owner: Vaenkatakrishnan Srinivasan (Member 3, dashboard lead)
+
+Plain functions (no Streamlit), tested on sample text and on the real files. A function returns
+None when its source is missing or has changed shape; the page then shows nothing rather than
+an invented text.
+"""
+
+import re
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TEAM_DOC = REPO_ROOT / "docs" / "AfterShift_Team_Context.md"
+NOTES = REPO_ROOT / "paper" / "notes" / "member3_analysis_notes.md"
+
+PROJECT_SECTION = "## 2. The project in one paragraph"
+STORYLINE_SECTION = "## Storyline for the presentation and paper"
+
+
+def read_text(path):
+    """The file's text, or None if it does not exist."""
+    path = Path(path)
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def markdown_section(text, heading):
+    """The body of the section that starts with the exact line `heading`, up to the next heading
+    of the same or a higher level (or the end). None if the heading is not there."""
+    if text is None:
+        return None
+    lines = text.splitlines()
+    try:
+        start = next(i for i, line in enumerate(lines) if line.strip() == heading)
+    except StopIteration:
+        return None
+    level = len(heading) - len(heading.lstrip("#"))
+    body = []
+    for line in lines[start + 1:]:
+        m = re.match(r"^(#+)\s", line)
+        if m and len(m.group(1)) <= level:
+            break
+        body.append(line)
+    return "\n".join(body).strip()
+
+
+def project_title(doc_text):
+    """The bold title that opens section 2 of the team document, without its final full stop,
+    e.g. "AfterShift: Comparing Real-Time Search, ... Unexpected Route Disruptions"."""
+    section = markdown_section(doc_text, PROJECT_SECTION)
+    m = re.match(r"\*\*(.+?)\*\*", section or "")
+    return m.group(1).rstrip(".") if m else None
+
+
+def storyline_message(notes_text):
+    """The core message: the first line of the storyline section that is entirely bold,
+    e.g. "A learned model helps enormously, but only if it can forget." """
+    section = markdown_section(notes_text, STORYLINE_SECTION)
+    for line in (section or "").splitlines():
+        m = re.fullmatch(r"\*\*(.+)\*\*", line.strip())
+        if m:
+            return m.group(1)
+    return None

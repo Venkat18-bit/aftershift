@@ -119,6 +119,13 @@ def play_tick(t, length, by=1):
     return new, new >= length
 
 
+def cost_window(k, k_min, k_max, before=10, after=20, margin=5):
+    """(first k, last k) of the episode-cost graph: normally 10 episodes before the change to 20
+    after it, widened so the episode shown (k) is always inside with a few neighbours, and cut to
+    the episodes the runs have."""
+    return max(k_min, min(-before, k - margin)), min(k_max, max(after, k + margin))
+
+
 def episode_costs(run, k_from, k_to):
     """For the episode-cost graph: (ks, total cost, oracle cost, success) of episodes tau+k_from
     .. tau+k_to that the run has (episodes it lacks are left out)."""

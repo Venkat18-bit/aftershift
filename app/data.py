@@ -105,6 +105,29 @@ def index_experiment(exp_dir):
                            runs=runs)
 
 
+# ---------- choices on the pages ----------
+
+def default_choice(options, preferred):
+    """`preferred` if it is among the options, else the first option (None if there is none).
+    Used for the defaults: core_eval, map 2 blocked route, seed 0."""
+    options = list(options)
+    if preferred in options:
+        return preferred
+    return options[0] if options else None
+
+
+def scenario_label(scenario):
+    """Readable name of a schedule, e.g. map2_offices_blocked_route -> "Map 2 (offices), blocked
+    route". Unknown maps or tests keep their file names, so new scenarios still show."""
+    from analysis.plots import MAP_NAMES, TEST_NAMES   # local: keeps Matplotlib out of data tests
+    for test in sorted(TEST_NAMES, key=len, reverse=True):
+        suffix = f"_{test}"
+        if scenario.endswith(suffix):
+            map_name = scenario[: -len(suffix)]
+            return f"{MAP_NAMES.get(map_name, map_name)}, {TEST_NAMES[test]}"
+    return scenario
+
+
 # ---------- one run, for the replay ----------
 
 @dataclass

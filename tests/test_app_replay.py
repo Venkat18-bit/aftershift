@@ -10,7 +10,8 @@ import pytest
 
 from app.data import index_experiment, load_replay_run
 from app.replay import (DOOR_CLOSED, DOOR_OPEN, FLOOR, GOAL, MOVING, NO_EPISODE, REACHED_GOAL,
-                        ROBOT, ROUTE, START, TIMED_OUT, WALL, clamp, episode_costs, frame,
+                        ROBOT, ROUTE, START, TIMED_OUT, WALL, clamp, cost_window,
+                        episode_costs, frame,
                         grid_codes, jump_to_change, offset_range, play_tick, sync_length)
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
 
@@ -92,6 +93,13 @@ def test_shared_timeline(runs):
     assert offset_range(both) == (-2, 1)            # a has 4 episodes, b 3; both tau 2
     assert offset_range([]) == (0, 0)
     assert jump_to_change() == (0, 0)
+
+
+def test_cost_window_keeps_the_change_and_the_shown_episode():
+    assert cost_window(0, -214, 99) == (-10, 20)          # default: 10 before, 20 after
+    assert cost_window(40, -214, 99) == (-10, 45)         # widened to show episode 40 + 5
+    assert cost_window(-50, -214, 99) == (-55, 20)
+    assert cost_window(0, -3, 2) == (-3, 2)               # cut to the episodes the runs have
 
 
 def test_play_tick_stops_at_the_end():
