@@ -1,0 +1,13 @@
+hypothesis,scenario,map,agent,role,seeds,never_seen,seen_not_used,used_soon,used_late,gaps,soon_episodes,scenario_verdict,reason
+H4,map1_corridors_new_shortcut,map1_corridors,adp_plain,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map1_corridors_new_shortcut,map1_corridors,adp_door_memory,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map1_corridors_new_shortcut,map1_corridors,adp_recency_0.95,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map1_corridors_new_shortcut,map1_corridors,qlearning_plain,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map2_offices_new_shortcut,map2_offices,adp_plain,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map2_offices_new_shortcut,map2_offices,adp_door_memory,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map2_offices_new_shortcut,map2_offices,adp_recency_0.95,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map2_offices_new_shortcut,map2_offices,qlearning_plain,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map3_deadends_new_shortcut,map3_deadends,adp_plain,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map3_deadends_new_shortcut,map3_deadends,adp_door_memory,hypothesis,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map3_deadends_new_shortcut,map3_deadends,adp_recency_0.95,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run
+H4,map3_deadends_new_shortcut,map3_deadends,qlearning_plain,comparison,10,10,0,0,0,,5,untested,door-memory ADP never observed the opened door in any run

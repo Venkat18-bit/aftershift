@@ -15,6 +15,7 @@ hand.
 - [Metrics (summary.json, summary.csv)](#metrics-summaryjson-summarycsv)
 - [How to rerun](#how-to-rerun)
 - [Reading the files](#reading-the-files)
+- [Analysis (figures and statistics)](#analysis-figures-and-statistics)
 - [Run time](#run-time)
 - [Open items and limitations](#open-items-and-limitations)
 
@@ -243,6 +244,24 @@ steps = read_steps(run)                 # list of dicts, typed values
 internals = read_agent_log(run)         # dict of NumPy arrays
 summary = read_summary(run)             # dict
 ```
+
+## Analysis (figures and statistics)
+
+The tables, hypothesis tests and figures of an experiment are rebuilt with one command (code in
+`analysis/`; NumPy and Matplotlib only):
+
+```bash
+python -m analysis.make_figures --experiment core_eval
+```
+
+- It reads `results/<experiment>/` without changing it, and writes into
+  `results/<experiment>/analysis/`. Every figure (PNG) has the CSV of the numbers drawn in it.
+  Two runs give byte-identical files.
+- Runs that failed or had not levelled off in Phase 1 are left out and listed by the command.
+- Means are given with a 95% t-CI, the spread, and **n_distinct**, the number of different
+  Phase-2 runs among the seeds. At p = 0 several seeds can produce the same run.
+- Definitions, results, caveats and figure captions are in
+  `paper/notes/member3_analysis_notes.md`.
 
 ## Run time
 
