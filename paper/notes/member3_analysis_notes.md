@@ -7,6 +7,7 @@ Matplotlib are used (no SciPy). No result or config file is changed by the analy
 the command give byte-identical output files.
 
 ## Contents
+- [Storyline for the presentation and paper](#storyline-for-the-presentation-and-paper)
 - [Outputs](#outputs)
 - [Key results (core_eval, p = 0)](#key-results-core_eval-p--0)
 - [Honesty statement](#honesty-statement-first-written-before-the-analysis-code-was-run-updated-after-step-4)
@@ -18,6 +19,47 @@ the command give byte-identical output files.
   [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
 - [Timing runs: consistency check](#timing-runs-consistency-check-analysistimingpy)
 - [Limitations and open items](#limitations-and-open-items)
+
+## Storyline for the presentation and paper
+Core message (blocked routes, `core_eval`, p = 0). Each number is from `table_paired_vs_family_base.csv`
+(ADP version − Q-learning) or `table_paired_vs_plain.csv`.
+
+**A learned model helps enormously, but only if it can forget.**
+- **The model helps.** After a blocked route, every ADP version recovers 13–27 episodes faster
+  than Q-learning, its model-free base (recovery (b) at 10%: ADP 1–5 episodes, Q-learning
+  17 / 26 / 30).
+- **Without forgetting, it pays for the change.** Plain ADP keeps counting old and new
+  experience together. Its first episode after the change costs more than Q-learning's on all
+  three maps (+779 / +407 / +790; it times out at 900 steps in every run). Its total Phase-2
+  excess cost is higher than Q-learning's on maps 1 and 2 (relative excess +0.69 / +0.26), but
+  lower on map 3 (−0.15). Plain ADP's costs are lower bounds (timeouts), so the true gaps on maps 1
+  and 2 are at least this large.
+- **Door memory and recency weighting fix the total cost.** Both beat Q-learning on every map in
+  Phase-2 excess cost, in episodes to recover and in steps to recover. The weakest case is
+  door-memory ADP on map 1: relative excess −0.036, from 2 distinct run pairs.
+- **The first episode is only partly fixed.**
+  - Door-memory ADP's first episode costs far less than plain ADP's (−635 / −258 / −404), but still
+    more than Q-learning's on every map (+144 / +149 / +386).
+  - Recency ADP's first episode is about equal to Q-learning's on maps 1 and 3 (−3 / −2) and
+    cheaper on map 2 (−305).
+- **Why "forgetting" is the likely cause.** Recency ADP differs from plain ADP only by decaying old
+  counts, and its Phase-1 learning cost is identical (on average 814 steps to level off over the six scenarios, figure 5). It recovers faster
+  on every map (1 / 1 / 3 episodes against 3 / 5 / 4). This is consistent with count mixing as the
+  cause, but no experiment isolates it.
+
+**Caveats (say these with the message):**
+- **Equal episodes, not equal computation.** Both agents get the same environment experience. An
+  ADP step costs far more time: its median is 12–15 µs, but its mean is 220–3000× larger because
+  of value-iteration reruns. Q-learning stays below 10 µs at the 95th percentile (figure 6, timing
+  runs). The plan's equal-computation comparison is not made.
+- **H3 holds on map 2 only, in episodes** (door-memory 2 vs plain 5; map 1: 4 vs 3; map 3: 4 vs 4).
+  In steps to recover (a), door-memory ADP beats plain ADP on all three maps (−1431 / −3934 / −1358
+  steps), because plain ADP's few bad episodes are very long.
+- **H4 is untested.** In no new-shortcut run did any agent come next to the opened door, so no agent
+  ever saw it. Every agent kept its old route, and none recovered. The storyline is about blocked
+  routes only.
+- **Few distinct runs.** At p = 0 the seeds differ only through τ, so most comparisons rest on 2–4
+  distinct run pairs (map 3: up to 10). The CIs are far narrower than the real uncertainty.
 
 ## Outputs
 All in `results/core_eval/analysis/`; every figure has the CSV of the numbers drawn in it.
