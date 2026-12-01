@@ -7,6 +7,9 @@ Usage (from the repository root):
 Reads results/<experiment>/ (never changes it) and writes into results/<experiment>/analysis/:
     table_stats.csv            mean, 95% CI, spread and n_distinct per agent x scenario x metric
     table_paired_vs_plain.csv  per-seed differences against plain ADP, t and bootstrap CIs
+    families.csv               each family (analysis/families.py): its agents, base, status
+    table_paired_vs_family_base.csv  the same paired statistics, each method vs its own base
+                               (e.g. every ADP version vs Q-learning); skipped families printed
     hypotheses_h3.csv          H3 per blocked-route scenario (+ recency ADP, Q-learning)
     hypotheses_h4.csv          H4 per new-shortcut scenario and agent
     hypotheses.md              both verdicts in words, generated from the two CSVs
@@ -31,6 +34,8 @@ import argparse
 from pathlib import Path
 
 from analysis.door_check import door_rows
+from analysis.families import (agents_outside_families, family_paired_rows, family_rows,
+                               resolve_families)
 from analysis.hypotheses import h3_rows, h4_rows, summary_markdown
 from analysis.plots import (fig1_change_window, fig2_relative_excess, fig3_first_episode_cost,
                             fig4_recovery, fig5_tradeoff, fig6_latency, fig6_latency_detailed)
@@ -81,6 +86,21 @@ def build(exp_dir, timing_dir=None):
     path = out / "table_paired_vs_plain.csv"
     write_csv(path, paired_rows(runs, agents, scenarios))
     written.append(path)
+
+    # Each method against its own base version (analysis/families.py).
+    resolved = resolve_families(config)
+    outside = agents_outside_families(config)
+    path = out / "families.csv"
+    write_csv(path, family_rows(resolved, outside))
+    written.append(path)
+    path = out / "table_paired_vs_family_base.csv"
+    write_csv(path, family_paired_rows(runs, resolved, scenarios))
+    written.append(path)
+    for r in resolved:
+        if r.status != "ok":
+            print(f"family {r.family.key} ({r.family.member}): {r.status}, {r.note}")
+    for label in outside:
+        print(f"agent {label}: in no family")
 
     h3, h4 = h3_rows(runs, agents, scenarios), h4_rows(runs, agents, scenarios)
     for name, rows in (("hypotheses_h3.csv", h3), ("hypotheses_h4.csv", h4)):

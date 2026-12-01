@@ -1,0 +1,4 @@
+family,member,title,agents,base,status,hypotheses,note
+member1,Jimil Patel,LRTA* and LSS-LRTA* (all search-space sizes),,,skipped,H1,"not run yet: no runs of lrta, lss_lrta; no runs of the base astar_replan"
+member2,Shrishail Patil,Monte Carlo Tree Search (UCT),,,skipped,,not run yet: no runs of mcts; no runs of the base pure_mc
+member3,Vaenkatakrishnan Srinivasan,"Active ADP (plain, door-memory, recency)",adp_plain;adp_door_memory;adp_recency_0.95,qlearning_plain,ok,H3;H4,

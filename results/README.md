@@ -261,6 +261,15 @@ python -m analysis.make_figures --experiment core_eval
   `results/<experiment>/analysis/`. Every figure (PNG) has the CSV of the numbers drawn in it.
   Two runs give byte-identical files.
 - Runs that failed or had not levelled off in Phase 1 are left out and listed by the command.
+- **Each method against its own base** (team plan section 5). `families.csv` lists the algorithm
+  families of `analysis/families.py`:
+  - LRTA\* and LSS-LRTA\* vs A\* replanning;
+  - MCTS vs pure Monte Carlo;
+  - the ADP versions vs Q-learning.
+
+  It also gives whether each family ran (`ok`, `partial`, or `skipped` = not run yet).
+  `table_paired_vs_family_base.csv` holds the per-seed paired differences, method − base, with the
+  same statistics as `table_paired_vs_plain.csv`.
 - Means are given with a 95% t-CI, the spread, and **n_distinct**, the number of different
   Phase-2 runs among the seeds. At p = 0 several seeds can produce the same run.
 - **Timing runs.** If `results/<experiment>_timing/` exists (another folder can be given with

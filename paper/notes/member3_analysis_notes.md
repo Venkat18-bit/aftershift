@@ -13,6 +13,7 @@ the command give byte-identical output files.
 - [Statistics](#statistics-analysisstatspy) · [Reading the runs](#reading-the-runs-analysisloadpy) ·
   [Tables](#tables-analysistablespy-analysismake_figurespy) ·
   [Paired comparisons](#paired-comparisons-against-plain-adp-results) ·
+  [Families](#families-each-method-against-its-own-base-analysisfamiliespy) ·
   [Hypotheses](#hypotheses-h3-and-h4-analysishypothesespy) ·
   [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
 - [Timing runs: consistency check](#timing-runs-consistency-check-analysistimingpy)
@@ -25,6 +26,8 @@ All in `results/core_eval/analysis/`; every figure has the CSV of the numbers dr
 |---|---|
 | `table_stats.csv` | mean, 95% t-CI, std, min, max and n_distinct per agent × scenario × metric |
 | `table_paired_vs_plain.csv` | per-seed differences against plain ADP, t and bootstrap CIs |
+| `families.csv` | each algorithm family (`analysis/families.py`): its agents, its base, status (ok / partial / skipped) |
+| `table_paired_vs_family_base.csv` | the same paired statistics, each method against its own base (ADP versions − Q-learning) |
 | `hypotheses_h3.csv`, `hypotheses_h4.csv`, `hypotheses.md` | H3 and H4, tested as written |
 | `door_visibility.csv` | why no agent finds the new shortcut (door seen / bumped / closest approach) |
 | `fig1_change_window_main.png`, `fig1_change_window_all.png` + `.csv` | episode cost around the change |
@@ -235,6 +238,94 @@ How to read it:
   includes maps 1 and 3, where H3, which is defined in episodes (b), does not hold. H3's verdict
   stands as tested. The difference arises because plain ADP's few bad episodes are very long
   (timeouts), which an episode count does not see.
+
+## Families: each method against its own base (analysis/families.py)
+The team plan (section 5) compares "each algorithm vs its base version". The table above compares
+every agent with plain ADP only. `analysis/families.py` defines one family per member, and the
+analysis and the dashboard both use it:
+
+| Family | Member | Methods (registry names) | Base | Own hypotheses |
+|---|---|---|---|---|
+| member1 | Jimil Patel | `lrta`, `lss_lrta` (every search-space size) | `astar_replan` | H1 |
+| member2 | Shrishail Patil | `mcts` | `pure_mc` | none (H2, H5 are cross-member) |
+| member3 | Vaenkatakrishnan Srinivasan | `adp_plain`, `adp_door_memory`, `adp_recency` | `qlearning_plain` | H3, H4 |
+
+- **Registry names, not labels.** A family takes every config entry whose `agent` is one of its
+  methods, so all LSS-LRTA* sizes (one label each) belong to member 1's family.
+  - The base must be exactly one configuration; two labels for the base is an error.
+- **Status per experiment** (`families.csv`):
+  - *ok*: the base and every method ran;
+  - *partial*: the base and some methods ran, and the note names the missing ones;
+  - *skipped*: the base or all methods are missing ("not run yet"), so no comparison is made and
+    the command prints the family.
+  - Agents in no family (e.g. `qlearning_door_memory`) are listed as *outside*, never dropped.
+  - In `core_eval`, member 3 is *ok*; members 1 and 2 are *skipped* (no runs yet).
+- **Statistics:** exactly those of `table_paired_vs_plain.csv`, from the same function
+  (`tables.paired_rows` with `base` = the family's base). The per-seed difference is method − base.
+  Recovery differences use only seeds where both recovered. The table has two extra columns,
+  `family` and `member`; a test checks the rest is identical to calling `paired_rows` directly.
+- Adding the two new files left every earlier output byte-identical (checked with `git status`
+  after the rebuild; the timing check still gives 0 differences).
+
+**Member 3 results, blocked routes** (`table_paired_vs_family_base.csv`; ADP version −
+Q-learning; negative = better than Q-learning). These show the mean difference and the 95% t-CI.
+Where no interval is given, the CI has zero width.
+
+| Map | Agent | Relative excess | Recovery (b) episodes at 10% | Recovery (a) steps at 10% | Distinct pairs |
+|---|---|---|---|---|---|
+| map 1 | plain ADP | **+0.693** (0.692, 0.693) | −14 | **+1143** | 4 |
+| | door-memory ADP | −0.036 (−0.037, −0.034) | −13 | −288 (−289, −287) | 2 |
+| | recency ADP | −0.234 (−0.235, −0.233) | −16 | −560 (−561, −559) | 4 |
+| map 2 | plain ADP | **+0.255** (0.255, 0.256) | −21 | **+908** | 4 |
+| | door-memory ADP | −0.766 (−0.767, −0.766) | −24 | −3026 (−3027, −3025) | 4 |
+| | recency ADP | −0.903 (−0.903, −0.902) | −25 | −3454 (−3454, −3453) | 4 |
+| map 3 | plain ADP | −0.151 (−0.162, −0.140) | −26 | −735 (−769, −700) | 10 |
+| | door-memory ADP | −0.537 (−0.538, −0.536) | −26 | −2093 (−2095, −2091) | 4 |
+| | recency ADP | −0.659 (−0.660, −0.659) | −27 | −2394 (−2395, −2393) | 4 |
+
+New shortcut: every difference is exactly 0 (all agents keep their old route), and recovery has no
+seed where both recovered (none does).
+
+What it shows (facts of the logged runs):
+- **Every ADP version recovers in fewer episodes than Q-learning on every map**, 13–27 fewer
+  (recovery (b): Q-learning needs 17 / 26 / 30).
+- **Door-memory and recency ADP beat Q-learning on every map in excess cost and in steps (a).**
+  On map 1 door-memory's lead in relative excess is small (−0.036), on 2 distinct pairs.
+- **Plain ADP is worse than Q-learning on maps 1 and 2** in relative excess and steps, and better on
+  map 3, although it recovers in fewer episodes on all three. Its few bad episodes are long (the
+  first one times out at 900 steps on every map), which an episode count does not see. Why map 3
+  differs was not analysed.
+- **First episode after the change:** door-memory ADP costs more than Q-learning on every map
+  (+144 / +149 / +386); recency ADP is about equal on maps 1 and 3 (−2.8, −1.8) and cheaper on map 2
+  (−305).
+
+How to read it:
+- **The lower-bound direction flips compared with the vs-plain table.** Plain ADP is now the
+  method, not the base. Its logged costs are lower bounds (its first Phase-2 episode timed out in
+  all 30 blocked-route runs), so the true plain − Q difference is at least the logged one.
+  - Positive differences (maps 1, 2) understate how much worse plain ADP is.
+  - The negative one (map 3) may overstate its advantage.
+  - Recovery (b) is exact either way.
+  - No other agent timed out in Phase 2, so the other rows are not affected.
+- **Q-learning has 1 distinct run per scenario**, so the distinct pairs equal the ADP version's
+  distinct runs (2–10). The intervals of maps 1 and 2 and most of map 3 are far too narrow to stand
+  for real uncertainty (flagged in the CSV).
+- **Equal environment experience, not equal computation.** Both agents get the same episodes, but
+  ADP's mean computation per step is 220–3000× its median because of value-iteration reruns (figure 6),
+  while Q-learning stays below 10 µs. The plan's equal-computation comparison is not made here.
+
+Tests: `tests/test_analysis_families.py` covers resolution (ok, partial, skipped, several LSS-LRTA*
+sizes in one family, a two-label base as an error, agents outside every family) and the paired rows
+(method − family base by hand: 3 − 2 = +1; −1, 0, +1 → mean 0, s = 1). It also checks that the
+rows equal `paired_rows` plus the two family columns.
+
+### Summary for the paper (families)
+Each method is compared with its own base version, paired by seed. After a blocked route, all three
+ADP versions recovered in 13–27 fewer episodes than Q-learning, their model-free base, on every map.
+Door-memory and recency-weighted ADP also paid less excess cost and needed fewer steps to recover
+on every map. Plain ADP paid more than Q-learning on two of three maps (relative excess +0.69 and
++0.26). Those are lower bounds, because its first episode after the change timed out. The
+comparison is at equal environment experience; per step, ADP computes far more than Q-learning.
 
 ## Hypotheses H3 and H4 (analysis/hypotheses.py)
 Output: `hypotheses_h3.csv`, `hypotheses_h4.csv` and `hypotheses.md`. The markdown is generated
@@ -598,5 +689,7 @@ bootstrap (10,000 resamples) intervals.
   the same optimal costs on these maps.
 - **Only the ADP versions and Q-learning are in `core_eval`.** LRTA\*, LSS-LRTA\*, A\* replanning
   and MCTS are added by their owners. The analysis takes any agent in the config's agent list
-  (colours for up to 8). Two exceptions: `BASE_AGENT` for the paired comparisons, and H3/H4,
-  which name the ADP versions.
+  (colours for up to 8). Two exceptions: `BASE_AGENT` for the paired comparisons against plain
+  ADP, and H3/H4, which name the ADP versions. Teammates' families (`analysis/families.py`) are
+  compared with their own base automatically once their runs are in the config; members 1 and 2
+  confirm their family definitions in review.
