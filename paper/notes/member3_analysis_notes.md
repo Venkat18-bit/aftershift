@@ -298,6 +298,83 @@ Tests: `tests/test_analysis_plots.py`. They check the fixed colours, the 8-agent
 window means and timeout counts, the refusal of differing oracle costs across seeds, the bar
 data's lower-bound and distinct counts, and that every figure file is written.
 
+## Figures 4–6 (analysis/plots.py)
+
+**Figure 4, `fig4_recovery.png` + `table_recovery.csv`.** Recovery at θ = 10%:
+(b) episodes until 5 consecutive episodes are within 10% of the oracle (top row), and (a) steps
+until the final near-optimal stretch (bottom row). Columns are the tests; the y-axis is shared
+within a row.
+- Bars are the mean over the **recovered** seeds, with t-CI and d = distinct runs.
+- **"Not recovered" is never drawn as a number.** A seed that never recovered within the 100
+  Phase-2 episodes gets a grey hatched bar up to the top of the axis, labelled "NR k/n ↑"; the
+  legend says the bar height is not a value.
+  - For (b), not recovered means the true value is above 95: recovery k needs episodes k … k+4
+    inside the 100 episodes, so k ≤ 95. The table writes this in `censored_above`.
+  - `table_recovery.csv` has all three thresholds (5, 10, 20%) for both measures.
+- As drawn: on the blocked route, recency ADP needs the fewest steps on every map (116 / 138 /
+  178), then door-memory ADP (388 / 566 / 479). Plain ADP needs 1819 / 4500 / 1837 and
+  Q-learning 676 / 3592 / 2572. Every new-shortcut cell is NR 10/10.
+- **Recovery (a) ranks plain ADP differently from (b).** On map 1, plain ADP's (b) of 3
+  episodes beats door-memory's 4, yet its (a) of 1819 steps is about 4.7× door-memory's 388.
+  Plain ADP's few bad episodes are very long (timeouts at 900 steps).
+
+**Figure 5, `fig5_tradeoff.png` + `fig5_tradeoff.csv`.** One large marker per agent:
+- x = Phase-1 learning cost (environment steps until levelled off);
+- y = Phase-2 relative excess;
+- small faint markers are the per-scenario means.
+- **CI basis changed from the plan** (the plan said "CI over 60 runs"). The large markers are the
+  mean of the 6 scenario means, which equals the mean of all 60 runs because each scenario has
+  10 seeds, and their CI is a t-interval over the **6 scenario means** (df = 5).
+  - Phase 1 is identical across seeds at p = 0, so the 60 runs hold only 6 distinct Phase-1
+    values. A t-CI with n = 60 would count each scenario 10 times and be about 3× too narrow.
+  - The CSV records the basis (`ci_basis`, `ci_units`).
+- As drawn:
+
+| Agent | Phase-1 steps to level (95% CI over scenarios) | Phase-2 rel. excess (95% CI over scenarios) |
+|---|---|---|
+| plain ADP | 814 (678–951) | ≥ 0.91 (0.23–1.58) |
+| door-memory ADP | 1237 (1098–1376) | 0.55 (−0.20–1.31) |
+| recency ADP | 814 (678–951) | 0.48 (−0.33–1.28) |
+| Q-learning | 3600 (2562–4638) | 0.77 (0.09–1.46) |
+
+- **What it supports:** the model-based agents (ADP) level off after fewer environment steps
+  than model-free Q-learning: 4.4× fewer for plain and recency ADP, 2.9× for door-memory ADP. That gap is clear, and the intervals do not overlap.
+- **What it does not support on its own:** a ranking of Phase-2 excess. The y-intervals over
+  scenarios overlap widely, because the new-shortcut scenarios (identical for every agent) and the
+  blocked routes are pooled. The agent comparison belongs in the paired per-seed differences
+  against plain ADP (`table_paired_vs_plain.csv`), per scenario.
+- Door memory costs Phase-1 steps: 1237 against plain ADP's 814, because its state space is
+  larger. Plain and recency ADP have identical Phase-1 costs (see the tuning notes).
+
+**Figure 6, `fig6_latency.png` + `fig6_latency.csv`.** Box plots of Phase-2 computation time per
+step (`total_step_time` = time in the agent's `act()` + `observe()`), all seeds pooled, log
+scale, one panel per scenario.
+- Box = 25th–75th percentile, line = median, whiskers = 5th–95th percentile, ◇ = mean,
+  • = maximum.
+- **These come from detailed-logging runs, not timing runs.** Detailed logging adds about 15%
+  wall time overall, and `results/core_eval_timing` does not exist yet. The README says the
+  paper's latency should come from `--timing` runs, so these numbers are provisional. Making the
+  timing runs is a decision for the team: about 1.5 h for `core_eval`.
+- As measured (ranges over the 6 scenarios):
+
+| Agent | median | mean | 95th percentile | max |
+|---|---|---|---|---|
+| plain ADP | 12–16 µs | 2.5–55 ms | 12–276 ms | 4.8 s |
+| door-memory ADP | 16–18 µs | 9.5–37 ms | 45–188 ms | 1.4 s |
+| recency ADP | 15–20 µs | 4.9–22 ms | 20–100 ms | 1.1 s |
+| Q-learning | 4.5–8.5 µs | 5–16 µs | 8–75 µs | 5.7 ms |
+
+- **For ADP the mean is about 200–3500× the median** (per scenario: plain 210–3474, door-memory
+  544–2099, recency 320–1340; Q-learning 1–2). Most steps only look up the policy (about
+  15 µs); a few steps rerun value iteration on the learned model, and those dominate the total.
+  Q-learning has no planning step: its mean and median are close, and it is faster at every
+  percentile.
+
+Tests: `tests/test_analysis_plots.py`. They cover recovery counts and censoring (k ≤ 95), "not
+recovered in any seed", the trade-off rows (pooled vs per scenario, with a CI over scenario means
+checked by hand: 12.706 × 200 for means 600 and 1000), pooling of latency over seeds, and that
+all 13 files of figures 1–6 are written.
+
 ### Figure captions (draft, for the paper)
 - **Figure 1.** Episode cost around a blocked route on map 2 (mean of 10 evaluation seeds, 95%
   t-interval band; log scale). The dashed line is the oracle, the best route on the true map.
@@ -310,6 +387,18 @@ data's lower-bound and distinct counts, and that every figure file is written.
   new-shortcut tests all agents are identical: none of them finds the shortcut.
 - **Figure 3.** Cost of the first episode after the change, with the oracle cost after the
   change (dashed). Hatched: the episode hit the 900-step limit (lower bound).
+- **Figure 4.** Recovery at θ = 10%: (b) episodes until five consecutive episodes are within 10%
+  of the oracle, and (a) environment steps until the final near-optimal stretch (mean over
+  recovered seeds, 95% t-interval). Grey hatched bars (NR): not recovered within 100 episodes in
+  all seeds; their height is not a value. No agent recovers after a new shortcut.
+- **Figure 5.** Phase-1 learning cost against Phase-2 excess cost, one large marker per agent
+  (mean of six scenario means, 95% t-interval over scenarios); small markers are single
+  scenarios. The ADP versions level off after 2.9–4.4× fewer environment steps than Q-learning.
+  Their Phase-2 excess cannot be ranked at this level of pooling (see the paired comparisons).
+- **Figure 6.** Computation time per step after the change (log scale; box 25–75%, whiskers
+  5–95%, ◇ mean, • max), from detailed-logging runs. ADP's median step takes about 15 µs, but
+  value-iteration reruns make its mean 200–3500× larger. Q-learning stays below 0.1 ms at the
+  95th percentile.
 
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t

@@ -348,3 +348,290 @@ def fig3_first_episode_cost(runs, agents, scenarios, out):
                 "first episode timed out (900 steps): a lower bound", extra=[oracle_handle],
                 loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3)
     return [csv_path, _save(fig, out / "fig3_first_episode_cost.png")]
+
+
+# ---------- figure 4: recovery, with "not recovered" shown as such ----------
+
+RECOVERY_THETA = "0.10"
+NR_COLOR = "#bdbdbd"
+
+
+def recovery_data(runs, agents, scenarios, thetas=("0.05", "0.10", "0.20")):
+    """table_recovery.csv: recovery (a) steps and (b) episodes per agent, scenario and threshold.
+    Statistics over the recovered seeds only; n_not_recovered counts the rest. A recovery (b) of
+    k needs episodes k..k+4 inside the segment, so "not recovered" means k > episodes - 5, which is
+    written as censored_above (e.g. 95 for 100 Phase-2 episodes)."""
+    groups = group_runs(runs)
+    rows = []
+    for scenario in scenarios:
+        for label in agents:
+            group = groups.get((scenario, label))
+            if not group:
+                continue
+            n_eps = int(group[0].summary.get("phase2.episodes") or 0)
+            for theta in thetas:
+                for kind in ("episodes", "steps"):
+                    key = f"recovery_{kind}.{theta}"
+                    rec = [r for r in group if r.summary.get(key) is not None]
+                    s = mean_ci(r.summary[key] for r in rec)
+                    n_distinct = count_distinct(r.signature for r in rec)
+                    rows.append({
+                        "scenario": scenario, "map": group[0].map, "test": group[0].test,
+                        "agent": label, "theta": theta, "measure": kind,
+                        "n_seeds": len(group), "n_recovered": len(rec),
+                        "n_not_recovered": len(group) - len(rec), "n_distinct": n_distinct,
+                        "mean": s["mean"], "ci_lo": s["ci_lo"], "ci_hi": s["ci_hi"],
+                        "std": s["std"], "min": s["min"], "max": s["max"],
+                        "censored_above": (n_eps - 5 if kind == "episodes" and len(rec) < len(group)
+                                           and n_eps else None),
+                        "note": ci_note(len(rec), n_distinct) if rec else "not recovered in any seed"})
+    return rows
+
+
+def _draw_recovery(ax, rows, agents, styles, maps):
+    """Bars of recovered seeds' means; seeds that never recovered get a grey hatched bar up to the
+    top of the axis, labelled "NR k/n" -- it is not a value, only "more than the segment"."""
+    width = 0.8 / len(agents)
+    top = ax.get_ylim()[1]
+    for j, label in enumerate(agents):
+        color = styles[label][0]
+        for i, m in enumerate(maps):
+            r = next((r for r in rows if r["map"] == m and r["agent"] == label), None)
+            if r is None:
+                continue
+            xpos = i - 0.4 + width * (j + 0.5)
+            if r["n_recovered"]:
+                ax.bar(xpos, r["mean"], width * 0.9, color=color, edgecolor=SURFACE, linewidth=0)
+                if r["ci_lo"] is not None:
+                    ax.errorbar(xpos, r["mean"], yerr=[[r["mean"] - r["ci_lo"]],
+                                                       [r["ci_hi"] - r["mean"]]],
+                                color=TEXT_2, linewidth=1.0, capsize=2)
+                ax.annotate(f"{r['mean']:.0f}\nd={r['n_distinct']}",
+                            (xpos, r["ci_hi"] if r["ci_hi"] is not None else r["mean"]),
+                            xytext=(0, 2), textcoords="offset points", ha="center",
+                            va="bottom", fontsize=6, color=TEXT_2)
+            if r["n_not_recovered"]:
+                base = r["mean"] if r["n_recovered"] else 0.0
+                ax.bar(xpos, top - base, width * 0.9, bottom=base, color=NR_COLOR,
+                       hatch="xx", edgecolor=color, linewidth=1.2)
+                ax.text(xpos, top * 0.5, f"NR {r['n_not_recovered']}/{r['n_seeds']} ↑",
+                        rotation=90, ha="center", va="center", fontsize=7, color=TEXT,
+                        bbox={"boxstyle": "round,pad=0.15", "facecolor": SURFACE,
+                              "edgecolor": "none"})
+    ax.set_xticks(range(len(maps)), [MAP_NAMES.get(m, m) for m in maps])
+    ax.grid(axis="x", visible=False)
+    ax.set_ylim(0, top)
+
+
+def fig4_recovery(runs, agents, scenarios, out):
+    """Recovery (a) steps and (b) episodes at theta = 10%: rows = measure, columns = test."""
+    _style()
+    styles = agent_styles(agents)
+    rows = recovery_data(runs, agents, scenarios)
+    csv_path = out / "table_recovery.csv"
+    write_csv(csv_path, rows)
+    main = [r for r in rows if r["theta"] == RECOVERY_THETA]
+    tests = list(dict.fromkeys(r["test"] for r in main))
+    measures = [("episodes", "(b) episodes until 5 in a row\nwithin 10% of the oracle"),
+                ("steps", "(a) steps until the final\nnear-optimal stretch")]
+    fig, axes = plt.subplots(len(measures), len(tests), figsize=(4.6 * len(tests), 6.4),
+                             squeeze=False)
+    for i, (kind, ylabel) in enumerate(measures):
+        mine = [r for r in main if r["measure"] == kind]
+        recovered = [r["ci_hi"] if r["ci_hi"] is not None else r["mean"]
+                     for r in mine if r["n_recovered"]]
+        top = (max(recovered) if recovered else 1.0) * 1.25
+        for k, test in enumerate(tests):
+            cell = [r for r in mine if r["test"] == test]
+            maps = list(dict.fromkeys(r["map"] for r in cell))
+            ax = axes[i][k]
+            ax.set_ylim(0, top)                         # same scale across tests within a row
+            _draw_recovery(ax, cell, agents, styles, maps)
+            ax.set_ylabel(ylabel)
+            if i == 0:
+                ax.set_title(TEST_NAMES.get(test, test), loc="left")
+    fig.suptitle("Recovery after the change at θ = 10% (mean over recovered seeds, 95% t-CI; "
+                 "d = distinct runs)", x=0.01, ha="left", fontsize=10)
+    fig.tight_layout()
+    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
+    handles.append(Patch(facecolor=NR_COLOR, hatch="xx", edgecolor=TEXT,
+                         label="NR k/n ↑: not recovered within the 100 Phase-2 episodes in k of n "
+                               "seeds; true value is beyond the axis (bar height is not a value)"))
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
+    return [csv_path, _save(fig, out / "fig4_recovery.png")]
+
+
+# ---------- figure 5: learning cost before vs excess after ----------
+
+def tradeoff_data(runs, agents, scenarios):
+    """fig5_tradeoff.csv: per agent, Phase-1 learning cost (steps until levelled off) and Phase-2
+    relative excess.
+    One row per scenario: mean and t-CI over that scenario's seeds.
+    One row 'all': the mean of the scenario means, with a t-CI over the SCENARIO MEANS
+    (ci_units = number of scenarios, df = units - 1). Not a CI over all runs pooled: Phase 1 is
+    identical across seeds at p = 0, so the pooled runs hold only one Phase-1 value per scenario,
+    and n = 60 would make the interval far too narrow. With equal seeds per scenario the mean of
+    the scenario means equals the pooled mean."""
+    groups = group_runs(runs)
+    rows = []
+    for label in agents:
+        per_scen = [(s, groups[(s, label)]) for s in scenarios if (s, label) in groups]
+        if not per_scen:
+            continue
+        scen_rows = []
+        for scope, group in per_scen:
+            x = mean_ci(r.summary["phase1.steps_to_level"] for r in group)
+            y = mean_ci(r.rel_excess for r in group)
+            scen_rows.append({
+                "agent": label, "scope": scope, "n_runs": len(group), "ci_units": len(group),
+                "ci_basis": "seeds",
+                "n_distinct_phase2_runs": count_distinct(r.signature for r in group),
+                "phase1_steps_to_level_mean": x["mean"], "phase1_ci_lo": x["ci_lo"],
+                "phase1_ci_hi": x["ci_hi"],
+                "rel_excess_mean": y["mean"], "rel_excess_ci_lo": y["ci_lo"],
+                "rel_excess_ci_hi": y["ci_hi"],
+                "rel_excess_lower_bound": any(r.summary["phase2.success_rate"] < 1 for r in group)})
+        x = mean_ci(r["phase1_steps_to_level_mean"] for r in scen_rows)
+        y = mean_ci(r["rel_excess_mean"] for r in scen_rows)
+        rows.append({
+            "agent": label, "scope": "all", "n_runs": sum(r["n_runs"] for r in scen_rows),
+            "ci_units": len(scen_rows), "ci_basis": "scenario means",
+            "n_distinct_phase2_runs": sum(r["n_distinct_phase2_runs"] for r in scen_rows),
+            "phase1_steps_to_level_mean": x["mean"], "phase1_ci_lo": x["ci_lo"],
+            "phase1_ci_hi": x["ci_hi"],
+            "rel_excess_mean": y["mean"], "rel_excess_ci_lo": y["ci_lo"],
+            "rel_excess_ci_hi": y["ci_hi"],
+            "rel_excess_lower_bound": any(r["rel_excess_lower_bound"] for r in scen_rows)})
+        rows.extend(scen_rows)
+    return rows
+
+
+def fig5_tradeoff(runs, agents, scenarios, out):
+    """One point per agent: x = Phase-1 learning cost, y = Phase-2 relative excess (mean of the
+    scenario means, 95% t-CI over the scenario means); faint small points = per-scenario means."""
+    _style()
+    styles = agent_styles(agents)
+    rows = tradeoff_data(runs, agents, scenarios)
+    csv_path = out / "fig5_tradeoff.csv"
+    write_csv(csv_path, rows)
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    pooled_x = {r["agent"]: r["phase1_steps_to_level_mean"] for r in rows if r["scope"] == "all"}
+    x_span = max(pooled_x.values()) or 1.0
+    labelled_right = []      # x positions whose label is already on the right
+    for label in agents:
+        color, marker, name = styles[label]
+        mine = [r for r in rows if r["agent"] == label]
+        if not mine:
+            continue
+        pooled = mine[0]
+        for r in mine[1:]:
+            ax.plot(r["phase1_steps_to_level_mean"], r["rel_excess_mean"], marker=marker,
+                    markersize=5, color=color, alpha=0.35, linestyle="none")
+        xerr = ([[pooled["phase1_steps_to_level_mean"] - pooled["phase1_ci_lo"]],
+                 [pooled["phase1_ci_hi"] - pooled["phase1_steps_to_level_mean"]]])
+        yerr = ([[pooled["rel_excess_mean"] - pooled["rel_excess_ci_lo"]],
+                 [pooled["rel_excess_ci_hi"] - pooled["rel_excess_mean"]]])
+        ax.errorbar(pooled["phase1_steps_to_level_mean"], pooled["rel_excess_mean"],
+                    xerr=xerr, yerr=yerr, marker=marker, markersize=9, color=color,
+                    markeredgecolor=SURFACE, markeredgewidth=1.5, linestyle="none",
+                    elinewidth=1.0, capsize=2, label=name, zorder=3)
+        suffix = " (≥: lower bound)" if pooled["rel_excess_lower_bound"] else ""
+        px = pooled["phase1_steps_to_level_mean"]
+        # Two agents at (almost) the same x: the second one's label goes to the left.
+        clash = any(abs(px - x) < 0.05 * x_span for x in labelled_right)
+        ax.annotate(name + suffix, (px, pooled["rel_excess_mean"]),
+                    xytext=(-8, -4) if clash else (8, 6), textcoords="offset points",
+                    ha="right" if clash else "left", va="top" if clash else "bottom",
+                    fontsize=8, color=TEXT)
+        if not clash:
+            labelled_right.append(px)
+    ax.set_xlabel("Phase-1 learning cost: environment steps until levelled off")
+    ax.set_ylabel("Phase-2 relative excess cost")
+    ax.set_title("Learning cost before the change vs excess cost after it", loc="left")
+    ax.set_xlim(left=0)
+    ax.axhline(0, color=TEXT_2, linewidth=0.8)   # no clamp at 0: a CI may reach below it
+    handles = [Line2D([], [], marker=styles[a][1], color=styles[a][0], linestyle="none",
+                      markersize=8, label=styles[a][2]) for a in agents]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.97), ncol=2)
+    fig.text(0.0, -0.04, "Large markers: mean of the 6 scenario means (= mean of all 60 runs), "
+             "with a 95% t-CI over the 6 scenario means (df = 5): it shows differences between "
+             "scenarios.\nSmall faint markers: per-scenario means over 10 seeds. Plain and recency "
+             "ADP have the same Phase-1 cost (Phase 1 is identical at p = 0).",
+             fontsize=7, color=TEXT_2, va="top")
+    return [csv_path, _save(fig, out / "fig5_tradeoff.png")]
+
+
+# ---------- figure 6: computation time per step ----------
+
+def latency_data(runs, agents, scenarios):
+    """fig6_latency.csv: distribution of Phase-2 total_step_time (s) per agent and scenario,
+    pooled over the seeds."""
+    groups = group_runs(runs)
+    rows = []
+    for scenario in scenarios:
+        for label in agents:
+            group = groups.get((scenario, label))
+            if not group or not all(r.detailed for r in group):
+                continue
+            t = np.concatenate([r.step_times for r in group])
+            p5, p25, p50, p75, p95 = np.percentile(t, [5, 25, 50, 75, 95])
+            rows.append({"scenario": scenario, "map": group[0].map, "test": group[0].test,
+                         "agent": label, "n_steps": int(t.size), "n_runs": len(group),
+                         "mean": float(t.mean()), "p5": float(p5), "p25": float(p25),
+                         "median": float(p50), "p75": float(p75), "p95": float(p95),
+                         "max": float(t.max())})
+    return rows
+
+
+def fig6_latency(runs, agents, scenarios, out):
+    """Box plots of Phase-2 computation time per step, per agent, one panel per scenario (log y).
+    Box = 25th-75th percentile, line = median, whiskers = 5th-95th percentile, diamond = mean,
+    dot = max. From detailed-logging runs (see the note on the figure)."""
+    _style()
+    styles = agent_styles(agents)
+    rows = latency_data(runs, agents, scenarios)
+    csv_path = out / "fig6_latency.csv"
+    write_csv(csv_path, rows)
+    groups = group_runs(runs)
+    by_scen = {}
+    for r in runs:
+        by_scen.setdefault(r.scenario, []).append(r)
+    tests = list(dict.fromkeys(by_scen[s][0].test for s in scenarios))
+    maps = list(dict.fromkeys(by_scen[s][0].map for s in scenarios))
+    fig, axes = plt.subplots(len(tests), len(maps), figsize=(3.6 * len(maps), 3.2 * len(tests)),
+                             sharey=True, squeeze=False)
+    for s in scenarios:
+        r0 = by_scen[s][0]
+        ax = axes[tests.index(r0.test)][maps.index(r0.map)]
+        present = [a for a in agents if (s, a) in groups and all(r.detailed for r in groups[(s, a)])]
+        data = [np.concatenate([r.step_times for r in groups[(s, a)]]) for a in present]
+        bp = ax.boxplot(data, whis=(5, 95), showfliers=False, widths=0.6, patch_artist=True,
+                        medianprops={"color": TEXT, "linewidth": 1.2},
+                        whiskerprops={"color": TEXT_2}, capprops={"color": TEXT_2})
+        for patch, a in zip(bp["boxes"], present):
+            patch.set_facecolor(styles[a][0])
+            patch.set_edgecolor(styles[a][0])
+        for i, (d, a) in enumerate(zip(data, present), start=1):
+            ax.plot(i, d.mean(), marker="D", markersize=5, color=TEXT, markerfacecolor=SURFACE,
+                    linestyle="none")
+            ax.plot(i, d.max(), marker="o", markersize=3, color=TEXT_2, linestyle="none")
+        ax.set_yscale("log")
+        ax.set_xticks(range(1, len(present) + 1), [styles[a][2].split(" (")[0] for a in present],
+                      rotation=30, ha="right")
+        ax.grid(axis="x", visible=False)
+        ax.set_title(scenario_title(s, by_scen), loc="left", fontsize=9)
+    for row in axes:
+        row[0].set_ylabel("seconds per step (log scale)")
+    fig.tight_layout()
+    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
+    handles += [Line2D([], [], marker="D", color=TEXT, markerfacecolor=SURFACE, linestyle="none",
+                       label="mean"),
+                Line2D([], [], marker="o", markersize=3, color=TEXT_2, linestyle="none",
+                       label="max"),
+                Line2D([], [], color=TEXT_2, label="box 25–75%, line median, whiskers 5–95%")]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4)
+    fig.text(0.0, -0.09, "Phase-2 time in the agent's act() + observe() per step, all seeds "
+             "pooled. Measured in detailed-logging runs (about 15% slower overall); the paper's "
+             "latency should come from --timing runs, which have not been made yet.",
+             fontsize=7, color=TEXT_2)
+    return [csv_path, _save(fig, out / "fig6_latency.png")]

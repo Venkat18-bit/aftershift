@@ -7,7 +7,9 @@ import pytest
 
 from analysis.load import WINDOW_AFTER, WINDOW_BEFORE, RunRecord
 from analysis.plots import (agent_styles, bar_data, change_window_data, fig1_change_window,
-                            fig2_relative_excess, fig3_first_episode_cost)
+                            fig2_relative_excess, fig3_first_episode_cost, fig4_recovery,
+                            fig5_tradeoff, fig6_latency, latency_data, recovery_data,
+                            tradeoff_data)
 
 AGENTS = ["adp_plain", "adp_door_memory"]
 N = WINDOW_BEFORE + WINDOW_AFTER
@@ -66,6 +68,60 @@ def test_bar_data_lower_bound_count_and_distinct():
     assert row["n_distinct"] == 1 and row["note"].startswith("CI not informative")
 
 
+def add_metrics(r, rec_ep=None, rec_st=None, p1=800.0, times=(1e-5, 1e-5, 1e-3)):
+    """Fill the summary fields figures 4-6 need."""
+    for theta in ("0.05", "0.10", "0.20"):
+        r.summary[f"recovery_episodes.{theta}"] = rec_ep
+        r.summary[f"recovery_steps.{theta}"] = rec_st
+    r.summary["phase2.episodes"] = 100.0
+    r.summary["phase1.steps_to_level"] = p1
+    r.step_times = np.asarray(times, dtype=float)
+    return r
+
+
+def test_recovery_data_counts_not_recovered_and_censoring():
+    runs = [add_metrics(rec("adp_plain", 0), rec_ep=2.0, rec_st=100.0),
+            add_metrics(rec("adp_plain", 1), rec_ep=4.0, rec_st=300.0),
+            add_metrics(rec("adp_plain", 2))]                               # not recovered
+    rows = recovery_data(runs, ["adp_plain"], ["map2_offices_blocked_route"], thetas=("0.10",))
+    ep, st = rows
+    assert (ep["measure"], ep["n_recovered"], ep["n_not_recovered"], ep["mean"]) == \
+        ("episodes", 2, 1, 3.0)
+    assert ep["censored_above"] == 95               # k + 4 <= 99 -> k <= 95
+    assert st["mean"] == 200.0 and st["censored_above"] is None
+
+
+def test_recovery_data_none_recovered():
+    runs = [add_metrics(rec("adp_plain", s)) for s in range(2)]
+    ep = recovery_data(runs, ["adp_plain"], ["map2_offices_blocked_route"], thetas=("0.10",))[0]
+    assert ep["n_recovered"] == 0 and ep["mean"] is None
+    assert ep["note"] == "not recovered in any seed"
+
+
+def test_tradeoff_data_pooled_and_per_scenario():
+    runs = [add_metrics(rec("adp_plain", 0, rel=1.0), p1=600.0),
+            add_metrics(rec("adp_plain", 0, scenario="map2_offices_new_shortcut",
+                            test="new_shortcut", rel=3.0, p2_success=0.9), p1=1000.0)]
+    rows = tradeoff_data(runs, ["adp_plain"],
+                         ["map2_offices_blocked_route", "map2_offices_new_shortcut"])
+    pooled, s1, s2 = rows
+    assert pooled["scope"] == "all" and pooled["n_runs"] == 2
+    assert (pooled["ci_units"], pooled["ci_basis"]) == (2, "scenario means")
+    assert pooled["phase1_steps_to_level_mean"] == 800.0 and pooled["rel_excess_mean"] == 2.0
+    # CI over the two scenario means 600 and 1000: s = 282.84, half = 12.706 * 282.84 / sqrt(2)
+    assert pooled["phase1_ci_hi"] - 800.0 == pytest.approx(12.706 * 200.0, rel=1e-9)
+    assert pooled["rel_excess_lower_bound"] is True and s1["rel_excess_lower_bound"] is False
+    assert (s1["scope"], s2["rel_excess_mean"]) == ("map2_offices_blocked_route", 3.0)
+
+
+def test_latency_data_pools_seeds():
+    runs = [add_metrics(rec("adp_plain", 0), times=[1.0, 2.0]),
+            add_metrics(rec("adp_plain", 1), times=[3.0, 4.0])]
+    (row,) = latency_data(runs, ["adp_plain"], ["map2_offices_blocked_route"])
+    assert row["n_steps"] == 4 and row["mean"] == 2.5 and row["median"] == 2.5
+    assert row["max"] == 4.0
+
+
 def make_runs():
     runs = []
     for scen, test in (("map2_offices_blocked_route", "blocked_route"),
@@ -73,8 +129,11 @@ def make_runs():
         for label in AGENTS:
             for seed in range(3):
                 costs = np.r_[np.full(WINDOW_BEFORE, 18.0), [900.0], np.full(WINDOW_AFTER - 1, 36.0)]
-                runs.append(rec(label, seed, scenario=scen, test=test, cost=costs,
-                                first_ok=label != "adp_plain", rel=0.5 + seed))
+                r = rec(label, seed, scenario=scen, test=test, cost=costs,
+                        first_ok=label != "adp_plain", rel=0.5 + seed)
+                recovered = test == "blocked_route"
+                runs.append(add_metrics(r, rec_ep=3.0 if recovered else None,
+                                        rec_st=200.0 if recovered else None))
     return runs
 
 
@@ -83,12 +142,17 @@ def test_figures_are_written(tmp_path):
     scenarios = ["map2_offices_blocked_route", "map2_offices_new_shortcut"]
     written = (fig1_change_window(runs, AGENTS, scenarios, tmp_path)
                + fig2_relative_excess(runs, AGENTS, scenarios, tmp_path)
-               + fig3_first_episode_cost(runs, AGENTS, scenarios, tmp_path))
+               + fig3_first_episode_cost(runs, AGENTS, scenarios, tmp_path)
+               + fig4_recovery(runs, AGENTS, scenarios, tmp_path)
+               + fig5_tradeoff(runs, AGENTS, scenarios, tmp_path)
+               + fig6_latency(runs, AGENTS, scenarios, tmp_path))
     names = sorted(p.name for p in written)
     assert names == sorted(["fig1_change_window.csv", "fig1_change_window_main.png",
                             "fig1_change_window_all.png", "fig2_relative_excess.csv",
                             "fig2_relative_excess.png", "fig3_first_episode_cost.csv",
-                            "fig3_first_episode_cost.png"])
+                            "fig3_first_episode_cost.png", "table_recovery.csv",
+                            "fig4_recovery.png", "fig5_tradeoff.csv", "fig5_tradeoff.png",
+                            "fig6_latency.csv", "fig6_latency.png"])
     for p in written:
         assert p.exists() and p.stat().st_size > 0
     assert "oracle_after_change" in (tmp_path / "fig3_first_episode_cost.csv").read_text()

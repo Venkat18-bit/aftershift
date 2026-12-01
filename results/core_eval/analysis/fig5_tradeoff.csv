@@ -1,0 +1,29 @@
+agent,scope,n_runs,ci_units,ci_basis,n_distinct_phase2_runs,phase1_steps_to_level_mean,phase1_ci_lo,phase1_ci_hi,rel_excess_mean,rel_excess_ci_lo,rel_excess_ci_hi,rel_excess_lower_bound
+adp_plain,all,60,6,scenario means,21,814.5,678.4429164,950.5570836,0.9076302083,0.2341316109,1.581128806,True
+adp_plain,map1_corridors_blocked_route,10,10,seeds,4,633,633,633,0.9847777778,0.9841794848,0.9853760708,True
+adp_plain,map1_corridors_new_shortcut,10,10,seeds,1,730,730,730,0.5,0.5,0.5,False
+adp_plain,map2_offices_blocked_route,10,10,seeds,4,962,962,962,1.2015,1.201266773,1.201733227,True
+adp_plain,map2_offices_new_shortcut,10,10,seeds,1,962,962,962,2,2,2,False
+adp_plain,map3_deadends_blocked_route,10,10,seeds,10,800,800,800,0.53728125,0.5265386879,0.5480238121,True
+adp_plain,map3_deadends_new_shortcut,10,10,seeds,1,800,800,800,0.2222222222,0.2222222222,0.2222222222,False
+adp_door_memory,all,60,6,scenario means,13,1237,1097.970931,1376.029069,0.55153125,-0.2046331562,1.307695656,False
+adp_door_memory,map1_corridors_blocked_route,10,10,seeds,2,1361,1361,1361,0.2564444444,0.255104,0.2577848889,False
+adp_door_memory,map1_corridors_new_shortcut,10,10,seeds,1,1435,1435,1435,0.5,0.5,0.5,False
+adp_door_memory,map2_offices_blocked_route,10,10,seeds,4,1199,1199,1199,0.1798333333,0.1791830429,0.1804836238,False
+adp_door_memory,map2_offices_new_shortcut,10,10,seeds,1,1199,1199,1199,2,2,2,False
+adp_door_memory,map3_deadends_blocked_route,10,10,seeds,4,1114,1114,1114,0.1506875,0.1497114321,0.1516635679,False
+adp_door_memory,map3_deadends_new_shortcut,10,10,seeds,1,1114,1114,1114,0.2222222222,0.2222222222,0.2222222222,False
+adp_recency_0.95,all,60,6,scenario means,15,814.5,678.4429164,950.5570836,0.475505787,-0.3305606226,1.281572197,False
+adp_recency_0.95,map1_corridors_blocked_route,10,10,seeds,4,633,633,633,0.05844444444,0.05724785844,0.05964103045,False
+adp_recency_0.95,map1_corridors_new_shortcut,10,10,seeds,1,730,730,730,0.5,0.5,0.5,False
+adp_recency_0.95,map2_offices_blocked_route,10,10,seeds,4,962,962,962,0.04355555556,0.04308910063,0.04402201048,False
+adp_recency_0.95,map2_offices_new_shortcut,10,10,seeds,1,962,962,962,2,2,2,False
+adp_recency_0.95,map3_deadends_blocked_route,10,10,seeds,4,800,800,800,0.0288125,0.02809936935,0.02952563065,False
+adp_recency_0.95,map3_deadends_new_shortcut,10,10,seeds,1,800,800,800,0.2222222222,0.2222222222,0.2222222222,False
+qlearning_plain,all,60,6,scenario means,6,3600.166667,2562.207675,4638.125658,0.7747800926,0.0862329411,1.463327244,False
+qlearning_plain,map1_corridors_blocked_route,10,10,seeds,1,2594,2594,2594,0.2922222222,0.2922222222,0.2922222222,False
+qlearning_plain,map1_corridors_new_shortcut,10,10,seeds,1,3229,3229,3229,0.5,0.5,0.5,False
+qlearning_plain,map2_offices_blocked_route,10,10,seeds,1,4848,4848,4848,0.9461111111,0.9461111111,0.9461111111,False
+qlearning_plain,map2_offices_new_shortcut,10,10,seeds,1,4848,4848,4848,2,2,2,False
+qlearning_plain,map3_deadends_blocked_route,10,10,seeds,1,3041,3041,3041,0.688125,0.688125,0.688125,False
+qlearning_plain,map3_deadends_new_shortcut,10,10,seeds,1,3041,3041,3041,0.2222222222,0.2222222222,0.2222222222,False
