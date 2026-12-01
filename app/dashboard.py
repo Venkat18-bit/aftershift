@@ -7,7 +7,8 @@ Owner: Vaenkatakrishnan Srinivasan (Member 3, dashboard lead); each member can a
 
 The dashboard only READS saved results in results/ (it never runs agents or changes results).
 Pages:
-    Replay  -- synchronized panels replaying the same logged run, one per agent
+    Overview -- research question, key numbers from the analysis CSVs, the storyline (landing page)
+    Replay   -- synchronized panels replaying the same logged run, one per agent
     (Behind the scenes, Comparison, Per member and Results follow in the next steps.)
 Logic lives in plain, tested modules (app/data.py, app/replay.py, app/render.py); the pages and
 app/widgets.py only lay it out.
@@ -28,5 +29,6 @@ st.set_page_config(page_title="AfterShift dashboard", layout="wide")
 
 PAGES = Path(__file__).parent / "pages"
 st.navigation([
-    st.Page(PAGES / "replay.py", title="Replay", icon=":material/play_circle:", default=True),
+    st.Page(PAGES / "overview.py", title="Overview", icon=":material/home:", default=True),
+    st.Page(PAGES / "replay.py", title="Replay", icon=":material/play_circle:"),
 ]).run()

@@ -54,6 +54,34 @@ def project_title(doc_text):
     return m.group(1).rstrip(".") if m else None
 
 
+def research_question(doc_text):
+    """The sentence after "**Research question:**" in section 2 of the team document."""
+    section = markdown_section(doc_text, PROJECT_SECTION)
+    m = re.search(r"\*\*Research question:\*\*\s*(.+)", section or "")
+    return m.group(1).strip() if m else None
+
+
+def storyline(notes_text):
+    """The storyline section split for the Overview page, as markdown exactly as in the notes:
+        message  -- the core message (the first all-bold line)
+        points   -- the bullets between the message and the caveats
+        caveats_title, caveats -- the "**Caveats ...**" line (without the stars) and its bullets
+    None if the section or its message is missing; caveats are '' if there is no caveats line."""
+    section = markdown_section(notes_text, STORYLINE_SECTION)
+    message = storyline_message(notes_text)
+    if section is None or message is None:
+        return None
+    after = section.split(f"**{message}**", 1)[1]
+    m = re.search(r"^\*\*(Caveats[^*]*)\*\*\s*$", after, flags=re.MULTILINE)
+    if m:
+        points, caveats = after[:m.start()], after[m.end():]
+        title = m.group(1).rstrip(":").strip()
+    else:
+        points, caveats, title = after, "", ""
+    return {"message": message, "points": points.strip(), "caveats_title": title,
+            "caveats": caveats.strip()}
+
+
 def storyline_message(notes_text):
     """The core message: the first line of the storyline section that is entirely bold,
     e.g. "A learned model helps enormously, but only if it can forget." """

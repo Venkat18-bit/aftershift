@@ -20,11 +20,29 @@ def by_key(elements, key):
 
 
 @pytest.fixture
-def app():
+def overview():
+    """The landing page (the dashboard's default page)."""
     at = AppTest.from_file(str(DASHBOARD), default_timeout=120)
     at.run()
     assert not at.exception, at.exception
     return at
+
+
+@pytest.fixture
+def app(overview):
+    """The Replay page."""
+    overview.switch_page("pages/replay.py").run()
+    assert not overview.exception, overview.exception
+    return overview
+
+
+def test_overview_is_the_landing_page_with_cards_from_the_csvs(overview):
+    assert overview.title[0].value == "Overview"
+    values = [m.value for m in overview.metric]
+    assert values == ["13–27", "1 of 3", "30 / 30", "2.9–4.4×"]
+    text = " ".join(m.value for m in overview.markdown)
+    assert "**Research question.** When a previously reliable route" in text
+    assert "**The model helps.**" in text and "Equal episodes, not equal computation" in text
 
 
 def test_default_view_is_map2_blocked_route_seed0_at_the_change(app):
