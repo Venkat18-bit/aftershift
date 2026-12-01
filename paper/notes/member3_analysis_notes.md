@@ -11,8 +11,11 @@ recovery (b) is the same in all 10 seeds of every agent × scenario cell; no age
 new-shortcut run; in the new-shortcut runs the opened door is never observed in Phase 2; and many
 cells have only one distinct Phase-2 trajectory across the 10 seeds. **The H3 edge-case rules and
 the H4 operational definition below were fixed after that look**, not before the runs. They are
-simple and stated in full, and none of them changes a verdict on the data seen (provisional:
-based on a preliminary look; confirmed or corrected in step 4, when the H3/H4 code has run). The hypotheses
+simple and stated in full. **Confirmed after the H3/H4 code ran: no edge-case rule decided any
+seed.** In all 30 H3 seed comparisons (and the 60 comparisons for recency ADP and Q-learning) both
+agents recovered and plain ADP's recovery was above 0. So every H3 outcome is the plain comparison
+r ≤ 0.5 · p. H4's definition did not affect its verdict either: the door was never observed, so
+the "within 5 episodes" and "≤ 2 of 10" thresholds were never applied. The hypotheses
 themselves are tested exactly as written in the team plan.
 
 ## Statistics (analysis/stats.py)
@@ -124,11 +127,21 @@ and the bootstrap seed is fixed.
 
 **Observations when the tables were first built (facts of the logged runs, to be interpreted in
 the results section):**
-- **Plain ADP's first episode after a blocked route timed out at the 900-step limit in all 30
-  runs** (first-episode success 0 on all three maps). Its first-episode cost (about 905) and
-  hence its excess are cut off by the step limit: they are lower bounds, not true costs. Every
-  other agent reached the goal in its first Phase-2 episode. Plain ADP's Phase-2 success rate is
-  0.98 / 0.95 / 0.99 (maps 1 / 2 / 3); every other agent has 1.0.
+- **Plain ADP's first-episode cost and excess after a blocked route are lower bounds.** Its
+  first Phase-2 episode timed out at the 900-step limit in all 30 blocked-route runs
+  (first-episode success 0 on all three maps), so its cost (about 905) is cut off by the limit.
+  Its true cost to reach the goal would be at least as high. The same holds for its Phase-2
+  excess total and relative excess, which include that episode and its other timeouts. Plain
+  ADP's Phase-2 success rate is 0.98 / 0.95 / 0.99 (maps 1 / 2 / 3); every other agent has 1.0
+  and reached the goal in its first Phase-2 episode.
+  - **This makes comparisons against plain ADP conservative wherever the other agent does
+    better.** Plain ADP's true cost is at least the logged one, so the logged advantage of
+    door-memory ADP, recency ADP or Q-learning over it is a lower bound on the true advantage.
+  - **Where an agent does worse than plain ADP, the logged gap is an upper bound instead.** In
+    `core_eval` that is Q-learning's relative excess on map 3 (+0.151 against plain ADP): the
+    true gap could be smaller.
+  - **Recovery (b) is not affected.** A timed-out episode is not θ-good either way, so the
+    episode count is exact.
 - **New shortcut:** every agent has the same relative excess in all runs: 0.5 on map 1, 2.0 on
   map 2 and 0.222 on map 3. That equals (old route cost − new oracle cost) / new oracle cost:
   (18 − 12)/12, (18 − 6)/6 and (22 − 18)/18. So every agent keeps its old route for all 100
@@ -139,6 +152,54 @@ the results section):**
 - **Phase-1 learning cost** (steps until levelled off) is identical across seeds, because
   Phase 1 is deterministic at p = 0 and τ only adds episodes after it. Plain and recency ADP
   have equal Phase-1 cost, as expected (see the tuning notes).
+
+## Hypotheses H3 and H4 (analysis/hypotheses.py)
+Output: `hypotheses_h3.csv`, `hypotheses_h4.csv` and `hypotheses.md`. The markdown is generated
+from the two CSVs; nothing in it is typed by hand.
+
+**H3, result** (recovery (b) at 10%, door-memory / plain ADP, the same in all 10 seeds of each map):
+
+| Map | Door-memory | Plain | Seeds passing (need ≥ 8) | H3 |
+|---|---|---|---|---|
+| map 1, corridors | 4 | 3 | 0/10 | does not hold: door-memory needs one episode *more* |
+| map 2, offices | 2 | 5 | 10/10 | holds (60% fewer) |
+| map 3, dead ends | 4 | 4 | 0/10 | does not hold: equal |
+
+**H3 holds on 1 of 3 blocked-route maps (map 2).** The recovery counts are identical across seeds
+although the runs are not: there are 4, 4 and 10 distinct (door-memory, plain) run pairs. "10 of
+10 seeds" on map 2 therefore rests on 4 distinct pairs, not 10 independent ones.
+
+Same comparison for the other agents against plain ADP. These are comparisons, not hypotheses of
+the plan:
+- **Recency ADP:** passes on map 1 (1 vs 3) and map 2 (1 vs 5), but not on map 3 (3 vs 4, only
+  25% fewer).
+- **Q-learning:** fails everywhere. It needs 17 / 26 / 30 episodes against plain ADP's 3 / 5 / 4.
+
+**H4, result: untested.** In all 60 new-shortcut runs (4 agents × 3 maps × 10 seeds) no agent
+observed the opened door in Phase 2, so none used it. Every agent kept its old route for all 100
+Phase-2 episodes, and none recovered. H4's condition, "after seeing it", never arose. The data
+therefore neither confirm nor refute H4. What they do show: none of the four agents discovers a
+shortcut it cannot see.
+- **Possible explanation, not yet checked against the logs:** the team plan's own note on H4,
+  "the exploration function stops after N_e tries". With N_e = 1, an agent's learned route never
+  passes next to the closed door, so it has no reason to go there again. Checking this would mean
+  reading the Phase-1 steps, i.e. whether and when each agent was next to the door while it was
+  closed.
+- **Untested threshold:** the door-memory part of the verdict ("uses it soon" in ≥ 8 of 10 seeds,
+  mirroring H3) is a proposal that has not been needed yet. It applies only if a later run sees
+  the door.
+
+Tests: `tests/test_analysis_hypotheses.py`. They cover the 8/10 threshold, each edge case being
+recorded, blocked-route-only H3 rows, H4 counts with the 5-episode limit (a gap of 5 counts as
+soon, 6 as late), the untested / holds / does-not-hold verdicts, and the generated markdown.
+
+### Summary for the paper (hypotheses)
+H3 was partly supported. After a blocked route, door-memory ADP recovered (5 consecutive episodes
+within 10% of the oracle) in 2 episodes against plain ADP's 5 on map 2, in all 10 seeds. On map 1
+it was slower (4 vs 3), and on map 3 equal (4 vs 4). H3 holds on 1 of 3 maps. Recency-weighted
+ADP recovered fastest on every map (1, 1, 3 episodes), and Q-learning slowest (17, 26, 30). H4
+could not be tested: in no new-shortcut run did any agent come next to the opened door, so no
+agent ever discovered the shortcut, and all four kept their old route.
 
 ### Summary for the paper (statistics)
 For each agent and scenario we report the mean over 10 evaluation seeds with a 95% Student-t

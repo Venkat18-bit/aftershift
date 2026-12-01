@@ -7,13 +7,17 @@ Usage (from the repository root):
 Reads results/<experiment>/ (never changes it) and writes into results/<experiment>/analysis/:
     table_stats.csv            mean, 95% CI, spread and n_distinct per agent x scenario x metric
     table_paired_vs_plain.csv  per-seed differences against plain ADP, t and bootstrap CIs
-(Hypotheses and figures are added in later steps.)
+    hypotheses_h3.csv          H3 per blocked-route scenario (+ recency ADP, Q-learning)
+    hypotheses_h4.csv          H4 per new-shortcut scenario and agent
+    hypotheses.md              both verdicts in words, generated from the two CSVs
+(Figures are added in later steps.)
 Excluded runs (failed or not levelled off in Phase 1) are printed, and never used.
 """
 
 import argparse
 from pathlib import Path
 
+from analysis.hypotheses import h3_rows, h4_rows, summary_markdown
 from analysis.load import agent_order, load_experiment, scenario_order
 from analysis.tables import paired_rows, stats_rows, write_csv
 
@@ -36,6 +40,14 @@ def build(exp_dir):
 
     path = out / "table_paired_vs_plain.csv"
     write_csv(path, paired_rows(runs, agents, scenarios))
+    written.append(path)
+
+    h3, h4 = h3_rows(runs, agents, scenarios), h4_rows(runs, agents, scenarios)
+    for name, rows in (("hypotheses_h3.csv", h3), ("hypotheses_h4.csv", h4)):
+        write_csv(out / name, rows)
+        written.append(out / name)
+    path = out / "hypotheses.md"
+    path.write_text(summary_markdown(h3, h4), encoding="utf-8", newline="\n")
     written.append(path)
 
     return out, written, excluded, len(runs)
