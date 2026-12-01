@@ -9,8 +9,8 @@ from matplotlib.patches import Circle
 from analysis.plots import PALETTE
 from app.data import index_experiment, load_replay_run
 from app.render import (DOOR_CLOSED_COLOR, WALL_COLOR, close, counters_text, draw_ci_bars,
-                        draw_episode_costs, draw_grid, grid_legend, rgb_image, status_text,
-                        styles_for, tint, wrap_name)
+                        draw_counter_panels, draw_episode_costs, draw_grid, draw_step_strip,
+                        grid_legend, rgb_image, status_text, styles_for, tint, wrap_name)
 from app.replay import episode_costs, frame, grid_codes
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
 
@@ -138,6 +138,38 @@ def test_ci_bars_lower_bound_distinct_and_not_recovered():
     legend = [x.get_text() for x in ax.get_legend().get_texts()]
     assert "interval: 95% t-CI" in legend
     assert any(x.startswith("NR k/n") for x in legend)
+    close(fig)
+
+
+def test_counter_panels_one_quantity_per_panel():
+    ks = np.arange(-2, 2)
+    panels = [{"title": "runs", "kind": "bar", "values": [1, 1, 2, 5], "part": [0, 0, 1, 0],
+               "part_label": "triggered"},
+              {"title": "N(s,a)", "kind": "line", "values": [1, 2, 2, 3], "lo": [1, 1, 1, 1],
+               "hi": [1, 3, 3, 5], "band_label": "min to max"}]
+    fig = draw_counter_panels(ks, panels, PALETTE[0], k_current=0)
+    assert len(fig.axes) == 2                              # small multiples, no twin axes
+    assert [ax.get_title(loc="left") for ax in fig.axes] == ["runs", "N(s,a)"]
+    assert len(fig.axes[0].patches) == 8                   # 4 bars + 4 triggered overlays
+    assert len(fig.axes[0].lines) == 2                     # only the change and current lines
+    level = [line for line in fig.axes[1].lines if line.get_linestyle() == "-"
+             and len(line.get_xdata()) == 4]
+    assert len(level) == 1                                 # the level IS drawn (no legend label)
+    close(fig)
+
+
+def test_level_panel_without_band_is_drawn_and_log_scale_applies():
+    fig = draw_counter_panels(np.arange(3), [{"title": "states", "kind": "line",
+                                              "values": [5, 6, 8], "log": True}], PALETTE[0], 0)
+    ax = fig.axes[0]
+    assert ax.get_yscale() == "log" and ax.get_legend() is None
+    assert any(list(line.get_ydata()) == [5, 6, 8] for line in ax.lines)
+    close(fig)
+
+
+def test_step_strip():
+    fig = draw_step_strip(np.array([False, True, False, True]), PALETTE[0], "ran at 2 of 4")
+    assert fig.axes[0].get_title(loc="left") == "ran at 2 of 4"
     close(fig)
 
 

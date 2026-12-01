@@ -110,6 +110,20 @@ def test_layout_switch_defaults_to_one_row_and_keeps_the_cards(app):
     assert {m.value for m in app.metric if m.label == "Cost"} == {"904", "652", "190", "498"}
 
 
+def test_behind_the_scenes_shows_the_logged_adp_counters(overview):
+    at = overview.switch_page("pages/behind.py").run()
+    assert not at.exception, at.exception
+    assert by_key(at.selectbox, "behind_agent").value == "adp_plain"
+    metrics = {m.label: m.value for m in at.metric}
+    # plain ADP, map 2 blocked route, seed 0, the change episode (checked against the npz)
+    assert metrics["Value-iteration runs"] == "181" and metrics["Triggered runs"] == "1"
+    assert metrics["Sweeps"] == "11797"
+    assert any("What is and isn't logged" in i.value for i in at.info)
+    by_key(at.selectbox, "behind_agent").set_value("qlearning_plain").run()
+    assert not at.exception
+    assert any("no dedicated view yet" in i.value for i in at.info)
+
+
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
     by_key(app.selectbox, "experiment").set_value("core_eval_timing").run()
     assert not app.exception

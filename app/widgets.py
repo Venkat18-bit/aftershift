@@ -15,7 +15,7 @@ import streamlit as st
 from analysis.plots import MAIN_SCENARIO
 from app import render
 from app.data import (RESULTS_ROOT, SUMMARY_CSV, default_choice, index_experiment,
-                      list_experiments, load_replay_run, scenario_label)
+                      list_experiments, load_agent_log, load_replay_run, scenario_label)
 from app.replay import (MOVING, NO_EPISODE, REACHED_GOAL, TIMED_OUT, card_rows, clamp,
                         cost_window,
                         episode_costs, finishing_order, frame, grid_codes, jump_to_change,
@@ -58,11 +58,22 @@ def _cost_graph_png(run_dirs: tuple, labels: tuple, all_agents: tuple, k: int, k
     return _png(render.draw_episode_costs(series, render.styles_for(all_agents, labels), k))
 
 
+@st.cache_resource(show_spinner=False, max_entries=48)
+def cached_agent_log(run_dir: str):
+    """agent_log.npz of a run (None for timing runs); shared, never modified."""
+    return load_agent_log(run_dir)
+
+
 def _png(fig, dpi=PANEL_DPI):
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=dpi)
     render.close(fig)
     return buf.getvalue()
+
+
+def show_figure(fig, dpi=PANEL_DPI):
+    """Show a Matplotlib figure at the column's width (as a PNG) and close it."""
+    st.image(_png(fig, dpi=dpi), width="stretch")
 
 
 # ---------- header ----------

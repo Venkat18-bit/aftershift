@@ -207,6 +207,69 @@ def draw_episode_costs(series, styles, k_current, size=(9.0, 2.8)):
     return fig
 
 
+# ---------- behind the scenes: an agent's own counters ----------
+
+def draw_counter_panels(ks, panels, color, k_current, width=9.0, panel_height=1.35):
+    """Small multiples, one logged quantity per panel, sharing the episode axis (never a second
+    y-axis). ks = episode counted from the change for every value.
+
+    panels -- list of dicts:
+        title, values            -- the quantity per episode
+        kind                     -- "bar" (a per-episode increment) or "line" (a level)
+        part (optional)          -- for "bar": a sub-count drawn darker over the bar, with
+                                    part_label, e.g. triggered runs within all runs
+        lo, hi (optional)        -- for "line": a min-max band, e.g. N(s,a) min and max
+    """
+    _style()
+    fig, axes = plt.subplots(len(panels), 1, figsize=(width, panel_height * len(panels) + 0.6),
+                             sharex=True, layout="constrained", squeeze=False)
+    light = tint(color, 0.55)
+    for ax, p in zip(axes[:, 0], panels):
+        values = np.asarray(p["values"], dtype=float)
+        if p["kind"] == "bar":
+            ax.bar(ks, values, width=1.0, color=light, linewidth=0)
+            if p.get("part") is not None:
+                ax.bar(ks, np.asarray(p["part"], dtype=float), width=1.0, color=color,
+                       linewidth=0, label=p.get("part_label"))
+        else:
+            if p.get("lo") is not None and p.get("hi") is not None:
+                ax.fill_between(ks, p["lo"], p["hi"], color=light, linewidth=0, step="mid",
+                                label=p.get("band_label"))
+            ax.step(ks, values, where="mid", color=color, linewidth=1.5)
+        if p.get("log"):            # e.g. N(s,a): min 1 to max ~200 would flatten the mean
+            ax.set_yscale("log")
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+        if p.get("part_label") or p.get("band_label"):    # otherwise the title explains it
+            ax.legend(loc="upper left", fontsize=7)
+        ax.axvline(-0.5, color=TEXT_2, linewidth=0.8)
+        ax.axvline(k_current, color=TEXT_2, linewidth=0.8, linestyle=":")
+        ax.set_title(p["title"], loc="left", fontsize=9)
+        ax.margins(x=0.01)
+    axes[0, 0].annotate("change", (-0.5, 1.0), xycoords=("data", "axes fraction"),
+                        xytext=(-4, -3), textcoords="offset points", ha="right", va="top",
+                        fontsize=7, color=TEXT_2)
+    axes[-1, 0].set_xlabel("episode, counted from the change (dotted: the episode selected)")
+    return fig
+
+
+def draw_step_strip(flags, color, title, width=9.0):
+    """One thin row over the steps of one episode: a tick where `flags` is True (for ADP: value
+    iteration ran in that step). The count is in the title."""
+    _style()
+    fig, ax = plt.subplots(figsize=(width, 0.9), layout="constrained")
+    n = len(flags)
+    steps = np.flatnonzero(flags)
+    ax.vlines(steps, 0, 1, color=color, linewidth=1.0)
+    ax.set_xlim(-0.5, max(n, 1) - 0.5)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([])
+    ax.grid(False)
+    ax.set_title(title, loc="left", fontsize=9)
+    ax.set_xlabel("step of the episode")
+    return fig
+
+
 # ---------- bars with 95% CIs (comparison and per-member pages) ----------
 
 def wrap_name(name, width=14):
