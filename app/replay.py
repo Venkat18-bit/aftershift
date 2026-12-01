@@ -137,6 +137,51 @@ def episode_costs(run, k_from, k_to):
             np.array([e["success"] for e in eps], dtype=bool))
 
 
+# ---------- the race view: progress and finishing order ----------
+
+def max_steps(run):
+    """The episode step limit from settings.json (env.max_steps), or None if it is not logged."""
+    value = run.settings.get("env", {}).get("max_steps")
+    return int(value) if value is not None else None
+
+
+def progress(f, limit):
+    """Fraction of the step limit used so far in the frame's episode (0..1); 0 without a limit."""
+    if not limit:
+        return 0.0
+    return min(f.steps / limit, 1.0)
+
+
+def finishing_order(frames):
+    """Who has finished the episode by the current step, from {label: Frame}.
+
+    finished  -- [(place, label, steps)] for agents that REACHED THE GOAL by now, fewest steps
+                 first; equal steps share a place (1, 1, 3: standard competition ranking)
+    timed_out -- [(label, steps)] for agents whose episode ended at the step limit
+    moving    -- labels still on their way at this step
+    missing   -- labels with no episode at this point of the run
+    Agents keep the given order inside each list (config order)."""
+    reached = sorted(((f.episode_length, label) for label, f in frames.items()
+                      if f.status == REACHED_GOAL), key=lambda x: x[0])
+    finished = []
+    for i, (steps, label) in enumerate(reached):
+        place = finished[-1][0] if finished and finished[-1][2] == steps else i + 1
+        finished.append((place, label, steps))
+    return {
+        "finished": finished,
+        "timed_out": [(label, f.episode_length) for label, f in frames.items()
+                      if f.status == TIMED_OUT],
+        "moving": [label for label, f in frames.items() if f.status == MOVING],
+        "missing": [label for label, f in frames.items() if f.status == NO_EPISODE],
+    }
+
+
+def card_rows(labels, per_row):
+    """Agents split into rows of at most `per_row` cards, in order: 4 agents at 4 per row are one
+    row; a 5th agent starts the next row."""
+    return [list(labels[i:i + per_row]) for i in range(0, len(labels), per_row)]
+
+
 # ---------- the grid picture ----------
 
 # Cell codes for the renderer (app/render.py colours them). Higher codes are drawn over lower:

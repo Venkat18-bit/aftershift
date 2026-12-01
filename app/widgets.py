@@ -16,15 +16,16 @@ from analysis.plots import MAIN_SCENARIO
 from app import render
 from app.data import (RESULTS_ROOT, SUMMARY_CSV, default_choice, index_experiment,
                       list_experiments, load_replay_run, scenario_label)
-from app.replay import (clamp, cost_window, episode_costs, frame, grid_codes, jump_to_change,
-                        offset_range, play_tick, sync_length)
+from app.replay import (MOVING, NO_EPISODE, REACHED_GOAL, TIMED_OUT, card_rows, clamp,
+                        cost_window,
+                        episode_costs, finishing_order, frame, grid_codes, jump_to_change,
+                        max_steps, offset_range, play_tick, progress, sync_length)
 from app.story import NOTES, TEAM_DOC, project_title, read_text, storyline_message
 
 DEFAULT_EXPERIMENT = "core_eval"
-PANEL_DPI = 150            # panel PNG resolution: sharp at 2 per row; lower = faster playback
+PANEL_DPI = 100            # default PNG resolution (cards use their layout's dpi)
 TICK_SECONDS = 0.5         # playback interval (drawing 4 panels takes about 0.3 s)
 SPEEDS = (1, 5, 25)        # steps per tick (plain ADP's 900-step timeout: ~18 s at 25)
-MAX_COLUMNS = 2            # panels per row: large enough to read on a projector
 
 
 # ---------- cached loading (read-only: nothing here is ever modified) ----------
@@ -122,6 +123,71 @@ def run_picker(index, key):
     return scenario, seed
 
 
+# ---------- the race view ----------
+
+# Status badge: text + icon always, colour only as a second cue (never colour alone).
+BADGES = {MOVING: ("moving", ":material/directions_walk:", "gray"),
+          REACHED_GOAL: ("reached goal", ":material/flag:", "green"),
+          TIMED_OUT: ("timed out", ":material/timer_off:", "red"),
+          NO_EPISODE: ("no episode", ":material/block:", "gray")}
+
+
+def _finishing_line(order, styles):
+    """One line: who has finished so far, then timed out / still moving. Labelled as ONE run."""
+    name = {a: s[2] for a, s in styles.items()}
+    parts = [f"{place}. {name[a]} — {steps} steps" for place, a, steps in order["finished"]]
+    text = " · ".join(parts) if parts else "nobody has reached the goal yet"
+    if order["timed_out"]:
+        text += " · timed out: " + ", ".join(f"{name[a]} ({n})" for a, n in order["timed_out"])
+    if order["moving"]:
+        text += " · still moving: " + ", ".join(name[a] for a in order["moving"])
+    st.markdown(f"**Finishing order:** {text}")
+    st.caption("This seed, this episode only: one run, not a result. Means over the 10 seeds "
+               "are on the Results page.")
+
+
+# Card layouts: cards per row, panel PNG resolution, compact styling. "one row" shows up to 4
+# compact cards side by side (a 5th agent wraps); "2 per row" is large, for a projector.
+LAYOUTS = {"one row": {"per_row": 4, "dpi": 100, "compact": True},
+           "2 per row": {"per_row": 2, "dpi": 150, "compact": False}}
+DEFAULT_LAYOUT = "one row"
+
+
+def badge_markdown(status):
+    """Inline status badge, e.g. ':green-badge[:material/flag: reached goal]'."""
+    label, icon, color = BADGES[status]
+    return f":{color}-badge[{icon} {label}]"
+
+
+def _agent_card(card_key, run, f, style, show_episode, dpi):
+    """One agent's card: name + status badge on one line, grid, the three counters on one line,
+    a thin progress bar to the logged step limit, and a short caption."""
+    color, _, name = style
+    limit = max_steps(run)
+    with st.container(border=True, key=card_key):
+        st.markdown(f"**{name}** &nbsp; {badge_markdown(f.status)}")
+        st.image(_png(render.draw_grid(run.map, f, grid_codes(run.map, f.doors, f.route,
+                                                               f.robot), color), dpi=dpi),
+                 width="stretch")
+        m = st.columns(3, gap="small")
+        m[0].metric("Cost", f"{f.cost:g}", help="Sum of the logged step costs this episode "
+                    "(move cost, plus the penalty for a failed move)")
+        m[1].metric("Steps", f.steps, help="Steps taken so far this episode")
+        m[2].metric("Blocked", f.blocked_total,
+                    help=f"Failed moves this episode: {f.blocked_wall} into a wall, "
+                         f"{f.blocked_door} into a closed door")
+        notes = [render.status_text(f)]
+        if limit:
+            st.progress(progress(f, limit))
+            notes.append(f"{f.steps} / {limit} steps (step limit)")
+        seen = ", ".join(f"{d} {'open' if o else 'closed'}" for d, o in sorted(f.doors_seen.items()))
+        if seen:
+            notes.append(f"sees: {seen}")
+        if show_episode and f.episode is not None:
+            notes.append(f"run episode {f.episode}")
+        st.caption(" · ".join(notes))
+
+
 # ---------- the replay block ----------
 
 def _state(key):
@@ -129,8 +195,17 @@ def _state(key):
     return {n: f"{key}_{n}" for n in ("k", "t", "playing", "speed", "signature")}
 
 
-def replay_block(index, scenario, seed, labels, key):
+def layout_picker(key):
+    """Sidebar switch between compact cards in one row and large cards, 2 per row."""
+    return st.sidebar.radio("Card layout", list(LAYOUTS), index=list(LAYOUTS).index(DEFAULT_LAYOUT),
+                            key=f"{key}_layout", horizontal=True,
+                            help="One row: up to 4 compact cards side by side (more agents wrap "
+                                 "to the next row). 2 per row: large cards, for a projector.")
+
+
+def replay_block(index, scenario, seed, labels, key, layout=DEFAULT_LAYOUT):
     """Synchronized replay of the SAME logged scenario and seed by every agent in `labels`."""
+    layout = LAYOUTS[layout]
     labels = [a for a in labels if index.run(scenario, a, seed) is not None]
     if not labels:
         st.info("No agent selected that has a run of this scenario and seed.")
@@ -163,6 +238,16 @@ def replay_block(index, scenario, seed, labels, key):
     st.session_state.setdefault(s["speed"], SPEEDS[0])
     st.session_state[s["k"]] = clamp(st.session_state[s["k"]], k_min, k_max)
 
+    # Each card's border in its agent's colour (the containers carry the class st-key-<key>).
+    css = "".join(f".st-key-{key}_card_{i} {{border: 3px solid {styles[a][0]} !important;}}"
+                  for i, a in enumerate(labels))
+    if layout["compact"]:
+        # Compact cards: smaller (still clearly readable) metric numbers and labels. Scoped to
+        # this block's cards only.
+        cards = f'[class*="st-key-{key}_card_"]'
+        css += (f'{cards} [data-testid="stMetricValue"] {{font-size: 1.4rem; line-height: 1.25;}}'
+                f'{cards} [data-testid="stMetricLabel"] p {{font-size: 0.8rem;}}')
+    st.html(f"<style>{css}</style>")
     st.image(_png(render.grid_legend()), width="stretch")
     st.caption("Every panel replays the agent's own logged run of the same scenario and seed; "
                "nothing is simulated again. Door colours show the TRUE door state; the robot "
@@ -233,27 +318,24 @@ def replay_block(index, scenario, seed, labels, key):
                   0, length, key=s["t"], disabled=st.session_state[s["playing"]])
         t = st.session_state[s["t"]]
 
+        frames = {a: frame(runs[a], k, t) for a in labels}
         if k >= 0:
             where = f"Phase-2 episode {k} (episode {k} after the change)"
         else:
             where = f"{-k} episode{'s' if k < -1 else ''} before the change"
-        st.markdown(f"**{where}** · step {t}")
+        # The run's own episode number once, when all agents share it (the usual case).
+        episodes = {f.episode for f in frames.values() if f.episode is not None}
+        same = f" · run episode {episodes.pop()}" if len(episodes) == 1 and len(taus) == 1 else ""
+        st.markdown(f"**{where}**{same} · step {t}")
+        _finishing_line(finishing_order(frames), styles)
 
-        for start in range(0, len(labels), MAX_COLUMNS):
-            row = labels[start:start + MAX_COLUMNS]
-            cols = st.columns(MAX_COLUMNS)
+        per_row = layout["per_row"]
+        for row in card_rows(labels, per_row):
+            cols = st.columns(per_row)      # a short last row keeps the same card width
             for col, a in zip(cols, row):
-                run = runs[a]
-                f = frame(run, k, t)
-                codes = grid_codes(run.map, f.doors, f.route, f.robot)
                 with col:
-                    st.image(_png(render.draw_grid(run.map, f, codes, styles[a][0],
-                                                   styles[a][2])), width="stretch")
-                    seen = ", ".join(f"{d} {'open' if o else 'closed'}"
-                                     for d, o in sorted(f.doors_seen.items()))
-                    episode = f"run episode {f.episode}" if f.episode is not None else ""
-                    st.caption(" · ".join(x for x in (episode, f"sees: {seen}" if seen else "")
-                                          if x))
+                    _agent_card(f"{key}_card_{labels.index(a)}", runs[a], frames[a], styles[a],
+                                show_episode=not same, dpi=layout["dpi"])
 
         st.image(_cost_graph_png(tuple(str(infos[a].run_dir) for a in labels), tuple(labels),
                                  tuple(index.agents), k, k_min, k_max), width="stretch")

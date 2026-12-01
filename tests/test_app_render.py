@@ -9,8 +9,8 @@ from matplotlib.patches import Circle
 from analysis.plots import PALETTE
 from app.data import index_experiment, load_replay_run
 from app.render import (DOOR_CLOSED_COLOR, WALL_COLOR, close, counters_text, draw_ci_bars,
-                        draw_episode_costs, draw_grid, grid_legend, rgb_image, styles_for, tint,
-                        wrap_name)
+                        draw_episode_costs, draw_grid, grid_legend, rgb_image, status_text,
+                        styles_for, tint, wrap_name)
 from app.replay import episode_costs, frame, grid_codes
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
 
@@ -62,26 +62,35 @@ def test_tint_and_image_colours(run):
 
 # ---------- the grid panel ----------
 
-def test_grid_panel_shows_letters_robot_and_counters(run):
+def test_grid_panel_shows_letters_and_robot_only(run):
     f = frame(run, -2, 3)                              # the door bump, end of a timed-out episode
-    fig = draw_grid(run.map, f, grid_codes(run.map, f.doors, f.route, f.robot), PALETTE[0],
-                    "plain ADP")
+    fig = draw_grid(run.map, f, grid_codes(run.map, f.doors, f.route, f.robot), PALETTE[0])
     ax = fig.axes[0]
     assert {"S", "G", "A", "B"} <= set(texts(fig))
     robots = [p for p in ax.patches if isinstance(p, Circle)]
     assert len(robots) == 1 and robots[0].center == (10, 6)     # (col, row) of cell (6, 10)
-    assert ax.get_title(loc="left") == "plain ADP"
-    assert "cost 4 · 3 steps · blocked 1 (wall 0, door 1)" in ax.get_xlabel()
-    assert "timed out after 3 steps" in ax.get_xlabel()
+    assert ax.get_title(loc="left") == "" and ax.get_xlabel() == ""   # text is in the card
     close(fig)
 
 
-def test_missing_episode_panel(run):
-    f = frame(run, 5, 0)
-    fig = draw_grid(run.map, f, grid_codes(run.map, {}), PALETTE[0], "x")
-    assert counters_text(f) == "no episode here" and "no episode" in fig.axes[0].get_xlabel()
+def test_counter_and_status_texts_for_the_card(run):
+    f = frame(run, -2, 3)
+    assert counters_text(f) == "cost 4 · 3 steps · blocked 1 (wall 0, door 1)"
+    assert status_text(f) == "timed out after 3 steps"
+    assert status_text(frame(run, 0, 9)) == "reached goal in 2 steps"
+    assert status_text(frame(run, -2, 1)) == "step 1 of 3"
+    missing = frame(run, 5, 0)
+    assert counters_text(missing) == "no episode here"
+    fig = draw_grid(run.map, missing, grid_codes(run.map, {}), PALETTE[0])
+    assert not [p for p in fig.axes[0].patches if isinstance(p, Circle)]   # no robot drawn
     close(fig)
-    close(grid_legend())
+
+
+def test_grid_legend_has_three_columns():
+    fig = grid_legend()
+    legend = fig.axes[0].get_legend()
+    assert legend._ncols == 3 and len(legend.get_texts()) == 5
+    close(fig)
 
 
 # ---------- the episode-cost graph ----------
@@ -97,6 +106,8 @@ def test_episode_costs_marks_timeouts_change_and_current_episode(run):
     labels = [t.get_text() for t in ax.get_legend().get_texts()]
     assert "timed out at the step limit: cost is a lower bound" in labels
     assert ax.get_yscale() == "linear"                 # costs 4-6 and oracle 6: small span
+    change = next(t for t in ax.texts if t.get_text() == "change")
+    assert change.get_ha() == "right"                  # left of the line, never across it
     close(fig)
 
 

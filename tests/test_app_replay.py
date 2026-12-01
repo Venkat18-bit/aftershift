@@ -10,8 +10,9 @@ import pytest
 
 from app.data import index_experiment, load_replay_run
 from app.replay import (DOOR_CLOSED, DOOR_OPEN, FLOOR, GOAL, MOVING, NO_EPISODE, REACHED_GOAL,
-                        ROBOT, ROUTE, START, TIMED_OUT, WALL, clamp, cost_window,
-                        episode_costs, frame,
+                        ROBOT, ROUTE, START, TIMED_OUT, WALL, Frame, card_rows, clamp,
+                        cost_window,
+                        episode_costs, finishing_order, frame, max_steps, progress,
                         grid_codes, jump_to_change, offset_range, play_tick, sync_length)
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
 
@@ -100,6 +101,48 @@ def test_cost_window_keeps_the_change_and_the_shown_episode():
     assert cost_window(40, -214, 99) == (-10, 45)         # widened to show episode 40 + 5
     assert cost_window(-50, -214, 99) == (-55, 20)
     assert cost_window(0, -3, 2) == (-3, 2)               # cut to the episodes the runs have
+
+
+def test_max_steps_and_progress(runs):
+    run = runs["a"]
+    assert max_steps(run) is None                     # the fake settings log no env
+    run.settings["env"] = {"max_steps": 900}
+    assert max_steps(run) == 900
+    f = frame(run, -2, 3)                             # 3 steps taken
+    assert progress(f, 900) == pytest.approx(3 / 900)
+    assert progress(f, 2) == 1.0 and progress(f, None) == 0.0
+
+
+def fake(status, length):
+    return Frame(k=0, t=0, episode=None if status == NO_EPISODE else 5, episode_length=length,
+                 status=status)
+
+
+def test_finishing_order_ranks_only_finished_agents_and_shares_ties():
+    frames = {"plain": fake(TIMED_OUT, 900), "door": fake(REACHED_GOAL, 507),
+              "rec": fake(REACHED_GOAL, 186), "q": fake(REACHED_GOAL, 186),
+              "mcts": fake(MOVING, 40), "lss": fake(NO_EPISODE, 0)}
+    order = finishing_order(frames)
+    assert order["finished"] == [(1, "rec", 186), (1, "q", 186), (3, "door", 507)]
+    assert order["timed_out"] == [("plain", 900)]
+    assert order["moving"] == ["mcts"] and order["missing"] == ["lss"]
+
+
+def test_finishing_order_fills_in_as_the_step_advances(runs):
+    """At k = 0, a reaches the goal after 2 steps, b after 4."""
+    def at(t):
+        return finishing_order({label: frame(r, 0, t) for label, r in runs.items()})
+    assert at(1)["finished"] == [] and at(1)["moving"] == ["a", "b"]
+    assert at(2)["finished"] == [(1, "a", 2)] and at(2)["moving"] == ["b"]
+    assert at(4)["finished"] == [(1, "a", 2), (2, "b", 4)]
+
+
+def test_card_rows_wrap_after_the_row_length():
+    four = ["p", "d", "r", "q"]
+    assert card_rows(four, 4) == [four]
+    assert card_rows(four + ["lrta"], 4) == [four, ["lrta"]]
+    assert card_rows(four, 2) == [["p", "d"], ["r", "q"]]
+    assert card_rows([], 4) == []
 
 
 def test_play_tick_stops_at_the_end():

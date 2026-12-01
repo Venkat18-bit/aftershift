@@ -92,11 +92,12 @@ def status_text(frame):
     return f"step {frame.steps} of {frame.episode_length}"
 
 
-def draw_grid(map_data, frame, codes, color, name, size=3.2):
-    """One agent's panel: the grid at `frame` (codes = replay.grid_codes of that frame)."""
+def draw_grid(map_data, frame, codes, color, size=3.2):
+    """One agent's grid at `frame` (codes = replay.grid_codes of that frame). Only the picture:
+    the agent's name, counters and status are shown by the dashboard card around it, in large
+    text that reads on a projector."""
     _style()
-    # constrained layout keeps room for the title and the two-line label (nothing clipped)
-    fig, ax = plt.subplots(figsize=(size, size * 1.18), layout="constrained")
+    fig, ax = plt.subplots(figsize=(size, size), layout="constrained")
     ax.imshow(rgb_image(codes, color), interpolation="nearest")
     rows, cols = codes.shape
     # Thin cell lines; no axes, ticks or data grid (it is a picture, not a chart).
@@ -123,17 +124,14 @@ def draw_grid(map_data, frame, codes, color, name, size=3.2):
         r, c = frame.robot
         ax.add_patch(Circle((c, r), 0.36, facecolor=color, edgecolor=TEXT, linewidth=1.2,
                             zorder=5))
-
-    ax.set_title(name, loc="left", fontsize=10, color=TEXT)
-    ax.set_xlabel(f"{counters_text(frame)}\n{status_text(frame)}", fontsize=8, color=TEXT_2,
-                  loc="left")
     return fig
 
 
-def grid_legend(size=3.2):
-    """A small key for the grid panels (shown once, not in every panel)."""
+def grid_legend(width=7.0):
+    """A small key for the grid panels (shown once, not in every panel). Three columns over two
+    rows, so it fits any page width without being cut off."""
     _style()
-    fig, ax = plt.subplots(figsize=(size * 2, 0.35))
+    fig, ax = plt.subplots(figsize=(width, 0.55))
     ax.axis("off")
     handles = [Patch(color=WALL_COLOR, label="wall"),
                Patch(facecolor=DOOR_CLOSED_COLOR, label="closed door (true state)"),
@@ -141,7 +139,8 @@ def grid_legend(size=3.2):
                Patch(color=tint(TEXT_2), label="route this episode (agent's colour)"),
                Line2D([], [], marker="o", linestyle="none", markerfacecolor=TEXT_2,
                       markeredgecolor=TEXT, markersize=8, label="robot")]
-    ax.legend(handles=handles, loc="center left", ncol=5, fontsize=7, handlelength=1.2)
+    ax.legend(handles=handles, loc="center left", ncol=3, fontsize=8, handlelength=1.2,
+              columnspacing=1.5)
     return fig
 
 
@@ -192,9 +191,10 @@ def draw_episode_costs(series, styles, k_current, size=(9.0, 2.8)):
         ax.set_ylim(0, np.nanmax(values) * 1.15)
         ax.set_ylabel("episode cost")
     ax.axvline(-0.5, color=TEXT_2, linewidth=0.8)
-    # Label at the bottom: the top is where timed-out episodes (x) sit.
-    ax.annotate("change", (-0.5, 0.0), xycoords=("data", "axes fraction"), xytext=(3, 3),
-                textcoords="offset points", ha="left", va="bottom", fontsize=7, color=TEXT_2)
+    # Label to the LEFT of the line, at the top: clear of the line itself, of the dotted line of
+    # the episode shown (often k = 0, just right of it) and of the low pre-change costs.
+    ax.annotate("change", (-0.5, 1.0), xycoords=("data", "axes fraction"), xytext=(-4, -3),
+                textcoords="offset points", ha="right", va="top", fontsize=7, color=TEXT_2)
     ax.axvline(k_current, color=TEXT_2, linewidth=0.8, linestyle=":")
     ax.set_xlabel("episode, counted from the change (0 = first episode after it)")
     handles += oracle_line

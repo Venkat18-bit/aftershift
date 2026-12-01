@@ -64,6 +64,34 @@ def test_step_and_jump_buttons_move_the_shared_timeline(app):
     assert not app.exception
 
 
+def finishing(app):
+    return next(m.value for m in app.markdown if m.value.startswith("**Finishing order:**"))
+
+
+def test_race_view_finishing_order_and_counters_match_the_logs(app):
+    assert "nobody has reached the goal yet" in finishing(app)
+    assert "run episode 214" in " ".join(m.value for m in app.markdown)   # shown once, above
+    by_key(app.button, "replay_end").click().run()
+    assert finishing(app) == (
+        "**Finishing order:** 1. recency ADP (λ = 0.95) — 186 steps · "
+        "2. Q-learning (α = 1.0) — 379 steps · 3. door-memory ADP — 507 steps · "
+        "timed out: plain ADP (900)")
+    cost = {m.value for m in app.metric if m.label == "Cost"}
+    assert cost == {"904", "652", "190", "498"}        # the logged episode totals (Step 1)
+
+
+def test_layout_switch_defaults_to_one_row_and_keeps_the_cards(app):
+    assert by_key(app.radio, "replay_layout").value == "one row"
+    texts = [m.value for m in app.markdown]
+    assert any(t.startswith("**plain ADP**") and ":gray-badge[" in t for t in texts)
+    by_key(app.button, "replay_end").click().run()
+    assert any(t.startswith("**plain ADP**") and ":red-badge[:material/timer_off: timed out]" in t
+               for t in (m.value for m in app.markdown))
+    by_key(app.radio, "replay_layout").set_value("2 per row").run()
+    assert not app.exception
+    assert {m.value for m in app.metric if m.label == "Cost"} == {"904", "652", "190", "498"}
+
+
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
     by_key(app.selectbox, "experiment").set_value("core_eval_timing").run()
     assert not app.exception

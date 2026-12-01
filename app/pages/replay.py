@@ -31,4 +31,5 @@ labels = st.sidebar.multiselect(
     help="All agents of the experiment with a run of this scenario and seed (config order). "
          "Teammates' agents appear here as soon as their runs are in the results.")
 
-widgets.replay_block(index, scenario, seed, labels, key="replay")
+layout = widgets.layout_picker(key="replay")
+widgets.replay_block(index, scenario, seed, labels, key="replay", layout=layout)
