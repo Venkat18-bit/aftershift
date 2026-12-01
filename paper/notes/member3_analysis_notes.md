@@ -3,9 +3,54 @@
 Shared job of Member 3: the statistics and figures for `results/core_eval` (team plan section 5).
 Code in `analysis/`, output in `results/core_eval/analysis/`, rebuilt by one command:
 `python -m analysis.make_figures --experiment core_eval`. Only the standard library, NumPy and
-Matplotlib are used (no SciPy). No result or config file is changed by the analysis.
+Matplotlib are used (no SciPy). No result or config file is changed by the analysis. Two runs of
+the command give byte-identical output files.
 
-## Honesty statement (written before the analysis code was run)
+## Contents
+- [Outputs](#outputs)
+- [Key results (core_eval, p = 0)](#key-results-core_eval-p--0)
+- [Honesty statement](#honesty-statement-first-written-before-the-analysis-code-was-run-updated-after-step-4)
+- [Statistics](#statistics-analysisstatspy) · [Reading the runs](#reading-the-runs-analysisloadpy) ·
+  [Tables](#tables-analysistablespy-analysismake_figurespy) ·
+  [Paired comparisons](#paired-comparisons-against-plain-adp-results) ·
+  [Hypotheses](#hypotheses-h3-and-h4-analysishypothesespy) ·
+  [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
+- [Limitations and open items](#limitations-and-open-items)
+
+## Outputs
+All in `results/core_eval/analysis/`; every figure has the CSV of the numbers drawn in it.
+
+| File | What it holds |
+|---|---|
+| `table_stats.csv` | mean, 95% t-CI, std, min, max and n_distinct per agent × scenario × metric |
+| `table_paired_vs_plain.csv` | per-seed differences against plain ADP, t and bootstrap CIs |
+| `hypotheses_h3.csv`, `hypotheses_h4.csv`, `hypotheses.md` | H3 and H4, tested as written |
+| `door_visibility.csv` | why no agent finds the new shortcut (door seen / bumped / closest approach) |
+| `fig1_change_window_main.png`, `fig1_change_window_all.png` + `.csv` | episode cost around the change |
+| `fig2_relative_excess.png` + `.csv` | Phase-2 relative excess cost |
+| `fig3_first_episode_cost.png` + `.csv` | first Phase-2 episode cost, with the oracle |
+| `fig4_recovery.png` + `table_recovery.csv` | recovery (a) steps and (b) episodes, NR shown as such |
+| `fig5_tradeoff.png` + `.csv` | Phase-1 learning cost vs Phase-2 relative excess |
+| `fig6_latency.png` + `.csv` | computation time per step (detailed-logging runs) |
+
+## Key results (core_eval, p = 0)
+Logged results from the 240 evaluation runs; details and caveats in the sections below.
+- **H3 holds on 1 of 3 blocked-route maps** (map 2: door-memory ADP recovers in 2 episodes vs
+  plain ADP's 5, in 10/10 seeds; map 1: 4 vs 3; map 3: 4 vs 4).
+- **H4 is untested:** no agent ever comes next to the opened door, so no agent finds the
+  shortcut. The step logs show why (see "Why no agent finds the shortcut").
+- **Recency-weighted ADP adapts fastest** to a blocked route on every map (1 / 1 / 3 episodes;
+  116 / 138 / 178 steps). Q-learning is slowest in episodes (17 / 26 / 30).
+- **Plain ADP's first episode after a blocked route times out in all 30 runs.** Its costs are
+  therefore lower bounds, and comparisons against it are conservative where the other agent does
+  better.
+- **ADP levels off in Phase 1 after 2.9–4.4× fewer environment steps than Q-learning.** An ADP
+  step's median time is about 15 µs, but its mean is 200–3500× larger because value iteration
+  reruns. These times come from detailed-logging runs, so they are provisional.
+- **Most CIs rest on few distinct runs** (often 1–4 of 10 seeds), because runs at p = 0 are
+  deterministic and differ only through τ.
+
+## Honesty statement (first written before the analysis code was run; updated after step 4)
 Before writing the analysis, a quick read-only look at `summary.csv` and the step logs showed:
 recovery (b) is the same in all 10 seeds of every agent × scenario cell; no agent recovers in any
 new-shortcut run; in the new-shortcut runs the opened door is never observed in Phase 2; and many
@@ -152,6 +197,36 @@ the results section):**
 - **Phase-1 learning cost** (steps until levelled off) is identical across seeds, because
   Phase 1 is deterministic at p = 0 and τ only adds episodes after it. Plain and recency ADP
   have equal Phase-1 cost, as expected (see the tuning notes).
+
+## Paired comparisons against plain ADP (results)
+From `table_paired_vs_plain.csv`, blocked routes: per-seed differences agent − plain ADP
+(negative = better than plain ADP). They show the mean difference, the 95% t-CI, and the number
+of distinct (agent, plain) run pairs. Bootstrap CIs agree with the t-CIs to the shown precision.
+New-shortcut differences are exactly 0 for every agent and metric, because all agents behave
+identically there.
+
+| Map | Agent | Relative excess: mean diff (95% t-CI) | Recovery (a) steps at 10%: mean diff (95% t-CI) | Distinct pairs |
+|---|---|---|---|---|
+| map 1 | door-memory ADP | −0.728 (−0.729, −0.727) | −1430 | 4 |
+| | recency ADP | −0.926 (−0.927, −0.926) | −1700 | 4 |
+| | Q-learning | −0.693 (−0.693, −0.692) | −1140 | 4 |
+| map 2 | door-memory ADP | −1.02 (−1.02, −1.02) | −3930 (−3940, −3930) | 4 |
+| | recency ADP | −1.16 (−1.16, −1.16) | −4360 | 4 |
+| | Q-learning | −0.255 (−0.256, −0.255) | −908 | 4 |
+| map 3 | door-memory ADP | −0.387 (−0.397, −0.376) | −1360 (−1390, −1320) | 10 |
+| | recency ADP | −0.508 (−0.519, −0.498) | −1660 (−1690, −1620) | 10 |
+| | Q-learning | **+0.151** (0.140, 0.162) | **+735** (700, 769) | 10 |
+
+How to read it:
+- Where no interval is given, the CI collapses to the mean (zero width): the differences are the
+  same in every seed. Maps 1 and 2 have only 4 distinct pairs, so their intervals are far too
+  narrow to stand for real uncertainty (flagged in the CSV). Only map 3 has 10 distinct pairs.
+- Plain ADP's costs are lower bounds (timeouts). So every negative difference understates the
+  advantage, and the two positive ones (Q-learning on map 3) may overstate the disadvantage.
+- **In steps (a), door-memory ADP beats plain ADP on all three maps**, by 1360–3930 steps. That
+  includes maps 1 and 3, where H3, which is defined in episodes (b), does not hold. H3's verdict
+  stands as tested. The difference arises because plain ADP's few bad episodes are very long
+  (timeouts), which an episode count does not see.
 
 ## Hypotheses H3 and H4 (analysis/hypotheses.py)
 Output: `hypotheses_h3.csv`, `hypotheses_h4.csv` and `hypotheses.md`. The markdown is generated
@@ -338,7 +413,8 @@ within a row.
 | Q-learning | 3600 (2562–4638) | 0.77 (0.09–1.46) |
 
 - **What it supports:** the model-based agents (ADP) level off after fewer environment steps
-  than model-free Q-learning: 4.4× fewer for plain and recency ADP, 2.9× for door-memory ADP. That gap is clear, and the intervals do not overlap.
+  than model-free Q-learning: 4.4× fewer for plain and recency ADP, 2.9× for door-memory ADP.
+  That gap is clear, and the intervals do not overlap.
 - **What it does not support on its own:** a ranking of Phase-2 excess. The y-intervals over
   scenarios overlap widely, because the new-shortcut scenarios (identical for every agent) and the
   blocked routes are pooled. The agent comparison belongs in the paired per-seed differences
@@ -392,9 +468,11 @@ all 13 files of figures 1–6 are written.
   recovered seeds, 95% t-interval). Grey hatched bars (NR): not recovered within 100 episodes in
   all seeds; their height is not a value. No agent recovers after a new shortcut.
 - **Figure 5.** Phase-1 learning cost against Phase-2 excess cost, one large marker per agent
-  (mean of six scenario means, 95% t-interval over scenarios); small markers are single
-  scenarios. The ADP versions level off after 2.9–4.4× fewer environment steps than Q-learning.
-  Their Phase-2 excess cannot be ranked at this level of pooling (see the paired comparisons).
+  (mean of six scenario means); small markers are single scenarios. The error bars are a 95%
+  t-interval over the six scenario means: they show how much the agent varies across the six
+  scenarios, not uncertainty from the seeds. The ADP versions level off after 2.9–4.4× fewer
+  environment steps than Q-learning. Their Phase-2 excess cannot be ranked at this level of
+  pooling (see the paired comparisons).
 - **Figure 6.** Computation time per step after the change (log scale; box 25–75%, whiskers
   5–95%, ◇ mean, • max), from detailed-logging runs. ADP's median step takes about 15 µs, but
   value-iteration reruns make its mean 200–3500× larger. Q-learning stays below 0.1 ms at the
@@ -407,3 +485,26 @@ deterministic, seeds differ only through the change time, and several seeds can 
 runs. We therefore state the number of distinct runs next to every interval. Comparisons with
 plain ADP are paired by seed: we report the mean per-seed difference with t and percentile
 bootstrap (10,000 resamples) intervals.
+
+## Limitations and open items
+- **Few distinct runs.** At p = 0 the runs are deterministic, and the seeds differ only through
+  τ. Many cells have 1–4 distinct Phase-2 runs out of 10 seeds, so their CIs describe very few
+  independent observations. Every CI states n_distinct. Runs with slips (the extension) would
+  give genuinely random seeds.
+- **Plain ADP's costs are lower bounds** (timeouts at 900 steps in its first blocked-route
+  episode). Comparisons are conservative where the other agent is better, and upper bounds where
+  it is worse (Q-learning, map 3).
+- **H4 could not be tested** with these scenarios: no agent ever sees the opened door. Possible
+  follow-ups (team decision): a shortcut door next to the old route, or more exploration.
+- **Latency is from detailed-logging runs.** `--timing` runs for `core_eval` (about 1.5 h) are
+  needed before latency goes into the paper.
+- **Rules fixed after a first look:** the H3 edge-case rules and the H4 definition (see the
+  honesty statement). None of them affected a verdict.
+- **Figure 5 deviates from the plan:** its CI is over the 6 scenario means instead of the 60 runs
+  (see figure 5).
+- **The oracle is the breadth-first-search stand-in** until `agents/astar.py` exists. It gives
+  the same optimal costs on these maps.
+- **Only the ADP versions and Q-learning are in `core_eval`.** LRTA\*, LSS-LRTA\*, A\* replanning
+  and MCTS are added by their owners. The analysis takes any agent in the config's agent list
+  (colours for up to 8). Two exceptions: `BASE_AGENT` for the paired comparisons, and H3/H4,
+  which name the ADP versions.

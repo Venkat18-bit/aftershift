@@ -537,12 +537,12 @@ def fig5_tradeoff(runs, agents, scenarios, out):
                     elinewidth=1.0, capsize=2, label=name, zorder=3)
         suffix = " (≥: lower bound)" if pooled["rel_excess_lower_bound"] else ""
         px = pooled["phase1_steps_to_level_mean"]
-        # Two agents at (almost) the same x: the second one's label goes to the left.
+        # Two agents at (almost) the same x: the second one's label goes below-right of its
+        # marker instead of above-right, so the two labels do not overlap.
         clash = any(abs(px - x) < 0.05 * x_span for x in labelled_right)
         ax.annotate(name + suffix, (px, pooled["rel_excess_mean"]),
-                    xytext=(-8, -4) if clash else (8, 6), textcoords="offset points",
-                    ha="right" if clash else "left", va="top" if clash else "bottom",
-                    fontsize=8, color=TEXT)
+                    xytext=(8, -6) if clash else (8, 6), textcoords="offset points",
+                    ha="left", va="top" if clash else "bottom", fontsize=8, color=TEXT)
         if not clash:
             labelled_right.append(px)
     ax.set_xlabel("Phase-1 learning cost: environment steps until levelled off")
@@ -554,8 +554,9 @@ def fig5_tradeoff(runs, agents, scenarios, out):
                       markersize=8, label=styles[a][2]) for a in agents]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.97), ncol=2)
     fig.text(0.0, -0.04, "Large markers: mean of the 6 scenario means (= mean of all 60 runs), "
-             "with a 95% t-CI over the 6 scenario means (df = 5): it shows differences between "
-             "scenarios.\nSmall faint markers: per-scenario means over 10 seeds. Plain and recency "
+             "with a 95% t-CI over the 6 scenario means (df = 5): variation across scenarios, "
+             "not seed uncertainty.\nSmall faint markers: per-scenario means over 10 seeds. Plain "
+             "and recency "
              "ADP have the same Phase-1 cost (Phase 1 is identical at p = 0).",
              fontsize=7, color=TEXT_2, va="top")
     return [csv_path, _save(fig, out / "fig5_tradeoff.png")]
