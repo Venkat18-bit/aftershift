@@ -17,6 +17,10 @@ Figures in this module:
   fig1_change_window_all.png   the same for all six scenarios (rows: test, columns: map)
   fig2_relative_excess.png     Phase-2 relative excess per agent and scenario
   fig3_first_episode_cost.png  cost of the first Phase-2 episode, with the oracle cost
+  fig4_recovery.png            recovery (a) steps and (b) episodes, NR shown as such
+  fig5_tradeoff.png            Phase-1 learning cost vs Phase-2 relative excess
+  fig6_latency.png             computation time per step, from the --timing runs
+  fig6_latency_detailed.png    the same from the detailed-logging runs (box plots), for comparison
 """
 
 import matplotlib
@@ -32,6 +36,7 @@ from matplotlib.ticker import FuncFormatter, NullFormatter  # noqa: E402
 from analysis.load import WINDOW_BEFORE  # noqa: E402
 from analysis.stats import ci_note, count_distinct, mean_ci  # noqa: E402
 from analysis.tables import group_runs, write_csv  # noqa: E402
+from analysis.timing import latency_rows  # noqa: E402
 
 # Categorical slots in fixed order (dataviz reference palette, light mode).
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -584,14 +589,84 @@ def latency_data(runs, agents, scenarios):
     return rows
 
 
-def fig6_latency(runs, agents, scenarios, out):
+def _latency_axes(runs, scenarios):
+    """(fig, {scenario: ax}, by_scen): the 2 x 3 grid of figure 6, rows = test, columns = map."""
+    by_scen = {}
+    for r in runs:
+        by_scen.setdefault(r.scenario, []).append(r)
+    tests = list(dict.fromkeys(by_scen[s][0].test for s in scenarios))
+    maps = list(dict.fromkeys(by_scen[s][0].map for s in scenarios))
+    fig, axes = plt.subplots(len(tests), len(maps), figsize=(3.6 * len(maps), 3.2 * len(tests)),
+                             sharey=True, squeeze=False)
+    ax_of = {s: axes[tests.index(by_scen[s][0].test)][maps.index(by_scen[s][0].map)]
+             for s in scenarios}
+    for row in axes:
+        row[0].set_ylabel("seconds per step (log scale)")
+    return fig, ax_of, by_scen
+
+
+# (statistic column, marker, legend text, x offset within the agent's slot)
+LATENCY_MARKERS = [
+    ("median_of_run_medians", "o", "median (median over seeds of each run's median)", -0.24),
+    ("median_of_run_p95", "^", "95th percentile (median over seeds of each run's p95)", -0.08),
+    ("mean", "D", "mean (pooled over all steps and seeds)", 0.08),
+    ("max", "v", "max (over all steps and seeds)", 0.24),
+]
+LATENCY_RANGES = {"median_of_run_medians": ("run_median_min", "run_median_max"),
+                  "median_of_run_p95": ("run_p95_min", "run_p95_max")}
+
+
+def fig6_latency(timing_runs, agents, scenarios, out):
+    """Figure 6 from the --timing runs (no per-step logging, so no disk writes inside the timed
+    steps). Per agent four markers: median and 95th percentile (median over the seeds of each
+    run's value, bar = range across seeds), pooled mean and max. Log y, one panel per scenario.
+    Box plots are not possible here: timing runs keep per-run statistics, not every step."""
+    _style()
+    styles = agent_styles(agents)
+    rows = latency_rows(timing_runs, agents, scenarios, source="timing")
+    csv_path = out / "fig6_latency.csv"
+    write_csv(csv_path, rows)
+    fig, ax_of, by_scen = _latency_axes(timing_runs, scenarios)
+    for s in scenarios:
+        ax = ax_of[s]
+        present = [r for a in agents for r in rows if r["scenario"] == s and r["agent"] == a]
+        for i, r in enumerate(present, start=1):
+            color = styles[r["agent"]][0]
+            for stat, marker, _, dx in LATENCY_MARKERS:
+                if stat in LATENCY_RANGES:
+                    lo, hi = (r[c] for c in LATENCY_RANGES[stat])
+                    ax.vlines(i + dx, lo, hi, color=color, linewidth=1.0)
+                ax.plot(i + dx, r[stat], marker=marker, markersize=5, color=color,
+                        markeredgecolor=TEXT, markeredgewidth=0.5, linestyle="none")
+        ax.set_yscale("log")
+        ax.set_xticks(range(1, len(present) + 1),
+                      [styles[r["agent"]][2].split(" (")[0] for r in present],
+                      rotation=30, ha="right")
+        ax.set_xlim(0.5, len(present) + 0.5)
+        ax.grid(axis="x", visible=False)
+        ax.set_title(scenario_title(s, by_scen), loc="left", fontsize=9)
+    fig.tight_layout()
+    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
+    handles += [Line2D([], [], marker=m, color=TEXT_2, markeredgecolor=TEXT, linestyle="none",
+                       label=text) for _, m, text, _ in LATENCY_MARKERS]
+    handles.append(Line2D([], [], color=TEXT_2, label="vertical bar: range over the 10 seeds"))
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
+    fig.text(0.0, -0.20, "Phase-2 time in the agent's act() + observe() per step, from the "
+             "--timing runs (results/core_eval_timing: same runs, no per-step logging). Timing runs "
+             "keep per-run statistics only,\nso the median and 95th percentile are medians over "
+             "the seeds of each run's value, not percentiles of all steps pooled; mean and max are "
+             "exact over all steps.", fontsize=7, color=TEXT_2, va="top")
+    return [csv_path, _save(fig, out / "fig6_latency.png")]
+
+
+def fig6_latency_detailed(runs, agents, scenarios, out):
     """Box plots of Phase-2 computation time per step, per agent, one panel per scenario (log y).
     Box = 25th-75th percentile, line = median, whiskers = 5th-95th percentile, diamond = mean,
-    dot = max. From detailed-logging runs (see the note on the figure)."""
+    dot = max. From the detailed-logging runs: kept for comparison with figure 6 (timing runs)."""
     _style()
     styles = agent_styles(agents)
     rows = latency_data(runs, agents, scenarios)
-    csv_path = out / "fig6_latency.csv"
+    csv_path = out / "fig6_latency_detailed.csv"
     write_csv(csv_path, rows)
     groups = group_runs(runs)
     by_scen = {}
@@ -632,7 +707,7 @@ def fig6_latency(runs, agents, scenarios, out):
                 Line2D([], [], color=TEXT_2, label="box 25–75%, line median, whiskers 5–95%")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4)
     fig.text(0.0, -0.09, "Phase-2 time in the agent's act() + observe() per step, all seeds "
-             "pooled. Measured in detailed-logging runs (about 15% slower overall); the paper's "
-             "latency should come from --timing runs, which have not been made yet.",
+             "pooled. Measured in the detailed-logging runs (step logs written during the run), "
+             "for comparison with figure 6, which uses the --timing runs.",
              fontsize=7, color=TEXT_2)
-    return [csv_path, _save(fig, out / "fig6_latency.png")]
+    return [csv_path, _save(fig, out / "fig6_latency_detailed.png")]

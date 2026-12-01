@@ -216,7 +216,10 @@ internals in `agent_log.npz` also contain the agents' own timing arrays, which d
 
 **Timing runs.** Add `--timing` to the command. Detailed logging (steps and internals) is switched
 off, so disk writes do not distort the measured computation time. Results go to
-`results/<experiment>_timing/`. Latency for the paper should come from timing runs.
+`results/<experiment>_timing/`. Latency for the paper comes from timing runs.
+`results/core_eval_timing/` holds the timing runs of `core_eval`: the same 240 runs, seeds and
+parameters. Apart from the measured times, their results match the detailed runs exactly (0
+differences in 240 runs and 74,808 episodes; checked by the analysis command, see below).
 
 **Experiment configs** are in `experiments/configs/`:
 
@@ -260,6 +263,16 @@ python -m analysis.make_figures --experiment core_eval
 - Runs that failed or had not levelled off in Phase 1 are left out and listed by the command.
 - Means are given with a 95% t-CI, the spread, and **n_distinct**, the number of different
   Phase-2 runs among the seeds. At p = 0 several seeds can produce the same run.
+- **Timing runs.** If `results/<experiment>_timing/` exists (another folder can be given with
+  `--timing-experiment`), the command first compares it with the detailed runs. It compares
+  every run's `summary.csv` row, segments, `episodes.csv` rows and `settings.json`, exactly,
+  except the measured-time columns and the run's name, commit and logging flag.
+  - The result is written to `timing_consistency.csv`, and every difference to
+    `timing_differences.csv`. **Any difference stops the command.**
+  - If the runs match, figure 6 (`fig6_latency.png`) is built from the timing runs.
+    `fig6_latency_detailed.png` shows the detailed runs for comparison, and
+    `table_latency_timing_vs_detailed.csv` puts the two side by side.
+  - Without a timing folder, figure 6 is skipped and the rest is built as usual.
 - Definitions, results, caveats and figure captions are in
   `paper/notes/member3_analysis_notes.md`.
 
@@ -283,6 +296,8 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
   55 MB. Each development seed of stage 1 (72 runs) took 17–22 min.
 - **Logging overhead.** The same run took 25.2 s with detailed logging and 22.0 s with `--timing`
   (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
+  Over all of `core_eval`, the ADP versions' median and 95th-percentile step times were mostly
+  5–30% higher with detailed logging (`table_latency_timing_vs_detailed.csv`).
 - **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
   with `smoke.json` first. MCTS at about 1,000 simulations per move is likely to be the most
   expensive.
