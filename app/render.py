@@ -294,7 +294,8 @@ def draw_ci_bars(rows, styles, ylabel, title="", log=False, interval_label="95% 
     fig, ax = plt.subplots(figsize=(3.6 + 1.3 * len(rows), height), layout="constrained")
     xs = np.arange(len(rows))
     tops = [r["hi"] if r["hi"] is not None else r["mean"] for r in rows if r["mean"] is not None]
-    top = max(tops, default=1.0) * (3.0 if log else 1.25) or 1.0
+    # Room above the tallest bar for its two-line label (a log axis needs a factor, not a margin)
+    top = max(tops, default=1.0) * (6.0 if log else 1.3) or 1.0
     for x, r in zip(xs, rows):
         color = styles[r["agent"]][0]
         if r["mean"] is None:   # no value at all: every seed not recovered
@@ -307,12 +308,18 @@ def draw_ci_bars(rows, styles, ylabel, title="", log=False, interval_label="95% 
                     bbox={"boxstyle": "round,pad=0.15", "facecolor": SURFACE, "edgecolor": "none"})
             continue
         hatch = LOWER_BOUND_HATCH if r.get("lower_bound") else None
-        ax.bar(x, r["mean"], 0.7, color=color, hatch=hatch,
-               edgecolor=TEXT if hatch else SURFACE, linewidth=0.4 if hatch else 0)
+        if log:
+            # On a log axis a bar's length depends on where the axis starts: draw a dot instead.
+            ax.plot(x, r["mean"], marker="o", markersize=10, color=color,
+                    markeredgecolor=SURFACE, markeredgewidth=2, linestyle="none", zorder=3)
+        else:
+            ax.bar(x, r["mean"], 0.7, color=color, hatch=hatch,
+                   edgecolor=TEXT if hatch else SURFACE, linewidth=0.4 if hatch else 0)
         if r["lo"] is not None and r["hi"] is not None:
             ax.errorbar(x, r["mean"], yerr=[[r["mean"] - r["lo"]], [r["hi"] - r["mean"]]],
                         color=TEXT_2, linewidth=1.0, capsize=3)
-        label = f"{r['mean']:.3g}\nd={r['n_distinct']}"
+        # d = distinct runs; sources without it (latency) give their own count, e.g. "n=10 runs"
+        label = f"{r['mean']:.3g}\n" + r.get("count_text", f"d={r['n_distinct']}")
         if r.get("n_not_recovered"):
             label += f"\nNR {r['n_not_recovered']}/{r['n_seeds']}"
         ax.annotate(label, (x, r["hi"] if r["hi"] is not None else r["mean"]), xytext=(0, 2),
@@ -322,8 +329,16 @@ def draw_ci_bars(rows, styles, ylabel, title="", log=False, interval_label="95% 
     ax.grid(axis="x", visible=False)
     if log:
         ax.set_yscale("log")
+        ax.set_xlim(-0.6, len(rows) - 0.4)
+        lows = [r["lo"] if r["lo"] is not None else r["mean"] for r in rows
+                if r["mean"] is not None]
+        if lows:                    # room below the smallest value and its range cap
+            ax.set_ylim(bottom=min(lows) / 2)
     ax.set_ylim(top=top)
     ax.set_ylabel(ylabel)
+    if not tops:                # no agent has a value: an axis scale would mean nothing
+        ax.set_yticks([])
+        ax.set_ylabel("no values: no seed recovered")
     if title:
         ax.set_title(title, loc="left")
     handles = [Line2D([], [], color=TEXT_2, marker="|", linestyle="none", markersize=10,

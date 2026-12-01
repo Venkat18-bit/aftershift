@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from app.results_data import (card_h3, card_phase1_ratio, card_plain_timeouts,
-                              card_recovery_vs_base, family, key_numbers, number, read_rows)
+                              card_recovery_vs_base, comparison, display_rows, family,
+                              hypothesis_status, key_numbers, number, read_rows)
 
 REAL = Path(__file__).resolve().parents[1] / "results" / "core_eval" / "analysis"
 
@@ -73,6 +74,101 @@ def test_recovery_card_does_not_say_fewer_when_some_agent_is_slower(analysis):
 def test_missing_sources_leave_cards_out(tmp_path):
     cards, missing = key_numbers(tmp_path)
     assert cards == [] and len(missing) == 4
+
+
+# ---------- the Comparison page ----------
+
+STATS_COLS = ["scenario", "map", "test", "agent", "metric", "n_seeds", "n_used",
+              "n_not_recovered", "n_distinct", "distinct_basis", "mean", "ci_lo", "ci_hi",
+              "half_width", "std", "min", "max", "note"]
+SC = "map2_offices_blocked_route"
+
+
+def stat(agent, metric, mean, lo="", hi="", n_used="10", nr="", d="4", note=""):
+    row = dict.fromkeys(STATS_COLS, "")
+    row.update(scenario=SC, agent=agent, metric=metric, n_seeds="10", n_used=n_used,
+               n_not_recovered=nr, n_distinct=d, mean=mean, ci_lo=lo, ci_hi=hi, std="0",
+               min=mean, max=mean, note=note)
+    return row
+
+
+@pytest.fixture
+def compare_dir(tmp_path):
+    write(tmp_path / "table_stats.csv", [
+        stat("plain", "rel_excess", "1.2", "1.19", "1.21"),
+        stat("plain", "phase2.success_rate", "0.95"),            # some timeouts: lower bound
+        stat("door", "rel_excess", "0.4", "0.39", "0.41", d="2", note="CI likely too narrow"),
+        stat("door", "phase2.success_rate", "1"),
+        stat("plain", "recovery_episodes.0.10", "5", "5", "5", n_used="7", nr="3"),
+        stat("door", "recovery_episodes.0.10", "", n_used="0", nr="10", d="0"),
+    ])
+    write(tmp_path / "fig6_latency.csv", [
+        {"source": "timing", "scenario": SC, "agent": "plain", "n_runs": "10",
+         "n_steps": "5000", "mean": "0.01", "median_of_run_medians": "1.3e-05",
+         "run_median_min": "1.2e-05", "run_median_max": "1.5e-05", "median_of_run_p95": "0.1",
+         "run_p95_min": "0.08", "run_p95_max": "0.2", "max": "1.7"}])
+    return tmp_path
+
+
+def test_stats_comparison_reads_ci_distinct_and_lower_bounds(compare_dir):
+    rows, missing = comparison(compare_dir, SC, "rel_excess", ["plain", "door", "lrta"])
+    assert missing == ["lrta"]
+    plain, door = rows
+    assert (plain["mean"], plain["lo"], plain["hi"], plain["lower_bound"]) == (1.2, 1.19, 1.21, True)
+    assert door["lower_bound"] is False and door["n_distinct"] == 2
+
+
+def test_recovery_keeps_not_recovered_seeds_out_of_the_mean(compare_dir):
+    rows, _ = comparison(compare_dir, SC, "recovery_episodes.0.10", ["plain", "door"])
+    assert (rows[0]["mean"], rows[0]["n_used"], rows[0]["n_not_recovered"]) == (5.0, 7, 3)
+    assert rows[1]["mean"] is None and rows[1]["n_not_recovered"] == 10
+    table = display_rows(rows, "recovery_episodes.0.10", {"plain": "plain ADP"})
+    assert table[0]["agent"] == "plain ADP" and table[0]["seeds used"] == "7 of 10"
+    assert table[1]["value"] == "not recovered in any seed"
+    assert "interval (95% t-CI)" in table[0]
+
+
+def test_latency_has_a_seed_range_or_no_interval_never_a_ci(compare_dir):
+    rows, _ = comparison(compare_dir, SC, "latency.median", ["plain"])
+    r = rows[0]
+    assert (r["mean"], r["lo"], r["hi"], r["count_text"]) == (1.3e-05, 1.2e-05, 1.5e-05,
+                                                               "n=10 runs")
+    rows, _ = comparison(compare_dir, SC, "latency.mean", ["plain"])
+    assert rows[0]["lo"] is None and rows[0]["hi"] is None
+    table = display_rows(rows, "latency.mean", {})
+    assert "interval (none (pooled over all steps of the 10 seeds))" in table[0]
+
+
+def test_lower_bound_is_written_in_the_table(compare_dir):
+    rows, _ = comparison(compare_dir, SC, "rel_excess", ["plain"])
+    assert display_rows(rows, "rel_excess", {})[0]["value"] == "1.2 (lower bound)"
+
+
+def test_cross_member_hypotheses_are_never_given_a_verdict_without_their_output(tmp_path):
+    config = {"slip_prob": 0.0, "agents": [{"agent": "adp_plain"}]}
+    h2 = hypothesis_status("H2", config, ["map2_offices_blocked_route"], tmp_path)
+    assert h2["status"] == "not tested yet"
+    assert h2["missing"] == ["no runs of mcts", "no runs of lrta",
+                             "no slips in this experiment (slip probability 0)",
+                             "no analysis output (hypotheses_h2.csv)"]
+    h5 = hypothesis_status("H5", config, ["map2_offices_blocked_route"], tmp_path)
+    assert "no repeated-change scenarios in this experiment" in h5["missing"]
+    (tmp_path / "hypotheses_h5.csv").write_text("x\n")
+    full = {"slip_prob": 0.0, "agents": [{"agent": "mcts"}]}
+    assert hypothesis_status("H5", full, ["map1_x_repeated"], tmp_path)["status"] == "tested"
+
+
+@pytest.mark.skipif(not (REAL / "table_stats.csv").exists(), reason="core_eval analysis missing")
+def test_real_comparison_values_match_the_notes():
+    agents = ["adp_plain", "adp_door_memory", "adp_recency_0.95", "qlearning_plain"]
+    rows, missing = comparison(REAL, SC, "recovery_episodes.0.10", agents)
+    assert missing == [] and [r["mean"] for r in rows] == [5, 2, 1, 26]
+    rows, _ = comparison(REAL, SC, "rel_excess", agents)
+    assert [r["lower_bound"] for r in rows] == [True, False, False, False]
+    rows, _ = comparison(REAL, SC, "first_phase2_episode.cost", agents)
+    assert rows[0]["lower_bound"] and rows[0]["mean"] > 900       # the timed-out episode
+    rows, _ = comparison(REAL, "map1_corridors_blocked_route", "latency.median", agents)
+    assert rows[0]["mean"] == pytest.approx(1.32e-05, rel=1e-3) and rows[0]["lo"] < rows[0]["hi"]
 
 
 @pytest.mark.skipif(not (REAL / "families.csv").exists(), reason="core_eval analysis missing")

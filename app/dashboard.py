@@ -10,6 +10,7 @@ Pages:
     Overview -- research question, key numbers from the analysis CSVs, the storyline (landing page)
     Replay   -- synchronized panels replaying the same logged run, one per agent
     Behind the scenes -- one agent's logged internals (agent_log.npz); a view per agent class
+    Comparison -- one metric across agents with 95% CIs; status of the cross-member H2 and H5
     (Behind the scenes, Comparison, Per member and Results follow in the next steps.)
 Logic lives in plain, tested modules (app/data.py, app/replay.py, app/render.py); the pages and
 app/widgets.py only lay it out.
@@ -33,4 +34,5 @@ st.navigation([
     st.Page(PAGES / "overview.py", title="Overview", icon=":material/home:", default=True),
     st.Page(PAGES / "replay.py", title="Replay", icon=":material/play_circle:"),
     st.Page(PAGES / "behind.py", title="Behind the scenes", icon=":material/memory:"),
+    st.Page(PAGES / "comparison.py", title="Comparison", icon=":material/bar_chart:"),
 ]).run()

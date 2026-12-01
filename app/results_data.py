@@ -127,6 +127,165 @@ def card_phase1_ratio(analysis_dir):
 CARDS = (card_recovery_vs_base, card_h3, card_plain_timeouts, card_phase1_ratio)
 
 
+# ---------- the Comparison page ----------
+
+THETAS = (("0.05", "5%"), ("0.10", "10%"), ("0.20", "20%"))
+
+# key -> how to read it. source "stats": table_stats.csv (mean, 95% t-CI, n_distinct);
+# "latency": fig6_latency.csv from the --timing runs (no t-CI; see latency_rows).
+# lower_bound_if: the table_stats metric whose mean < 1 means some value was cut off by the
+# step limit (a timed-out episode), so the mean is a lower bound.
+METRICS = {
+    **{f"recovery_episodes.{t}": {"label": f"Recovery (b): episodes, at {p}", "source": "stats",
+                                  "unit": "episodes"} for t, p in THETAS},
+    **{f"recovery_steps.{t}": {"label": f"Recovery (a): steps, at {p}", "source": "stats",
+                               "unit": "environment steps"} for t, p in THETAS},
+    "rel_excess": {"label": "Phase-2 relative excess cost", "source": "stats",
+                   "unit": "excess / (oracle cost × episodes)",
+                   "lower_bound_if": "phase2.success_rate"},
+    "first_phase2_episode.cost": {"label": "Cost of the first episode after the change",
+                                  "source": "stats", "unit": "cost",
+                                  "lower_bound_if": "first_phase2_episode.success"},
+    "phase2.success_rate": {"label": "Phase-2 success rate", "source": "stats",
+                            "unit": "share of episodes reaching the goal"},
+    "latency.median": {"label": "Latency: median time per step (timing runs)",
+                       "source": "latency", "unit": "seconds per step",
+                       "value": "median_of_run_medians",
+                       "range": ("run_median_min", "run_median_max"),
+                       "interval": "range of the seeds' run medians"},
+    "latency.p95": {"label": "Latency: 95th percentile per step (timing runs)",
+                    "source": "latency", "unit": "seconds per step",
+                    "value": "median_of_run_p95", "range": ("run_p95_min", "run_p95_max"),
+                    "interval": "range of the seeds' run 95th percentiles"},
+    "latency.mean": {"label": "Latency: mean time per step (timing runs)", "source": "latency",
+                     "unit": "seconds per step", "value": "mean", "range": None,
+                     "interval": "none (pooled over all steps of the 10 seeds)"},
+    "latency.max": {"label": "Latency: slowest single step (timing runs)", "source": "latency",
+                    "unit": "seconds", "value": "max", "range": None,
+                    "interval": "none (the largest step of the 10 seeds)"},
+}
+DEFAULT_METRIC = "recovery_episodes.0.10"
+
+
+def _stats_rows(analysis_dir, scenario):
+    """{(agent, metric): row} of table_stats.csv for one scenario."""
+    return {(r["agent"], r["metric"]): r for r in read_rows(Path(analysis_dir) / "table_stats.csv")
+            if r["scenario"] == scenario}
+
+
+def stats_comparison(analysis_dir, scenario, metric, agents):
+    """Rows (one per agent, in the given order) of a table_stats metric, ready for the table and
+    render.draw_ci_bars; plus the agents that have no row. Nothing is recomputed."""
+    rows, missing = [], []
+    stats = _stats_rows(analysis_dir, scenario)
+    bound_metric = METRICS[metric].get("lower_bound_if")
+    for agent in agents:
+        r = stats.get((agent, metric))
+        if r is None:
+            missing.append(agent)
+            continue
+        bound = stats.get((agent, bound_metric)) if bound_metric else None
+        rows.append({
+            "agent": agent, "mean": number(r["mean"]), "lo": number(r["ci_lo"]),
+            "hi": number(r["ci_hi"]), "std": number(r["std"]), "min": number(r["min"]),
+            "max": number(r["max"]), "n_seeds": int(r["n_seeds"]), "n_used": int(r["n_used"]),
+            "n_not_recovered": int(r["n_not_recovered"]) if r["n_not_recovered"] else 0,
+            "n_distinct": int(r["n_distinct"]),
+            "lower_bound": bound is not None and number(bound["mean"]) < 1,
+            "note": r["note"]})
+    return rows, missing
+
+
+def latency_comparison(analysis_dir, scenario, metric, agents):
+    """Rows of a latency metric from fig6_latency.csv (timing runs). The median and 95th
+    percentile carry the range across the seeds' per-run values (not a CI); the mean and max
+    are pooled exactly and carry no interval."""
+    spec = METRICS[metric]
+    by_agent = {r["agent"]: r for r in read_rows(Path(analysis_dir) / "fig6_latency.csv")
+                if r["scenario"] == scenario and r.get("source", "timing") == "timing"}
+    rows, missing = [], []
+    for agent in agents:
+        r = by_agent.get(agent)
+        if r is None:
+            missing.append(agent)
+            continue
+        lo, hi = (number(r[spec["range"][0]]), number(r[spec["range"][1]])) if spec["range"] \
+            else (None, None)
+        n = int(r["n_runs"])
+        rows.append({"agent": agent, "mean": number(r[spec["value"]]), "lo": lo, "hi": hi,
+                     "n_seeds": n, "n_used": n, "n_not_recovered": 0, "n_distinct": None,
+                     "count_text": f"n={n} runs", "lower_bound": False,
+                     "steps": int(r["n_steps"])})
+    return rows, missing
+
+
+def comparison(analysis_dir, scenario, metric, agents):
+    """(rows, missing agents) for the Comparison page, from the right CSV for the metric."""
+    reader = latency_comparison if METRICS[metric]["source"] == "latency" else stats_comparison
+    return reader(analysis_dir, scenario, metric, agents)
+
+
+def _g(value):
+    return "" if value is None else f"{value:.4g}"
+
+
+def display_rows(rows, metric, names):
+    """The Comparison table: one row per agent, numbers as text (4 significant digits). The
+    interval column says what the interval is; lower bounds and not-recovered seeds are spelled
+    out, never hidden."""
+    spec = METRICS[metric]
+    interval = "95% t-CI" if spec["source"] == "stats" else spec["interval"]
+    out = []
+    for r in rows:
+        if r["mean"] is None:
+            value = "not recovered in any seed"
+        else:
+            value = _g(r["mean"]) + (" (lower bound)" if r["lower_bound"] else "")
+        row = {"agent": names.get(r["agent"], r["agent"]), "value": value,
+               f"interval ({interval})": (f"{_g(r['lo'])} – {_g(r['hi'])}"
+                                          if r["lo"] is not None else "")}
+        if spec["source"] == "stats":
+            row.update({"std": _g(r["std"]), "min": _g(r["min"]), "max": _g(r["max"]),
+                        "seeds used": f"{r['n_used']} of {r['n_seeds']}",
+                        "not recovered": r["n_not_recovered"] if metric.startswith("recovery")
+                        else "", "distinct runs": r["n_distinct"], "note": r["note"]})
+        else:
+            row.update({"runs": r["n_seeds"], "Phase-2 steps": r["steps"]})
+        out.append(row)
+    return out
+
+
+# ---------- cross-member hypotheses (H2, H5): status only, never a verdict without its CSV ----
+
+REQUIREMENTS = {
+    "H2": {"needs": "runs with slips (slip probability > 0) of MCTS and LRTA*",
+           "agents": ("mcts", "lrta"), "slips": True, "test": None,
+           "output": "hypotheses_h2.csv"},
+    "H5": {"needs": "repeated-change runs of MCTS and at least one learner",
+           "agents": ("mcts",), "slips": False, "test": "repeated",
+           "output": "hypotheses_h5.csv"},
+}
+
+
+def hypothesis_status(key, config, scenarios, analysis_dir):
+    """What H2 / H5 would need, what of it this experiment has, and whether an analysis output
+    for it exists. Status 'tested' only if that output file exists; otherwise 'not tested yet'."""
+    req = REQUIREMENTS[key]
+    present = {a["agent"] for a in config.get("agents", [])}
+    missing = [f"no runs of {a}" for a in req["agents"] if a not in present]
+    if req["slips"] and not float(config.get("slip_prob", 0) or 0) > 0:
+        missing.append("no slips in this experiment (slip probability 0)")
+    if req["test"] and not any(s.endswith(f"_{req['test']}") for s in scenarios):
+        missing.append(f"no {req['test']}-change scenarios in this experiment")
+    output = Path(analysis_dir) / req["output"]
+    if output.is_file():
+        return {"key": key, "status": "tested", "needs": req["needs"], "missing": missing,
+                "output": req["output"]}
+    missing.append(f"no analysis output ({req['output']})")
+    return {"key": key, "status": "not tested yet", "needs": req["needs"], "missing": missing,
+            "output": None}
+
+
 def key_numbers(analysis_dir):
     """(cards, missing): the Overview cards that the CSVs support, and the names of those whose
     source rows are missing (left out, never filled in)."""

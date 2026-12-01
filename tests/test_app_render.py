@@ -188,4 +188,16 @@ def test_ci_bars_without_interval_and_log_scale():
     assert fig.axes[0].get_yscale() == "log"
     assert "interval: range of the 10 seeds' medians" in [
         x.get_text() for x in fig.axes[0].get_legend().get_texts()]
+    assert not fig.axes[0].patches                     # log scale: a dot, never a bar
+    assert any(line.get_marker() == "o" for line in fig.axes[0].lines)
+    close(fig)
+
+
+def test_ci_bars_with_no_values_have_no_meaningless_axis():
+    styles = styles_for(["p"], ["p"])
+    rows = [{"agent": "p", "mean": None, "lo": None, "hi": None, "n_distinct": 0, "n_seeds": 10,
+             "n_not_recovered": 10, "lower_bound": False}]
+    fig = draw_ci_bars(rows, styles, "episodes")
+    ax = fig.axes[0]
+    assert list(ax.get_yticks()) == [] and ax.get_ylabel() == "no values: no seed recovered"
     close(fig)

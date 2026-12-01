@@ -124,6 +124,19 @@ def test_behind_the_scenes_shows_the_logged_adp_counters(overview):
     assert any("no dedicated view yet" in i.value for i in at.info)
 
 
+def test_comparison_page_defaults_and_latency(overview):
+    at = overview.switch_page("pages/comparison.py").run()
+    assert not at.exception, at.exception
+    assert by_key(at.selectbox, "cmp_scenario").value == "map2_offices_blocked_route"
+    assert by_key(at.selectbox, "cmp_metric").value == "recovery_episodes.0.10"
+    assert len(at.dataframe) == 1
+    badges = " ".join(m.value for m in at.markdown)
+    assert badges.count("not tested yet") == 2                    # H2 and H5
+    by_key(at.selectbox, "cmp_metric").set_value("latency.median").run()
+    assert not at.exception
+    assert any("Why no t-interval for latency" in m.value for m in at.markdown)
+
+
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
     by_key(app.selectbox, "experiment").set_value("core_eval_timing").run()
     assert not app.exception
