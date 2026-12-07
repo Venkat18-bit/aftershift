@@ -24,3 +24,34 @@ stays wrong in the model until the robot sees it, and the search plans with outd
 - **Precomputed moves:** every move is worked out once per belief, so a simulated move is a dictionary
   lookup. The tables are rebuilt only when a believed door changes.
 - **Legal actions are judged by the intended target.** A slip can still bump into a wall.
+
+## Step 2: map distance and rollout (the playout)
+**What:** `BeliefMap.distance(cell)` and `rollout(belief, cell, rng, epsilon, max_steps)`.
+
+**Map distance:** fewest moves from a cell to G on the believed map, by breadth-first search from G
+(every move costs the same, and moves are symmetric). Recomputed only when a believed door changes.
+A cell cut off from G gets the number of floor cells, longer than any real route, so scores stay finite.
+
+**Rollout policy (AIMA Ch. 5 playout policy):** with probability epsilon a random legal action,
+otherwise the legal action whose intended cell has the smallest map distance (ties at random).
+Each move is sampled from the belief, so slips and bumps happen as the agent expects.
+
+**Evaluation of a cut-off rollout:** estimate = cost paid so far + distance(last cell) x c.
+AIMA Ch. 5 suggests an evaluation function instead of always playing to the end. The distance ignores
+slips, so the estimate is optimistic when p > 0.
+
+**Design decision: map distance, not straight-line (Manhattan) distance** (owner's choice, Dec 4).
+Measured on our maps (300 rollouts from S per scenario, epsilon 0.2, cap 200): with Manhattan distance
+rollouts reached G in 0% of rollouts on 8 of 12 scenario/phase combinations (51% on one more), because they push into
+walls. With map distance they reached G in 100% on all 12. The map distance uses only the agent's
+own belief, never the real doors. Consequence for the analysis: the rollouts are strong, so pure Monte
+Carlo is a strong baseline and the gap between MCTS and pure Monte Carlo may be small without slips.
+
+**Measured speed (development check, not a result):** about 80-100 microseconds per rollout from S
+(epsilon 0.2), so 1,000 rollouts per move take about 0.1 s.
+
+**Paper paragraph:** Each simulation ends with a playout on the agent's internal map. Random playouts
+almost never reach the goal on a 15x15 grid, so the playout policy is goal-directed: with probability
+epsilon it takes a random legal move, otherwise the move that most reduces the shortest-path distance
+to the goal on the agent's believed map. Playouts are capped at a fixed number of moves; an unfinished
+playout is scored by its cost so far plus the believed shortest-path distance that remains.

@@ -1,7 +1,8 @@
 """Monte Carlo Tree Search with UCT (AIMA Ch. 5; Kocsis and Szepesvari 2006) and the pure Monte Carlo baseline.
 
 Owner: Shrishail Patil (Member 2)
-Status: in progress. Built so far: BeliefMap (the agent's internal model of the building).
+Status: in progress. Built so far: BeliefMap (the agent's internal model of the building, with map
+distances to the goal) and rollout (one imagined trip, the "playout" of AIMA Ch. 5).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes MCTS with utilities that are MAXIMISED.
@@ -10,6 +11,8 @@ Every place where this file differs from the book because of that is marked "COS
 This file never uses the simulator (sim/grid.py): the agent plans only on its own BeliefMap, so it
 cannot see the real doors or any future change.
 """
+
+from collections import deque
 
 from agents.base import ACTIONS
 from sim.maps.loader import WALL
@@ -96,6 +99,16 @@ class BeliefMap:
         """The actions whose intended target is open in the belief, in ACTIONS order."""
         return self._legal[cell]
 
+    def distance(self, cell):
+        """Fewest moves from `cell` to the goal on the BELIEVED map (walls and doors believed
+        closed cannot be entered). Slips are ignored, so this is never more than the true
+        expected number of moves on the believed map.
+
+        A cell cut off from the goal (only possible in a pocket behind a door believed closed)
+        gets the number of floor cells: a shortest route visits each cell at most once, so every
+        real route is shorter. This keeps rollout scores finite."""
+        return self._dist.get(cell, self._unreachable)
+
     def sample_move(self, cell, action, rng):
         """Sample s' from P(s' | cell, action). Returns (new_cell, cost paid).
 
@@ -143,3 +156,54 @@ class BeliefMap:
                     moves[a] = target if self._is_open(target) else cell
                 self._next[cell] = moves
                 self._legal[cell] = tuple(a for a in ACTIONS if moves[a] != cell)
+
+        # Map distances: breadth-first search outward from the goal. Every move costs the same,
+        # so BFS finds the fewest moves. Moves are symmetric (if A -> B is open, so is B -> A),
+        # so searching from the goal gives each cell's distance TO the goal, all in one search.
+        #   _dist[cell] = fewest moves from cell to the goal (missing if cut off)
+        self._dist = {self.goal: 0}
+        frontier = deque([self.goal])
+        while frontier:
+            cell = frontier.popleft()
+            for nxt in self._next[cell].values():
+                if nxt not in self._dist:            # also skips nxt == cell (a blocked move)
+                    self._dist[nxt] = self._dist[cell] + 1
+                    frontier.append(nxt)
+        self._unreachable = len(self._next)          # number of floor cells
+
+
+def rollout(belief, cell, rng, epsilon, max_steps):
+    """One imagined trip from `cell` on the belief: the playout (simulation) of AIMA Ch. 5.
+    Returns its estimated total cost to reach the goal (COST VERSION: lower is better).
+
+    Playout policy (team plan, MCTS pitfall: purely random playouts rarely reach the goal on 15x15):
+        with probability epsilon   a random legal action (keeps the playouts varied)
+        otherwise                  the legal action whose intended cell is closest to the goal
+                                   by map distance (ties broken at random)
+    Each move is then sampled from the belief, so slips and bumps happen as the agent expects.
+
+    The trip stops at the goal or after max_steps moves. A trip that was cut off is scored with
+    an evaluation function, as AIMA suggests instead of always playing to the end:
+        estimate = cost paid so far + distance(last cell) * cost per move
+    The distance ignores slips, so the estimate is optimistic (too low) when slip_prob > 0.
+
+    belief    -- BeliefMap to imagine on (never the real simulator)
+    cell      -- start cell of the trip
+    rng       -- numpy Generator; the only source of randomness
+    epsilon   -- probability of a random action, in [0, 1]
+    max_steps -- most moves to imagine before using the estimate (>= 0)
+    """
+    total = 0.0
+    for _ in range(max_steps):
+        if cell == belief.goal:
+            return total
+        legal = belief.legal_actions(cell) or ACTIONS     # boxed in: every move bumps
+        if epsilon > 0.0 and rng.random() < epsilon:
+            action = legal[int(rng.random() * len(legal))]
+        else:
+            dists = [belief.distance(belief.next_cell(cell, a)) for a in legal]
+            best = [a for a, d in zip(legal, dists) if d == min(dists)]
+            action = best[0] if len(best) == 1 else best[int(rng.random() * len(best))]
+        cell, step_cost = belief.sample_move(cell, action, rng)
+        total += step_cost
+    return total + belief.distance(cell) * belief.cost

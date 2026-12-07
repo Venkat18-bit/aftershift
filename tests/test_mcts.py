@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 from agents.base import ACTIONS
-from agents.mcts import BeliefMap
+from agents.mcts import BeliefMap, rollout
 from sim.grid import GridWorld
-from sim.maps.loader import WALL, load_map
+from sim.maps.loader import WALL, load_map, map_from_data
 
 MAPS = ("map1_corridors", "map2_offices", "map3_deadends")
 
@@ -145,3 +145,108 @@ def test_same_seed_gives_the_same_moves():
         return [belief.sample_move((4, 10), "up", rng) for _ in range(50)]
     assert moves(5) == moves(5)
     assert moves(5) != moves(6)
+
+
+# ---------- step 2: map distance on the belief ----------
+
+# A tiny test-only map with a one-cell pocket (3, 3) that can only be reached through door A.
+#   #######
+#   #S...G#
+#   ###A###
+#   ###.###     <- pocket
+#   #######
+POCKET_MAP = {
+    "name": "pocket_test",
+    "size": [5, 7],
+    "grid": ["#######", "#S...G#", "###A###", "###.###", "#######"],
+    "doors": {"A": {"cell": [2, 3], "initially_open": True}},
+}
+
+
+def pocket_belief(a_open):
+    return BeliefMap(map_from_data(POCKET_MAP), {"A": a_open}, 0.0, 1.0, 1.0)
+
+
+def test_distance_is_fewest_moves_on_the_believed_map():
+    belief = make_belief("map1_corridors")                    # all doors open
+    assert belief.distance(belief.goal) == 0
+    assert belief.distance((7, 1)) == 12                      # S, straight through door A
+    assert belief.distance((7, 12)) == 1
+
+
+def test_distance_follows_door_updates():
+    belief = make_belief("map1_corridors")
+    belief.update({"A": False})                               # robot sees A closed
+    assert belief.distance((7, 1)) == 18                      # around via B or C
+    assert belief.distance((7, 6)) == 23                      # back to S's column, then around
+    belief.update({"A": True})
+    assert belief.distance((7, 1)) == 12
+
+
+def test_cut_off_cell_gets_a_finite_distance_longer_than_any_route():
+    # 7 floor cells (S, 3 floor, G, door A, pocket): no real route can be 7 moves or longer.
+    assert pocket_belief(True).distance((3, 3)) == 4
+    assert pocket_belief(False).distance((3, 3)) == 7
+
+
+# ---------- step 2: rollout ----------
+
+def test_greedy_rollout_without_slips_follows_a_shortest_route():
+    belief, rng = make_belief("map1_corridors"), np.random.default_rng(0)
+    assert rollout(belief, (7, 1), rng, epsilon=0.0, max_steps=100) == 12.0
+    belief.update({"A": False})
+    assert rollout(belief, (7, 1), rng, epsilon=0.0, max_steps=100) == 18.0
+
+
+def test_rollout_from_the_goal_costs_nothing():
+    belief = make_belief("map1_corridors")
+    assert rollout(belief, belief.goal, np.random.default_rng(0), epsilon=0.5, max_steps=100) == 0.0
+
+
+def test_cut_off_rollout_adds_the_cost_of_the_remaining_distance():
+    # cost 2 per move. With no steps the whole route is estimated: 12 moves * 2.
+    belief = make_belief("map1_corridors", cost=2.0)
+    rng = np.random.default_rng(0)
+    assert rollout(belief, (7, 1), rng, epsilon=0.0, max_steps=0) == 24.0
+    # 5 real (imagined) steps cost 10, then 7 moves are left: 10 + 14. A greedy rollout's
+    # estimate does not depend on where it is cut off.
+    assert rollout(belief, (7, 1), rng, epsilon=0.0, max_steps=5) == 24.0
+
+
+def test_random_moves_make_rollouts_longer_and_varied():
+    belief, rng = make_belief("map1_corridors"), np.random.default_rng(0)
+    costs = [rollout(belief, (7, 1), rng, epsilon=1.0, max_steps=100) for _ in range(200)]
+    assert min(costs) >= 12.0                                  # never better than the optimum
+    assert np.mean(costs) > 20.0
+    assert len(set(costs)) > 10
+
+
+def test_slips_never_make_a_rollout_cheaper_than_the_optimum():
+    belief, rng = make_belief("map1_corridors", slip_prob=0.3), np.random.default_rng(0)
+    costs = [rollout(belief, (7, 1), rng, epsilon=0.0, max_steps=100) for _ in range(200)]
+    assert min(costs) >= 12.0
+    assert np.mean(costs) > 12.0
+
+
+def test_rollout_never_passes_a_door_believed_closed():
+    # Start next to closed door A in map1; random moves must never cross it, so G costs >= 23.
+    belief = make_belief("map1_corridors", doors={"A": False, "B": True, "C": True})
+    rng = np.random.default_rng(0)
+    costs = [rollout(belief, (7, 6), rng, epsilon=0.3, max_steps=200) for _ in range(100)]
+    assert min(costs) >= 23.0
+
+
+def test_rollout_is_reproducible_with_the_same_seed():
+    def run(seed):
+        belief, rng = make_belief("map1_corridors", slip_prob=0.1), np.random.default_rng(seed)
+        return [rollout(belief, (7, 1), rng, epsilon=0.3, max_steps=100) for _ in range(20)]
+    assert run(4) == run(4)
+    assert run(4) != run(5)
+
+
+def test_random_moves_are_chosen_only_among_legal_actions():
+    # A huge bump penalty: one random move into a wall would show up in the cost.
+    # 100 moves plus the distance left is far below 1000, so no rollout may bump.
+    belief = make_belief("map1_corridors", penalty=1000.0)
+    rng = np.random.default_rng(0)
+    assert max(rollout(belief, (7, 1), rng, epsilon=1.0, max_steps=100) for _ in range(50)) < 1000.0
