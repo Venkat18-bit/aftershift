@@ -134,3 +134,25 @@ selects moves inside the tree with UCT, which balances the average cost observed
 exploration bonus for rarely tried moves, adds one node, continues with the goal-directed playout, and
 updates the visit counts and costs along its path. Because the tree is stored per move outcome, slips are
 represented. After the simulation budget is spent, the robot takes the most-visited move.
+
+## Step 5: tree reuse
+**What:** `MCTSAgent(..., reuse_tree=True)`. After the real move, the child for (action taken, cell the robot
+really landed in) becomes the next root, keeping its visit counts and costs; the next decision adds
+n_simulations on top. `log()` adds tree_reuses (decisions that started from a kept subtree).
+
+**When the tree is thrown away instead:**
+- the belief changed (a surprise): the statistics were computed on a map now known to be wrong;
+- a new episode starts (reset);
+- the real landing cell is not in the tree (for example a real slip that the tree never sampled);
+- `reuse_tree=False` (rebuild every move), kept as a setting to measure the value of reuse (team plan).
+
+**Why the kept statistics are valid:** they come from simulations that started in exactly the new root's
+situation (same cell, same belief), so they are samples of the same quantities the next search estimates.
+
+**Development check (map 1, no slips, 200 simulations per move, one episode; not a result):** both settings
+took the optimal route (12). Root visits per move: 200 every move without reuse; with reuse 200, 327, 495, ...
+2,068 at the last move, so later decisions rest on about ten times more simulations for the same new work.
+
+**Paper paragraph:** Between moves, MCTS keeps the subtree under the outcome that actually happened, so its
+statistics carry over to the next decision. The tree is discarded when an observation changes the agent's
+belief, because its statistics were gathered on an outdated map, and at the start of every episode.

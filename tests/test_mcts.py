@@ -509,3 +509,97 @@ def test_mcts_estimates_next_to_the_goal():
     few, many = estimates(50), estimates(5000)
     assert few["right"] == many["right"] == 1.0
     assert 3.0 <= many["left"] < few["left"]
+
+
+# ---------- step 5: tree reuse ----------
+
+def step(agent, prev, action, new, doors=None, done=False):
+    """Tell the agent the result of a real move (a Transition built by hand)."""
+    from agents.base import Transition
+    agent.observe(Transition(prev_cell=prev, action=action, new_cell=new, cost=1.0, blocked=None,
+                             slipped=False, observation=obs_at(new, doors), done=done))
+
+
+def test_mcts_keeps_the_branch_where_the_robot_landed():
+    agent = make_mcts(n_simulations=300)
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(S1)) == "right"
+    step(agent, S1, "right", (7, 2))
+    agent.act(obs_at((7, 2)))
+    assert agent.log()["tree_reuses"] == 1
+    assert sum(agent.last_visits.values()) > 300        # old visits from the kept branch + 300 new
+
+
+def test_mcts_without_reuse_starts_every_move_from_scratch():
+    agent = make_mcts(n_simulations=300, reuse_tree=False)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    step(agent, S1, "right", (7, 2))
+    agent.act(obs_at((7, 2)))
+    assert agent.log()["tree_reuses"] == 0
+    assert sum(agent.last_visits.values()) == 300
+
+
+def test_mcts_throws_the_tree_away_after_a_surprise():
+    agent = make_mcts(n_simulations=300)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at((7, 5)))
+    step(agent, (7, 5), "right", NEXT_TO_A, doors={"A": False})   # the robot sees A closed
+    assert agent.act(obs_at(NEXT_TO_A, {"A": False})) == "left"
+    assert agent.log()["tree_reuses"] == 0                      # old tree planned through A
+    assert sum(agent.last_visits.values()) == 300
+
+
+def test_mcts_starts_each_episode_with_a_new_tree():
+    agent = make_mcts(n_simulations=300)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    agent.reset(obs_at(S1))                                     # next episode
+    agent.act(obs_at(S1))
+    assert agent.log()["tree_reuses"] == 0
+    assert sum(agent.last_visits.values()) == 300
+
+
+def test_mcts_builds_a_new_tree_when_the_landing_cell_is_not_in_it():
+    # Without slips in the belief, "right" from S always lands on (7, 2) in the tree. A real slip
+    # up to (6, 1) has no branch in the tree, so there is nothing to keep.
+    agent = make_mcts(n_simulations=300)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    step(agent, S1, "right", (6, 1))
+    agent.act(obs_at((6, 1)))
+    assert agent.log()["tree_reuses"] == 0
+    assert sum(agent.last_visits.values()) == 300
+
+
+def test_mcts_reuse_ignores_a_tree_for_another_cell():
+    # Safety: if act() is called for a cell that is not the kept root, the old tree is not used.
+    agent = make_mcts(n_simulations=300)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    step(agent, S1, "right", (7, 2))
+    agent.act(obs_at((7, 9)))
+    assert agent.log()["tree_reuses"] == 0
+
+
+def test_mcts_with_reuse_still_finds_the_routes_of_the_door_a_test():
+    env, agent = GridWorld("map1_corridors"), make_mcts(reuse_tree=True)
+    assert run_episode(env, agent) == (12.0, True)
+    env.set_door("A", False)
+    assert run_episode(env, agent) == (28.0, True)
+    assert run_episode(env, agent) == (18.0, True)
+    assert agent.log()["tree_reuses"] > 0
+
+
+def test_mcts_act_alone_also_notices_a_surprise_and_honours_reuse_off():
+    # Back-up guards in act(), for a call without observe() in between.
+    agent = make_mcts(n_simulations=200)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(NEXT_TO_A))                                  # door A not in view (artificial)
+    assert agent.act(obs_at(NEXT_TO_A, {"A": False})) == "left"   # surprise seen in act itself
+    assert agent.log()["tree_reuses"] == 0
+    off = make_mcts(n_simulations=200, reuse_tree=False)
+    off.reset(obs_at(S1))
+    off.act(obs_at(S1))
+    off.act(obs_at(S1))
+    assert off.log()["tree_reuses"] == 0

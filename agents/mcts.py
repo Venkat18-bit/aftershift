@@ -3,8 +3,8 @@
 Owner: Shrishail Patil (Member 2)
 Status: in progress. Built so far: BeliefMap (the agent's internal model of the building, with map
 distances to the goal), rollout (one imagined trip, the "playout" of AIMA Ch. 5) and
-PureMonteCarloAgent (the base comparison: pure Monte Carlo search, no tree) and MCTSAgent (UCT;
-the tree is rebuilt for every move until tree reuse is added).
+PureMonteCarloAgent (the base comparison: pure Monte Carlo search, no tree) and MCTSAgent (UCT,
+with tree reuse between moves).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes MCTS with utilities that are MAXIMISED.
@@ -263,9 +263,12 @@ class _SearchAgent(Agent):
 
     def _see(self, observation):
         """Correct the belief with the doors visible now. Called from reset, act and observe;
-        seeing the same doors twice changes nothing, so each surprise is counted once."""
-        if self.belief.update(observation.adjacent_doors):
+        seeing the same doors twice changes nothing, so each surprise is counted once.
+        Returns True if the belief changed."""
+        changed = self.belief.update(observation.adjacent_doors)
+        if changed:
             self._belief_changes += 1
+        return changed
 
     def _rollout(self, cell):
         return rollout(self.belief, cell, self._rng, self.epsilon, self.max_rollout_steps)
@@ -365,11 +368,22 @@ class MCTSAgent(_SearchAgent):
                         N(s, a) += 1 and cost_sum += (step cost + everything after it)
 
     A simulation that reaches the goal inside the tree stops there (cost still to come: 0).
+
+    TREE REUSE (team plan: "reuse the tree between moves"; Browne et al. 2012). After the real
+    move, the child for (the action taken, the cell the robot really landed in) becomes the next
+    root, with all its visits and costs: those simulations started from exactly that situation on
+    the same belief, so they are still valid. Every new move still adds n_simulations on top.
+    The tree is thrown away instead when
+        - the belief changed (a surprise): its statistics were computed on a wrong map;
+        - a new episode starts (reset);
+        - the landing cell is not in the tree (e.g. a real slip the tree never sampled).
     The move taken is the root action with the MOST visits (ties: lower average cost, then
     ACTIONS order): visits are what UCT spent its simulations on, which is steadier than a mean
     over a few samples.
 
     Extra parameter (others: see _SearchAgent)
+        reuse_tree -- keep the subtree of the real outcome for the next move (default True);
+                      False rebuilds the tree for every move (to measure what reuse is worth)
         c -- exploration constant C in uct_score (>= 0). Default 10: the same order as the route
              costs on our maps (12-40), so the bonus can outweigh a few moves of extra cost.
              Tuned on the development seeds.
@@ -378,22 +392,42 @@ class MCTSAgent(_SearchAgent):
     name = "mcts"
 
     def __init__(self, map_data, initial_doors, slip_prob, cost, penalty,
-                 n_simulations=1000, epsilon=0.2, max_rollout_steps=100, c=10.0, seed=0):
+                 n_simulations=1000, epsilon=0.2, max_rollout_steps=100, c=10.0, seed=0,
+                 reuse_tree=True):
         if c < 0:
             raise ValueError(f"c must be >= 0, got {c}")
         super().__init__(map_data, initial_doors, slip_prob, cost, penalty,
                          n_simulations, epsilon, max_rollout_steps, seed)
         self.c = float(c)
+        self.reuse_tree = bool(reuse_tree)
         self._tree_nodes = 0        # nodes created, all decisions together
+        self._tree_reuses = 0       # decisions that started from a kept subtree
+        self._root = None           # the kept subtree for the next move, or None
         self.last_visits = {}       # root N(s, a) of the last decision, e.g. {"right": 870, ...}
 
+    def reset(self, observation):
+        self._root = None                                      # new episode: new tree
+        super().reset(observation)
+
+    def observe(self, transition):
+        if self._see(transition.observation) or not self.reuse_tree or self._root is None:
+            self._root = None                                  # surprise, reuse off, or no tree
+        else:                                                  # keep the branch of the real outcome
+            self._root = self._root.children.get((transition.action, transition.new_cell))
+
     def act(self, observation):
-        self._see(observation)
-        root = self._new_node(observation.cell)
+        if self._see(observation):
+            self._root = None                                  # surprise: the tree is outdated
+        if self._root is not None and self._root.cell == observation.cell:
+            root = self._root                                  # reuse: keep its statistics
+            self._tree_reuses += 1
+        else:
+            root = self._new_node(observation.cell)
         for _ in range(self.n_simulations):
             self._simulate(root)
         self._simulations += self.n_simulations
         self._decisions += 1
+        self._root = root if self.reuse_tree else None
         self.last_visits = dict(root.n_a)
         self.last_estimates = {a: root.cost_sum[a] / root.n_a[a]
                                for a in root.actions if root.n_a[a] > 0}
@@ -402,7 +436,7 @@ class MCTSAgent(_SearchAgent):
         return max(root.actions, key=lambda a: (root.n_a[a], -self.last_estimates.get(a, 0.0)))
 
     def log(self):
-        return {**super().log(), "tree_nodes": self._tree_nodes}
+        return {**super().log(), "tree_nodes": self._tree_nodes, "tree_reuses": self._tree_reuses}
 
     # ---------- the four steps ----------
 
