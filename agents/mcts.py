@@ -3,7 +3,8 @@
 Owner: Shrishail Patil (Member 2)
 Status: in progress. Built so far: BeliefMap (the agent's internal model of the building, with map
 distances to the goal), rollout (one imagined trip, the "playout" of AIMA Ch. 5) and
-PureMonteCarloAgent (the base comparison: pure Monte Carlo search, no tree).
+PureMonteCarloAgent (the base comparison: pure Monte Carlo search, no tree) and MCTSAgent (UCT;
+the tree is rebuilt for every move until tree reuse is added).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes MCTS with utilities that are MAXIMISED.
@@ -13,6 +14,7 @@ This file never uses the simulator (sim/grid.py): the agent plans only on its ow
 cannot see the real doors or any future change.
 """
 
+import math
 from collections import deque
 
 import numpy as np
@@ -212,44 +214,26 @@ def rollout(belief, cell, rng, epsilon, max_steps):
     return total + belief.distance(cell) * belief.cost
 
 
-def check_search_settings(n_simulations, epsilon, max_rollout_steps):
-    """Shared checks for the settings of both search agents."""
-    if n_simulations < 1:
-        raise ValueError(f"n_simulations must be >= 1, got {n_simulations}")
-    if not 0.0 <= epsilon <= 1.0:
-        raise ValueError(f"epsilon must be in [0, 1], got {epsilon}")
-    if max_rollout_steps < 0:
-        raise ValueError(f"max_rollout_steps must be >= 0, got {max_rollout_steps}")
-
-
-class PureMonteCarloAgent(Agent):
-    """Pure Monte Carlo search (AIMA Ch. 5): the base comparison for MCTS. No tree.
-
-    Before every real move, from the robot's cell s:
-        1. look:     correct the BeliefMap with the doors visible now
-        2. simulate: share n_simulations evenly among the legal actions (round robin). One
-                     simulation of action a = sample one move s -> s' from the belief, then a
-                     rollout from s':      sample cost = c(s, a, s') + rollout(s')
-        3. choose:   the action with the LOWEST average sample cost  (COST VERSION: AIMA picks
-                     the highest average utility / win rate)
-
-    The average for action a estimates the cost of "take a, then follow the rollout policy",
-    NOT of "take a, then act optimally": later moves are never planned. That is the weakness
-    MCTS removes by growing a tree over the later moves.
+class _SearchAgent(Agent):
+    """What pure Monte Carlo and MCTS share: the BeliefMap, the settings, looking at doors, and the
+    counters for log(). Only act() differs between the two agents.
 
     Parameters
         map_data, initial_doors, slip_prob, cost, penalty -- the BeliefMap (what the agent knows)
-        n_simulations     -- simulations per real move (the same budget MCTS gets)
+        n_simulations     -- simulations per real move (the same budget for both agents)
         epsilon           -- probability of a random action in a rollout
         max_rollout_steps -- longest rollout before the distance estimate is used
         seed              -- seed of the agent's own random numbers (rollouts and imagined slips)
     """
 
-    name = "pure_mc"
-
     def __init__(self, map_data, initial_doors, slip_prob, cost, penalty,
                  n_simulations=1000, epsilon=0.2, max_rollout_steps=100, seed=0):
-        check_search_settings(n_simulations, epsilon, max_rollout_steps)
+        if n_simulations < 1:
+            raise ValueError(f"n_simulations must be >= 1, got {n_simulations}")
+        if not 0.0 <= epsilon <= 1.0:
+            raise ValueError(f"epsilon must be in [0, 1], got {epsilon}")
+        if max_rollout_steps < 0:
+            raise ValueError(f"max_rollout_steps must be >= 0, got {max_rollout_steps}")
         self.belief = BeliefMap(map_data, initial_doors, slip_prob, cost, penalty)
         self.n_simulations = int(n_simulations)
         self.epsilon = float(epsilon)
@@ -268,24 +252,6 @@ class PureMonteCarloAgent(Agent):
     def reset(self, observation):
         self._see(observation)
 
-    def act(self, observation):
-        self._see(observation)
-        cell = observation.cell
-        actions = self.belief.legal_actions(cell) or ACTIONS   # boxed in: try every move
-        totals = [0.0] * len(actions)                          # sum of sample costs per action
-        counts = [0] * len(actions)                            # simulations per action
-        for i in range(self.n_simulations):
-            k = i % len(actions)                               # round robin: an even share
-            next_cell, step_cost = self.belief.sample_move(cell, actions[k], self._rng)
-            totals[k] += step_cost + rollout(self.belief, next_cell, self._rng,
-                                             self.epsilon, self.max_rollout_steps)
-            counts[k] += 1
-        self._simulations += self.n_simulations
-        self._decisions += 1
-        averages = [t / n if n else float("inf") for t, n in zip(totals, counts)]
-        self.last_estimates = dict(zip(actions, averages))
-        return actions[averages.index(min(averages))]         # ties: first in ACTIONS order
-
     def observe(self, transition):
         self._see(transition.observation)
 
@@ -300,3 +266,177 @@ class PureMonteCarloAgent(Agent):
         seeing the same doors twice changes nothing, so each surprise is counted once."""
         if self.belief.update(observation.adjacent_doors):
             self._belief_changes += 1
+
+    def _rollout(self, cell):
+        return rollout(self.belief, cell, self._rng, self.epsilon, self.max_rollout_steps)
+
+
+class PureMonteCarloAgent(_SearchAgent):
+    """Pure Monte Carlo search (AIMA Ch. 5): the base comparison for MCTS. No tree.
+
+    Before every real move, from the robot's cell s:
+        1. look:     correct the BeliefMap with the doors visible now
+        2. simulate: share n_simulations evenly among the legal actions (round robin). One
+                     simulation of action a = sample one move s -> s' from the belief, then a
+                     rollout from s':      sample cost = c(s, a, s') + rollout(s')
+        3. choose:   the action with the LOWEST average sample cost  (COST VERSION: AIMA picks
+                     the highest average utility / win rate)
+
+    The average for action a estimates the cost of "take a, then follow the rollout policy",
+    NOT of "take a, then act optimally": later moves are never planned. That is the weakness
+    MCTS removes by growing a tree over the later moves. Parameters: see _SearchAgent.
+    """
+
+    name = "pure_mc"
+
+    def act(self, observation):
+        self._see(observation)
+        cell = observation.cell
+        actions = self.belief.legal_actions(cell) or ACTIONS   # boxed in: try every move
+        totals = [0.0] * len(actions)                          # sum of sample costs per action
+        counts = [0] * len(actions)                            # simulations per action
+        for i in range(self.n_simulations):
+            k = i % len(actions)                               # round robin: an even share
+            next_cell, step_cost = self.belief.sample_move(cell, actions[k], self._rng)
+            totals[k] += step_cost + self._rollout(next_cell)
+            counts[k] += 1
+        self._simulations += self.n_simulations
+        self._decisions += 1
+        averages = [t / n if n else float("inf") for t, n in zip(totals, counts)]
+        self.last_estimates = dict(zip(actions, averages))
+        return actions[averages.index(min(averages))]         # ties: first in ACTIONS order
+
+
+def uct_score(mean_cost, n_action, n_parent, c):
+    """UCB1 applied to trees (UCT; Kocsis and Szepesvari 2006; AIMA Ch. 5), COST VERSION:
+
+        score(s, a) = -Q(s, a) + C * sqrt( ln N(s) / N(s, a) )
+
+        Q(s, a)  = mean_cost -- average cost-to-goal of the simulations that took a in s
+                                (minus sign: a cheaper action scores higher)
+        N(s)     = n_parent  -- simulations that passed through s
+        N(s, a)  = n_action  -- of those, how many took a  (must be >= 1)
+        C        = c         -- exploration constant ("curiosity strength")
+
+    The first term exploits (prefer actions that looked cheap), the second explores (an action
+    tried rarely compared with its siblings gets a bonus that grows slowly with N(s)).
+    The action with the HIGHEST score is selected.
+    """
+    return -mean_cost + c * math.sqrt(math.log(n_parent) / n_action)
+
+
+class _Node:
+    """One node of the search tree: a cell the robot could be in, reached by a particular sequence of
+    imagined moves from the root.
+
+        cell      -- the robot's cell in this node
+        actions   -- the actions MCTS considers here (legal on the belief), in ACTIONS order
+        n         -- N(s): simulations that selected an action in this node
+        n_a       -- N(s, a) per action
+        cost_sum  -- sum of the sampled cost-to-goal per action;  Q(s, a) = cost_sum[a] / n_a[a]
+        children  -- (action, next cell) -> _Node. With slips one action can lead to several
+                     cells, so each outcome gets its own child.
+    """
+
+    __slots__ = ("cell", "actions", "n", "n_a", "cost_sum", "children")
+
+    def __init__(self, cell, actions):
+        self.cell = cell
+        self.actions = actions
+        self.n = 0
+        self.n_a = dict.fromkeys(actions, 0)
+        self.cost_sum = dict.fromkeys(actions, 0.0)
+        self.children = {}
+
+
+class MCTSAgent(_SearchAgent):
+    """Monte Carlo Tree Search with UCT (AIMA Ch. 5; Kocsis and Szepesvari 2006; Browne et al. 2012).
+
+    Before every real move: look at the doors (as pure Monte Carlo), build a tree rooted at the
+    robot's cell, and run n_simulations simulations. Each simulation has AIMA's four steps:
+
+        1. SELECT       from the root, while every action of the node has been tried once, pick
+                        the action with the highest uct_score, sample where it lands on the belief
+                        (slips included) and go to that child
+        2. EXPAND       at the first untried action, or an outcome cell not in the tree yet, add
+                        ONE new node
+        3. SIMULATE     a rollout from the new node's cell gives the cost still to come
+        4. BACKPROPAGATE walking back up the path, every (node, action) on it gets
+                        N(s, a) += 1 and cost_sum += (step cost + everything after it)
+
+    A simulation that reaches the goal inside the tree stops there (cost still to come: 0).
+    The move taken is the root action with the MOST visits (ties: lower average cost, then
+    ACTIONS order): visits are what UCT spent its simulations on, which is steadier than a mean
+    over a few samples.
+
+    Extra parameter (others: see _SearchAgent)
+        c -- exploration constant C in uct_score (>= 0). Default 10: the same order as the route
+             costs on our maps (12-40), so the bonus can outweigh a few moves of extra cost.
+             Tuned on the development seeds.
+    """
+
+    name = "mcts"
+
+    def __init__(self, map_data, initial_doors, slip_prob, cost, penalty,
+                 n_simulations=1000, epsilon=0.2, max_rollout_steps=100, c=10.0, seed=0):
+        if c < 0:
+            raise ValueError(f"c must be >= 0, got {c}")
+        super().__init__(map_data, initial_doors, slip_prob, cost, penalty,
+                         n_simulations, epsilon, max_rollout_steps, seed)
+        self.c = float(c)
+        self._tree_nodes = 0        # nodes created, all decisions together
+        self.last_visits = {}       # root N(s, a) of the last decision, e.g. {"right": 870, ...}
+
+    def act(self, observation):
+        self._see(observation)
+        root = self._new_node(observation.cell)
+        for _ in range(self.n_simulations):
+            self._simulate(root)
+        self._simulations += self.n_simulations
+        self._decisions += 1
+        self.last_visits = dict(root.n_a)
+        self.last_estimates = {a: root.cost_sum[a] / root.n_a[a]
+                               for a in root.actions if root.n_a[a] > 0}
+        # Most visits first, then the lower average cost; max() keeps the first of equal keys,
+        # so remaining ties go to ACTIONS order.
+        return max(root.actions, key=lambda a: (root.n_a[a], -self.last_estimates.get(a, 0.0)))
+
+    def log(self):
+        return {**super().log(), "tree_nodes": self._tree_nodes}
+
+    # ---------- the four steps ----------
+
+    def _simulate(self, root):
+        path = []                   # (node, action, step cost) for every move inside the tree
+        node = root
+        while True:
+            if node.cell == self.belief.goal:
+                to_go = 0.0                                    # reached the goal inside the tree
+                break
+            action = self._select(node)                        # 1. SELECT (or an untried action)
+            next_cell, step_cost = self.belief.sample_move(node.cell, action, self._rng)
+            path.append((node, action, step_cost))
+            child = node.children.get((action, next_cell))
+            if child is None:                                  # 2. EXPAND: one new node
+                child = self._new_node(next_cell)
+                node.children[(action, next_cell)] = child
+                to_go = self._rollout(next_cell)               # 3. SIMULATE from the new node
+                break
+            node = child
+        for node, action, step_cost in reversed(path):        # 4. BACKPROPAGATE
+            to_go += step_cost                                 # cost from this node to the end
+            node.n += 1
+            node.n_a[action] += 1
+            node.cost_sum[action] += to_go
+
+    def _select(self, node):
+        """An untried action if there is one (in ACTIONS order), otherwise the highest UCT score."""
+        for a in node.actions:
+            if node.n_a[a] == 0:
+                return a
+        return max(node.actions, key=lambda a: uct_score(node.cost_sum[a] / node.n_a[a],
+                                                         node.n_a[a], node.n, self.c))
+
+    def _new_node(self, cell):
+        self._tree_nodes += 1
+        return _Node(cell, self.belief.legal_actions(cell) or ACTIONS)

@@ -85,3 +85,52 @@ the same number of simulations as MCTS, shared evenly among the legal moves; eac
 move on the agent's internal map and continues with the goal-directed playout. The move with the lowest
 average cost is executed. Because every later move comes from the playout policy, the estimate is the
 value of the playout policy after the move, not of the best continuation.
+
+## Step 4: MCTS with UCT
+**What:** `MCTSAgent(..., n_simulations=1000, epsilon=0.2, max_rollout_steps=100, c=10.0, seed=0)`, name
+`mcts`, and `uct_score(mean_cost, n_action, n_parent, c)`. Pure Monte Carlo and MCTS now share a small base
+class `_SearchAgent` (belief, settings, looking at doors, counters); only `act()` differs.
+
+**Equation (UCT = UCB1 applied to trees; Kocsis and Szepesvari 2006; AIMA Ch. 5), COST VERSION:**
+score(s, a) = -Q(s, a) + C * sqrt( ln N(s) / N(s, a) ), highest score selected.
+Q(s, a) = average cost-to-goal of the simulations that took a in s; N(s) = simulations through s;
+N(s, a) = of those, how many took a; C = exploration constant. Checked against the hand trace
+(e.g. Q = 14, N(s, a) = 1, N(s) = 2, C = 10 gives -5.67).
+
+**One simulation (AIMA's four steps):**
+1. Select: from the root, while every action of a node has been tried, take the highest UCT score;
+   sample where the move lands on the belief (slips included) and go to that child.
+2. Expand: at an untried action, or an outcome cell not yet in the tree, add one node.
+3. Simulate: a rollout from the new node's cell.
+4. Backpropagate: for every (node, action) on the path, N(s, a) += 1 and add the cost from that node
+   to the end (its step cost + everything after it) to the action's total.
+A simulation that reaches the goal inside the tree stops there.
+
+**Design decisions:**
+- **Children per (action, landing cell):** with slips one action can end in several cells; each outcome
+  is its own node, so the tree represents the stochastic moves correctly.
+- **Final move = most visited root action** (ties: lower average cost, then ACTIONS order); visits are
+  what UCT spent its budget on and are steadier than a mean of a few samples.
+- **C = 10 by default:** route costs on our maps are 12-40, so the bonus can outweigh a few moves of
+  extra cost (AIMA's sqrt(2) assumes utilities in [0, 1]). To be tuned on development seeds.
+- **The tree is rebuilt for every move** in this step; reuse comes next.
+
+**Something to explain (found by a test):** next to G with greedy playouts, Q(left) was 4.56 with 50
+simulations, not the optimal 3, falling to 4.07 with 20,000. After the first step "left" is inside the
+tree, where UCT also tries exploring moves, so Q averages exploratory samples too. Q approaches the
+optimal value only as exploration fades (UCT's convergence result). Pure Monte Carlo gives exactly 3 here
+because its later moves come from the greedy playout.
+
+**Logged:** `log()` adds tree_nodes; `last_visits` holds the root's N(s, a) of the last decision (the
+"per-move visit counts" of the logging plan), `last_estimates` the root Q(s, a).
+
+**Development checks (one seed, no slips, 1,000 simulations; not results):** on the blocked-route scenarios
+MCTS and pure Monte Carlo chose identical routes (map1: 12, then 28 and 18 after the change; map2: 18, then
+60 and 36; map3: 22, then 32 and 32), at 5-10 ms per move. Expected with strong goal-directed playouts and
+no randomness; differences should appear with slips, fewer simulations or more random playouts.
+
+**Paper paragraph:** MCTS grows a search tree from the robot's cell before every move. Each simulation
+selects moves inside the tree with UCT, which balances the average cost observed so far against an
+exploration bonus for rarely tried moves, adds one node, continues with the goal-directed playout, and
+updates the visit counts and costs along its path. Because the tree is stored per move outcome, slips are
+represented. After the simulation budget is spent, the robot takes the most-visited move.

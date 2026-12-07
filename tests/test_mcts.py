@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from agents.base import ACTIONS, Agent
-from agents.mcts import BeliefMap, PureMonteCarloAgent, rollout
+from agents.mcts import BeliefMap, MCTSAgent, PureMonteCarloAgent, rollout, uct_score
 from sim.grid import GridWorld
 from sim.maps.loader import WALL, load_map, map_from_data
 
@@ -379,3 +379,133 @@ def test_pure_mc_learns_from_the_last_observation_of_an_episode():
                     slipped=False, observation=obs_at(NEXT_TO_A, {"A": False}), done=True)
     agent.observe(tr)
     assert agent.belief.doors()["A"] is False
+
+
+# ---------- step 4: MCTS with UCT ----------
+
+def make_mcts(map_name="map1_corridors", doors=None, slip_prob=0.0, **params):
+    map_data = load_map(map_name)
+    doors = file_doors(map_data) if doors is None else doors
+    params = {"n_simulations": 200, "epsilon": 0.2, "max_rollout_steps": 100, "c": 10.0, "seed": 0,
+              **params}
+    return MCTSAgent(map_data, doors, slip_prob, 1.0, 1.0, **params)
+
+
+@pytest.mark.parametrize("mean_cost, n, n_parent, expected", [
+    (14.0, 1, 2, -5.67),      # hand trace, simulation 3: Right
+    (8.0, 1, 2, 0.33),        # hand trace, simulation 3: Down
+    (10.67, 3, 7, -2.61),     # hand trace, simulation 8: Right
+    (8.0, 4, 7, -1.03),       # hand trace, simulation 8: Down
+])
+def test_uct_score_matches_the_hand_trace(mean_cost, n, n_parent, expected):
+    assert uct_score(mean_cost, n, n_parent, c=10.0) == pytest.approx(expected, abs=0.01)
+
+
+def test_uct_score_without_exploration_is_minus_the_mean_cost():
+    assert uct_score(12.5, 3, 10, c=0.0) == -12.5
+
+
+def test_mcts_is_an_agent_with_a_name():
+    agent = make_mcts()
+    assert isinstance(agent, Agent)
+    assert agent.name == "mcts"
+
+
+def test_mcts_takes_the_shortest_route_direction():
+    agent = make_mcts()
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(S1)) == "right"
+
+
+def test_mcts_turns_back_after_seeing_door_a_closed():
+    agent = make_mcts()                                       # believes A open
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(NEXT_TO_A, {"A": False})) == "left"
+    assert agent.belief.doors()["A"] is False
+
+
+def test_mcts_root_visits_add_up_to_the_simulations_and_favour_the_best_move():
+    agent = make_mcts(n_simulations=500)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    visits = agent.last_visits
+    assert set(visits) == {"up", "down", "right"}             # left is a wall
+    assert sum(visits.values()) == 500
+    assert visits["right"] > visits["up"] + visits["down"]    # most effort on the best move
+    assert agent.last_estimates["right"] < agent.last_estimates["up"]
+
+
+def test_mcts_tree_estimate_beats_pure_mc_when_playouts_are_random():
+    # With purely random playouts (epsilon = 1) pure Monte Carlo averages random walks after its
+    # first move. MCTS plans the later moves with its tree, so its estimate for the best move is
+    # much closer to the true cost 12. (The hand-traced point of the tree.)
+    mcts, pure = make_mcts(epsilon=1.0, n_simulations=3000), make_pure_mc(epsilon=1.0, n_simulations=3000)
+    for agent in (mcts, pure):
+        agent.reset(obs_at(S1))
+        assert agent.act(obs_at(S1)) == "right"
+    assert mcts.last_estimates["right"] < pure.last_estimates["right"] - 10.0
+
+
+def test_mcts_counts_simulations_and_tree_nodes():
+    agent = make_mcts(n_simulations=150)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    log = agent.log()
+    assert log["simulations"] == 150 and log["decisions"] == 1
+    assert 1 < log["tree_nodes"] <= 151                       # the root + at most one per simulation
+
+
+def test_mcts_finds_the_optimal_route_in_a_real_episode():
+    cost, reached = run_episode(GridWorld("map1_corridors"), make_mcts())
+    assert reached and cost == 12.0
+
+
+def test_mcts_recovers_from_a_blocked_route_and_remembers_it():
+    env, agent = GridWorld("map1_corridors"), make_mcts()
+    assert run_episode(env, agent) == (12.0, True)
+    env.set_door("A", False)
+    assert run_episode(env, agent) == (28.0, True)            # 5 out, 5 back, 18 around
+    assert agent.log()["belief_changes"] == 1
+    assert run_episode(env, agent) == (18.0, True)
+
+
+def test_mcts_with_slips_still_reaches_the_goal():
+    env, agent = GridWorld("map1_corridors", slip_prob=0.1, seed=2), make_mcts(slip_prob=0.1)
+    cost, reached = run_episode(env, agent)
+    assert reached and cost >= 12.0
+
+
+def test_mcts_is_reproducible_with_the_same_seed():
+    def actions(seed):
+        env, agent = GridWorld("map1_corridors", slip_prob=0.1, seed=1), make_mcts(slip_prob=0.1, seed=seed)
+        obs = env.reset()
+        agent.reset(obs)
+        out = []
+        for _ in range(10):
+            out.append(agent.act(obs))
+            tr = env.step(out[-1])
+            agent.observe(tr)
+            obs = tr.observation
+        return out, agent.last_visits
+    assert actions(3) == actions(3)
+
+
+@pytest.mark.parametrize("bad", [{"c": -1.0}, {"n_simulations": 0}, {"epsilon": 2.0}])
+def test_mcts_rejects_bad_settings(bad):
+    with pytest.raises(ValueError, match=next(iter(bad))):
+        make_mcts(**bad)
+
+
+def test_mcts_estimates_next_to_the_goal():
+    # No slips, greedy playouts. "right" reaches the goal, which ends the simulation, so every
+    # sample costs exactly 1 (checks that step costs are added and the goal is terminal).
+    # "left" is in the tree after the first step, where UCT also tries exploring moves, so its
+    # average is above the optimal 3 and comes down as UCT stops exploring with more simulations.
+    def estimates(n):
+        agent = make_mcts(epsilon=0.0, n_simulations=n)
+        agent.reset(obs_at(S1))
+        assert agent.act(obs_at((7, 12))) == "right"
+        return agent.last_estimates
+    few, many = estimates(50), estimates(5000)
+    assert few["right"] == many["right"] == 1.0
+    assert 3.0 <= many["left"] < few["left"]
