@@ -47,11 +47,41 @@ walls. With map distance they reached G in 100% on all 12. The map distance uses
 own belief, never the real doors. Consequence for the analysis: the rollouts are strong, so pure Monte
 Carlo is a strong baseline and the gap between MCTS and pure Monte Carlo may be small without slips.
 
-**Measured speed (development check, not a result):** about 80-100 microseconds per rollout from S
-(epsilon 0.2), so 1,000 rollouts per move take about 0.1 s.
+**Measured speed (development check, not a result):** about 9-17 microseconds per rollout from S
+(epsilon 0.2). (A first measurement of 80-100 microseconds was wrong: the timing script reloaded the
+map file inside every rollout.)
 
 **Paper paragraph:** Each simulation ends with a playout on the agent's internal map. Random playouts
 almost never reach the goal on a 15x15 grid, so the playout policy is goal-directed: with probability
 epsilon it takes a random legal move, otherwise the move that most reduces the shortest-path distance
 to the goal on the agent's believed map. Playouts are capped at a fixed number of moves; an unfinished
 playout is scored by its cost so far plus the believed shortest-path distance that remains.
+
+## Step 3: pure Monte Carlo agent (the base comparison)
+**What:** `PureMonteCarloAgent(map_data, initial_doors, slip_prob, cost, penalty, n_simulations=1000,
+epsilon=0.2, max_rollout_steps=100, seed=0)`, name `pure_mc`, on the shared Agent interface.
+
+**Algorithm (AIMA Ch. 5, pure Monte Carlo search):** before every real move from cell s:
+1. correct the belief with the doors visible now (also done in reset and observe, so a door seen on the
+   last step of an episode is not missed);
+2. share N = n_simulations evenly among the legal actions (round robin); one simulation of action a is
+   one sampled move s -> s' on the belief plus a rollout from s':  sample cost = c(s, a, s') + rollout(s');
+3. take the action with the lowest average sample cost (COST VERSION of "highest average utility").
+
+**Why it is the base comparison:** the average for action a estimates "take a, then follow the rollout
+policy", not "take a, then act well". No later move is ever planned; MCTS adds a tree for that. Both get
+the same N per move.
+
+**Logged:** `log()` gives simulations, decisions and belief_changes (surprises) for the run.
+`last_estimates` holds the last decision's average cost per action (for tests and the dashboard).
+
+**Checks (development, map 1, no slips, 200 simulations):** a real episode costs 12 (optimal); after
+door A closes, the first episode costs 28 (5 out, 5 back, 18 around; the oracle needs 18) with one
+belief change, and the next episode costs 18. With 1,000 simulations per move, one episode on maps 1-3
+took 0.1-0.2 s (5-9 ms per move).
+
+**Paper paragraph:** The base comparison for MCTS is pure Monte Carlo search. Before each move it runs
+the same number of simulations as MCTS, shared evenly among the legal moves; each simulation takes the
+move on the agent's internal map and continues with the goal-directed playout. The move with the lowest
+average cost is executed. Because every later move comes from the playout policy, the estimate is the
+value of the playout policy after the move, not of the best continuation.

@@ -4,8 +4,8 @@ map, the Phase-1 doors and the move model directly."""
 import numpy as np
 import pytest
 
-from agents.base import ACTIONS
-from agents.mcts import BeliefMap, rollout
+from agents.base import ACTIONS, Agent
+from agents.mcts import BeliefMap, PureMonteCarloAgent, rollout
 from sim.grid import GridWorld
 from sim.maps.loader import WALL, load_map, map_from_data
 
@@ -250,3 +250,132 @@ def test_random_moves_are_chosen_only_among_legal_actions():
     belief = make_belief("map1_corridors", penalty=1000.0)
     rng = np.random.default_rng(0)
     assert max(rollout(belief, (7, 1), rng, epsilon=1.0, max_steps=100) for _ in range(50)) < 1000.0
+
+
+# ---------- step 3: pure Monte Carlo agent ----------
+
+S1, G1 = (7, 1), (7, 13)                 # map1 start and goal
+NEXT_TO_A = (7, 6)                       # map1: the cell just left of door A (7, 7)
+
+
+def make_pure_mc(map_name="map1_corridors", doors=None, slip_prob=0.0, **params):
+    map_data = load_map(map_name)
+    doors = file_doors(map_data) if doors is None else doors
+    params = {"n_simulations": 200, "epsilon": 0.2, "max_rollout_steps": 100, "seed": 0, **params}
+    return PureMonteCarloAgent(map_data, doors, slip_prob, 1.0, 1.0, **params)
+
+
+def obs_at(cell, adjacent_doors=None, goal=G1):
+    from agents.base import Observation
+    return Observation(cell=cell, adjacent_doors=adjacent_doors or {}, at_goal=cell == goal)
+
+
+def run_episode(env, agent):
+    """One real episode in GridWorld. Returns (total cost, reached the goal)."""
+    obs = env.reset()
+    agent.reset(obs)
+    total, done = 0.0, False
+    while not done:
+        tr = env.step(agent.act(obs))
+        agent.observe(tr)
+        total, done, obs = total + tr.cost, tr.done, tr.observation
+    return total, obs.at_goal
+
+
+def test_pure_mc_is_an_agent_with_a_name():
+    agent = make_pure_mc()
+    assert isinstance(agent, Agent)
+    assert agent.name == "pure_mc"
+
+
+def test_pure_mc_takes_the_shortest_route_direction():
+    agent = make_pure_mc()
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(S1)) == "right"                   # 12 via A, 18 via up/down
+
+
+def test_pure_mc_turns_back_when_it_believes_door_a_is_closed():
+    agent = make_pure_mc(doors={"A": False, "B": True, "C": True})
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(NEXT_TO_A, {"A": False})) == "left"
+
+
+def test_pure_mc_corrects_its_belief_from_what_it_sees():
+    agent = make_pure_mc()                                    # believes A open
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at(NEXT_TO_A, {"A": False})) == "left"   # surprise: A is closed
+    assert agent.belief.doors()["A"] is False
+
+
+def test_pure_mc_does_not_know_about_a_door_it_cannot_see():
+    env = GridWorld("map1_corridors")
+    agent = make_pure_mc()
+    env.set_door("A", False)                                  # real change, robot is far away
+    obs = env.reset()
+    agent.reset(obs)
+    assert agent.act(obs) == "right"                          # still plans through A
+    assert agent.belief.doors()["A"] is True
+
+
+def test_pure_mc_runs_the_given_number_of_simulations_per_decision():
+    agent = make_pure_mc(n_simulations=90)
+    agent.reset(obs_at(S1))
+    agent.act(obs_at(S1))
+    agent.act(obs_at(S1))
+    assert agent.log()["simulations"] == 180
+    assert agent.log()["decisions"] == 2
+
+
+def test_pure_mc_finds_the_optimal_route_in_a_real_episode():
+    cost, reached = run_episode(GridWorld("map1_corridors"), make_pure_mc())
+    assert reached and cost == 12.0
+
+
+def test_pure_mc_recovers_from_a_blocked_route_and_remembers_it():
+    env, agent = GridWorld("map1_corridors"), make_pure_mc()
+    assert run_episode(env, agent) == (12.0, True)            # Phase 1: through A
+    env.set_door("A", False)                                  # the change (between episodes)
+    assert run_episode(env, agent) == (28.0, True)            # 5 out, 5 back, 18 around
+    assert agent.log()["belief_changes"] == 1
+    assert run_episode(env, agent) == (18.0, True)            # remembered: straight around
+
+
+def test_pure_mc_is_reproducible_with_the_same_seed():
+    def actions(seed):
+        env, agent = GridWorld("map1_corridors", slip_prob=0.1, seed=1), make_pure_mc(slip_prob=0.1, seed=seed)
+        obs = env.reset()
+        agent.reset(obs)
+        out = []
+        for _ in range(10):
+            out.append(agent.act(obs))
+            tr = env.step(out[-1])
+            agent.observe(tr)
+            obs = tr.observation
+        return out
+    assert actions(3) == actions(3)
+
+
+@pytest.mark.parametrize("bad", [{"n_simulations": 0}, {"epsilon": -0.1}, {"epsilon": 1.5},
+                                 {"max_rollout_steps": -1}])
+def test_pure_mc_rejects_bad_settings(bad):
+    with pytest.raises(ValueError, match=next(iter(bad))):
+        make_pure_mc(**bad)
+
+
+def test_pure_mc_estimates_include_the_first_move_cost():
+    # Next to G, no slips, greedy rollouts: "right" costs exactly 1 move, "left" 1 + 2 back.
+    agent = make_pure_mc(epsilon=0.0, n_simulations=20)
+    agent.reset(obs_at(S1))
+    assert agent.act(obs_at((7, 12))) == "right"
+    assert agent.last_estimates == {"left": 3.0, "right": 1.0}
+
+
+def test_pure_mc_learns_from_the_last_observation_of_an_episode():
+    # A door seen only in the final transition (act is not called again) must still be noticed.
+    from agents.base import Transition
+    agent = make_pure_mc()
+    agent.reset(obs_at(S1))
+    tr = Transition(prev_cell=(7, 5), action="right", new_cell=NEXT_TO_A, cost=1.0, blocked=None,
+                    slipped=False, observation=obs_at(NEXT_TO_A, {"A": False}), done=True)
+    agent.observe(tr)
+    assert agent.belief.doors()["A"] is False

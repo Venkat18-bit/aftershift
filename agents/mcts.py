@@ -2,7 +2,8 @@
 
 Owner: Shrishail Patil (Member 2)
 Status: in progress. Built so far: BeliefMap (the agent's internal model of the building, with map
-distances to the goal) and rollout (one imagined trip, the "playout" of AIMA Ch. 5).
+distances to the goal), rollout (one imagined trip, the "playout" of AIMA Ch. 5) and
+PureMonteCarloAgent (the base comparison: pure Monte Carlo search, no tree).
 See docs/AfterShift_Team_Context.md for the agreed design.
 
 Our problem MINIMISES travel cost, while AIMA writes MCTS with utilities that are MAXIMISED.
@@ -14,7 +15,9 @@ cannot see the real doors or any future change.
 
 from collections import deque
 
-from agents.base import ACTIONS
+import numpy as np
+
+from agents.base import ACTIONS, Agent
 from sim.maps.loader import WALL
 
 # Row/column change for each action (row 0 is the top row), and the two directions a move can slip
@@ -207,3 +210,93 @@ def rollout(belief, cell, rng, epsilon, max_steps):
         cell, step_cost = belief.sample_move(cell, action, rng)
         total += step_cost
     return total + belief.distance(cell) * belief.cost
+
+
+def check_search_settings(n_simulations, epsilon, max_rollout_steps):
+    """Shared checks for the settings of both search agents."""
+    if n_simulations < 1:
+        raise ValueError(f"n_simulations must be >= 1, got {n_simulations}")
+    if not 0.0 <= epsilon <= 1.0:
+        raise ValueError(f"epsilon must be in [0, 1], got {epsilon}")
+    if max_rollout_steps < 0:
+        raise ValueError(f"max_rollout_steps must be >= 0, got {max_rollout_steps}")
+
+
+class PureMonteCarloAgent(Agent):
+    """Pure Monte Carlo search (AIMA Ch. 5): the base comparison for MCTS. No tree.
+
+    Before every real move, from the robot's cell s:
+        1. look:     correct the BeliefMap with the doors visible now
+        2. simulate: share n_simulations evenly among the legal actions (round robin). One
+                     simulation of action a = sample one move s -> s' from the belief, then a
+                     rollout from s':      sample cost = c(s, a, s') + rollout(s')
+        3. choose:   the action with the LOWEST average sample cost  (COST VERSION: AIMA picks
+                     the highest average utility / win rate)
+
+    The average for action a estimates the cost of "take a, then follow the rollout policy",
+    NOT of "take a, then act optimally": later moves are never planned. That is the weakness
+    MCTS removes by growing a tree over the later moves.
+
+    Parameters
+        map_data, initial_doors, slip_prob, cost, penalty -- the BeliefMap (what the agent knows)
+        n_simulations     -- simulations per real move (the same budget MCTS gets)
+        epsilon           -- probability of a random action in a rollout
+        max_rollout_steps -- longest rollout before the distance estimate is used
+        seed              -- seed of the agent's own random numbers (rollouts and imagined slips)
+    """
+
+    name = "pure_mc"
+
+    def __init__(self, map_data, initial_doors, slip_prob, cost, penalty,
+                 n_simulations=1000, epsilon=0.2, max_rollout_steps=100, seed=0):
+        check_search_settings(n_simulations, epsilon, max_rollout_steps)
+        self.belief = BeliefMap(map_data, initial_doors, slip_prob, cost, penalty)
+        self.n_simulations = int(n_simulations)
+        self.epsilon = float(epsilon)
+        self.max_rollout_steps = int(max_rollout_steps)
+        self._rng = np.random.default_rng(seed)
+        # Counters for log() (learning/planning cost). Kept over the whole run.
+        self._simulations = 0       # simulations run, all decisions together
+        self._decisions = 0         # real moves chosen
+        self._belief_changes = 0    # observations that contradicted the belief ("surprises")
+        # The last decision's average sample cost per action, e.g. {"right": 12.4, "up": 19.0}.
+        # Not in log() (the runner's log holds numbers only); for tests and the dashboard.
+        self.last_estimates = {}
+
+    # ---------- Agent interface ----------
+
+    def reset(self, observation):
+        self._see(observation)
+
+    def act(self, observation):
+        self._see(observation)
+        cell = observation.cell
+        actions = self.belief.legal_actions(cell) or ACTIONS   # boxed in: try every move
+        totals = [0.0] * len(actions)                          # sum of sample costs per action
+        counts = [0] * len(actions)                            # simulations per action
+        for i in range(self.n_simulations):
+            k = i % len(actions)                               # round robin: an even share
+            next_cell, step_cost = self.belief.sample_move(cell, actions[k], self._rng)
+            totals[k] += step_cost + rollout(self.belief, next_cell, self._rng,
+                                             self.epsilon, self.max_rollout_steps)
+            counts[k] += 1
+        self._simulations += self.n_simulations
+        self._decisions += 1
+        averages = [t / n if n else float("inf") for t, n in zip(totals, counts)]
+        self.last_estimates = dict(zip(actions, averages))
+        return actions[averages.index(min(averages))]         # ties: first in ACTIONS order
+
+    def observe(self, transition):
+        self._see(transition.observation)
+
+    def log(self):
+        return {"simulations": self._simulations, "decisions": self._decisions,
+                "belief_changes": self._belief_changes}
+
+    # ---------- helpers ----------
+
+    def _see(self, observation):
+        """Correct the belief with the doors visible now. Called from reset, act and observe;
+        seeing the same doors twice changes nothing, so each surprise is counted once."""
+        if self.belief.update(observation.adjacent_doors):
+            self._belief_changes += 1
