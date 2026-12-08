@@ -15,6 +15,7 @@ hand.
 - [Metrics (summary.json, summary.csv)](#metrics-summaryjson-summarycsv)
 - [How to rerun](#how-to-rerun)
 - [Reading the files](#reading-the-files)
+- [Analysis (figures and statistics)](#analysis-figures-and-statistics)
 - [Run time](#run-time)
 - [Open items and limitations](#open-items-and-limitations)
 
@@ -146,7 +147,7 @@ the whole of Phase 1:
   `phase1_converged = false` had not levelled off before the change; check before using it.**
 
 **Seeds.** Evaluation seeds 0–9 (`core_eval`, `repeated_eval`) are the reported results.
-Development seeds 100–109 (`core_dev`) are for tuning only and are never reported.
+Development seeds 100–109 (`core_dev`, `tune_dev`) are for tuning only and are never reported.
 
 **Oracle.** The oracle is the best route cost on the true current map, including doors the robot
 cannot see. It is a benchmark with an information advantage, not a competitor. With slips it is a
@@ -215,14 +216,18 @@ internals in `agent_log.npz` also contain the agents' own timing arrays, which d
 
 **Timing runs.** Add `--timing` to the command. Detailed logging (steps and internals) is switched
 off, so disk writes do not distort the measured computation time. Results go to
-`results/<experiment>_timing/`. Latency for the paper should come from timing runs.
+`results/<experiment>_timing/`. Latency for the paper comes from timing runs.
+`results/core_eval_timing/` holds the timing runs of `core_eval`: the same 240 runs, seeds and
+parameters. Apart from the measured times, their results match the detailed runs exactly (0
+differences in 240 runs and 74,808 episodes; checked by the analysis command, see below).
 
 **Experiment configs** are in `experiments/configs/`:
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), Q-learning; A* replanning, LRTA* (grid-distance and zero starts), LSS-LRTA* (k = 10, 30, 100) |
-| `core_dev.json` | the same agents on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1). The parameters were tuned with `tune_dev` |
+| `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
+| `tune_dev.json` | the tuning sweep: 3 development seeds (103, 107, 109) × 6 scenarios; N_e ∈ {1, 3, 5} for the ADP versions, α ∈ {0.2, 0.5, 1.0} for Q-learning, plus λ = 0.99 at the chosen N_e. Select with `python -m analysis.select_tuning --experiment tune_dev` |
 | `repeated_eval.json` | the repeated-changes extension |
 | `smoke.json` | a one-minute pipeline check |
 
@@ -243,6 +248,34 @@ internals = read_agent_log(run)         # dict of NumPy arrays
 summary = read_summary(run)             # dict
 ```
 
+## Analysis (figures and statistics)
+
+The tables, hypothesis tests and figures of an experiment are rebuilt with one command (code in
+`analysis/`; NumPy and Matplotlib only):
+
+```bash
+python -m analysis.make_figures --experiment core_eval
+```
+
+- It reads `results/<experiment>/` without changing it, and writes into
+  `results/<experiment>/analysis/`. Every figure (PNG) has the CSV of the numbers drawn in it.
+  Two runs give byte-identical files.
+- Runs that failed or had not levelled off in Phase 1 are left out and listed by the command.
+- Means are given with a 95% t-CI, the spread, and **n_distinct**, the number of different
+  Phase-2 runs among the seeds. At p = 0 several seeds can produce the same run.
+- **Timing runs.** If `results/<experiment>_timing/` exists (another folder can be given with
+  `--timing-experiment`), the command first compares it with the detailed runs. It compares
+  every run's `summary.csv` row, segments, `episodes.csv` rows and `settings.json`, exactly,
+  except the measured-time columns and the run's name, commit and logging flag.
+  - The result is written to `timing_consistency.csv`, and every difference to
+    `timing_differences.csv`. **Any difference stops the command.**
+  - If the runs match, figure 6 (`fig6_latency.png`) is built from the timing runs.
+    `fig6_latency_detailed.png` shows the detailed runs for comparison, and
+    `table_latency_timing_vs_detailed.csv` puts the two side by side.
+  - Without a timing folder, figure 6 is skipped and the rest is built as usual.
+- Definitions, results, caveats and figure captions are in
+  `paper/notes/member3_analysis_notes.md`.
+
 ## Run time
 
 These are measurements, not estimates, taken on the lead's Windows laptop (32 logical cores) on
@@ -259,21 +292,28 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
   - Per-run times grow when many runs share the machine. One run took 25 s alone and 65 s inside the
     4-worker sweep. More workers therefore help less than linearly; measure before raising
     `--workers` a lot.
+- **Tuning sweep `tune_dev`** (234 runs, `--workers 4`): **63 min** wall time in total and about
+  55 MB. Each development seed of stage 1 (72 runs) took 17–22 min.
 - **Logging overhead.** The same run took 25.2 s with detailed logging and 22.0 s with `--timing`
   (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
-- **Member 1's agents** (A\* replanning, LRTA\* × 2, LSS-LRTA\* × 3; measured 2026-11-30 on Jimil's
-  Windows laptop, 8 logical cores). All 60 runs of one agent (10 seeds × 6 scenarios) take 2–3 s with
-  detailed logging and `--workers 4`, and 3–5 s with `--timing` and `--workers 1`. Together they add
-  well under a minute to `core_eval`, and about 31 MB with detailed logging.
-- **Not yet included:** MCTS and pure Monte Carlo. Check their cost with `smoke.json` first. MCTS at
-  about 1,000 simulations per move is likely to be the most expensive.
+  Over all of `core_eval`, the ADP versions' median and 95th-percentile step times were mostly
+  5–30% higher with detailed logging (`table_latency_timing_vs_detailed.csv`).
+- **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
+  with `smoke.json` first. MCTS at about 1,000 simulations per move is likely to be the most
+  expensive.
 
 ## Open items and limitations
 
-- **The oracle is A\*** (`agents/astar.py`, re-exported by `experiments/oracle.py`). It replaced a
-  breadth-first-search stand-in; both give identical optimal costs from every cell under every door
-  combination (`tests/test_astar.py`), so results logged with the stand-in are unaffected.
-- **Agent parameters are placeholders.** N_e = 1, α = 0.5 until tuned on the development seeds.
+- **The oracle is a stand-in.** It is a breadth-first search in `experiments/oracle.py`, used until
+  the A* oracle in `agents/astar.py` is available. Both give the same optimal costs on these maps,
+  because every move costs the same. The swap is one import.
+- **Agent parameters were tuned at p = 0** on development seeds (`tune_dev`, rule and tables in the
+  notes, section "Tuning"): N_e = 1 for all ADP versions, λ = 0.95, and α = 1.0 for Q-learning.
+  α = 1.0 suits deterministic moves only, so runs with slips need their own tuning.
+- **`git.dirty` in runs made before the fix is unreliable.** Until the fix, untracked files under
+  `results/` also counted, so every sweep into a new folder was marked dirty, including all `tune_dev`
+  runs. Since the fix, `results/` is excluded and only code and config changes count. The notes record
+  what the `tune_dev` runs actually ran from.
 - **ADP with slips is very slow and was not yet investigated.** In one check run every episode timed
   out. Slips are an extension.
 - **LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo** are added to the configs by their

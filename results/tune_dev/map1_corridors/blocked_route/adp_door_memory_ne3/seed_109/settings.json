@@ -1,0 +1,75 @@
+{
+  "experiment": "tune_dev",
+  "config": "experiments/configs/tune_dev.json",
+  "schedule_file": "experiments/configs/schedules/map1_corridors_blocked_route.json",
+  "agent_label": "adp_door_memory_ne3",
+  "seed_set": "custom",
+  "map": "map1_corridors",
+  "schedule": {
+    "name": "map1_corridors_blocked_route",
+    "map": "map1_corridors",
+    "test": "blocked_route",
+    "description": "Door A on the preferred route closes at the change.",
+    "initial_doors": {},
+    "period": null,
+    "horizon": null,
+    "changes": [
+      {
+        "phase2_episode": 0,
+        "doors": {
+          "A": false
+        }
+      }
+    ]
+  },
+  "seed": 109,
+  "derived_seeds": {
+    "env": 84783481,
+    "agent": 1025961305,
+    "tau": 3639586926
+  },
+  "agent": {
+    "name": "adp_door_memory",
+    "class": "ADPAgent",
+    "params": {
+      "n_e": 3
+    }
+  },
+  "env": {
+    "slip_prob": 0.0,
+    "cost": 1.0,
+    "penalty": 1.0,
+    "max_steps": 900
+  },
+  "phase1_rule": {
+    "mode": "fixed",
+    "episodes": 200,
+    "window": 10,
+    "tolerance": 0.05,
+    "max_cv": 0.25
+  },
+  "phase2_episodes": 100,
+  "tau_extra": 1,
+  "oracle": "experiments/oracle.py (BFS stand-in for agents/astar.py)",
+  "phase1_episodes": 200,
+  "phase1_capped": false,
+  "phase1_first_levelled": 29,
+  "phase1_levelled_after": 29,
+  "phase1_converged": true,
+  "phase1_steps_to_level": 3086,
+  "tau": 201,
+  "total_episodes": 301,
+  "doors_phase1": "A=1;B=1;C=1",
+  "doors_after_change": "A=0;B=1;C=1",
+  "status": "complete",
+  "git": {
+    "commit": "2dc664caabb1ea8c44c2eb1985d485afc68ff384",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "detailed_logging": true
+}

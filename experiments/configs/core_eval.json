@@ -1,6 +1,6 @@
 {
   "name": "core_eval",
-  "description": "Core experiments (team plan sections 5 and 8): 3 maps x 2 tests (blocked route, new shortcut), evaluation seeds 0-9, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. Member 1: A* replanning, LRTA* (grid-distance and zero starts) and LSS-LRTA* (k = 10, 30, 100; k = 1 is identical to LRTA*, tests/test_lss_lrta.py). MCTS and pure Monte Carlo are added by their owner. Agent parameters are placeholders until tuned on core_dev.",
+  "description": "Core experiments (team plan sections 5 and 8): 3 maps x 2 tests (blocked route, new shortcut), evaluation seeds 0-9, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added by their owners (one entry each). Agent parameters tuned on development seeds only (results/tune_dev, rule and tables in paper/notes/member3_experiments_notes.md, section 'Tuning'): N_e = 1 for all ADP versions, decay 0.95 for recency-weighted ADP, alpha = 1.0 (N_e = 1) for Q-learning.",
   "seed_set": "eval",
   "slip_prob": 0.0,
   "phase1": {"mode": "fixed", "episodes": 200},
@@ -18,12 +18,6 @@
     {"label": "adp_plain", "agent": "adp_plain", "params": {"n_e": 1}},
     {"label": "adp_door_memory", "agent": "adp_door_memory", "params": {"n_e": 1}},
     {"label": "adp_recency_0.95", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.95}},
-    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}},
-    {"label": "astar_replan", "agent": "astar_replan", "params": {}},
-    {"label": "lrta_manhattan", "agent": "lrta", "params": {"h0": "manhattan"}},
-    {"label": "lrta_zero", "agent": "lrta", "params": {"h0": "zero"}},
-    {"label": "lss_lrta_k10", "agent": "lss_lrta", "params": {"lookahead": 10, "h0": "manhattan"}},
-    {"label": "lss_lrta_k30", "agent": "lss_lrta", "params": {"lookahead": 30, "h0": "manhattan"}},
-    {"label": "lss_lrta_k100", "agent": "lss_lrta", "params": {"lookahead": 100, "h0": "manhattan"}}
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 1.0}}
   ]
 }
