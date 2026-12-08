@@ -603,3 +603,53 @@ def test_mcts_act_alone_also_notices_a_surprise_and_honours_reuse_off():
     off.act(obs_at(S1))
     off.act(obs_at(S1))
     assert off.log()["tree_reuses"] == 0
+
+
+# ---------- step 6: more simulations bring MCTS to the oracle ----------
+# Excess cost = trip cost - oracle cost (fewest moves on the TRUE map, experiments/oracle.py).
+# Setting: no slips and a correct belief, so the oracle is exactly reachable and every bit of
+# excess is a search mistake. Every seed is a different random stream for the agent.
+
+from experiments.oracle import oracle_cost   # noqa: E402  (read-only use of the shared oracle)
+
+SEEDS = range(10)
+
+
+def excess_costs(map_name, n_simulations, seeds=SEEDS, **params):
+    """Excess cost of one real episode per seed, for MCTS with n_simulations per move."""
+    out = []
+    for seed in seeds:
+        env = GridWorld(map_name)
+        agent = make_mcts(map_name, n_simulations=n_simulations, seed=seed, **params)
+        cost, reached = run_episode(env, agent)
+        assert reached
+        out.append(cost - oracle_cost(env.map_data, env.door_states()))
+    return out
+
+
+@pytest.mark.parametrize("map_name", MAPS)
+def test_mcts_reaches_the_oracle_with_enough_simulations(map_name):
+    few, many = excess_costs(map_name, 4), excess_costs(map_name, 128)
+    assert min(few) >= 0 and min(many) >= 0                   # nobody beats the oracle
+    assert sum(few) > 0                                       # 4 simulations make mistakes ...
+    assert many == [0.0] * len(SEEDS)                         # ... 128 make none, on every seed
+
+
+def test_the_tree_alone_reaches_the_oracle_with_random_playouts():
+    """epsilon=1: playouts are random walks and know nothing about the map, so all the skill comes
+    from the tree. C=100 because random playouts cost about 100 (the max_rollout_steps cap)."""
+    few, many = excess_costs("map1_corridors", 32, epsilon=1.0, c=100.0), \
+        excess_costs("map1_corridors", 512, epsilon=1.0, c=100.0)
+    assert sum(few) > 0
+    assert many == [0.0] * len(SEEDS)
+
+
+def test_too_small_c_for_the_playout_costs_gets_stuck():
+    """The reason C must be tuned: with random playouts (cost ~100) and C=10, the first path to
+    G found in the tree (cost ~25) looks so much better that the bonus C*sqrt(ln N / n) never
+    makes UCT try the other moves again, so more simulations do not help."""
+    seeds = range(4)
+    at_512 = excess_costs("map1_corridors", 512, seeds, epsilon=1.0, c=10.0)
+    at_2048 = excess_costs("map1_corridors", 2048, seeds, epsilon=1.0, c=10.0)
+    assert sum(at_2048) > 0
+    assert at_2048 == at_512                                  # 4x the simulations, same trips

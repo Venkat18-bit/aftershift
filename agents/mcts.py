@@ -386,6 +386,9 @@ class MCTSAgent(_SearchAgent):
                       False rebuilds the tree for every move (to measure what reuse is worth)
         c -- exploration constant C in uct_score (>= 0). Default 10: the same order as the route
              costs on our maps (12-40), so the bonus can outweigh a few moves of extra cost.
+             C must match the size of the costs the simulations return: with random playouts
+             (epsilon=1) a playout costs ~100 (the step cap), and C=10 then gets stuck on the
+             first path found, while C=100 reaches the oracle (tests, step 6).
              Tuned on the development seeds.
     """
 

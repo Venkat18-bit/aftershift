@@ -156,3 +156,44 @@ took the optimal route (12). Root visits per move: 200 every move without reuse;
 **Paper paragraph:** Between moves, MCTS keeps the subtree under the outcome that actually happened, so its
 statistics carry over to the next decision. The tree is discarded when an observation changes the agent's
 belief, because its statistics were gathered on an outdated map, and at the start of every episode.
+
+## Step 6: more simulations bring MCTS to the oracle
+**What:** tests only (no new algorithm code). Excess cost = trip cost - oracle cost, where the oracle is the
+fewest moves on the TRUE map (`experiments/oracle.py`, read-only). Setting: no slips and a correct belief,
+so the oracle cost is exactly reachable and any excess is a search mistake. 10 agent seeds per setting.
+
+**What the tests check:**
+- Default settings (epsilon 0.2, C 10), all three maps: with 4 simulations per move the robot makes mistakes
+  (excess > 0); with 128 it takes an optimal route on all 10 seeds of every map.
+- Random playouts (epsilon 1, C 100), map 1: the playout knows nothing about the map, so all the skill comes
+  from the tree. 32 simulations: mistakes; 512: optimal on all 10 seeds.
+- Random playouts with C 10: stuck. 512 and 2,048 simulations give exactly the same, non-optimal trips.
+
+**Why C 10 gets stuck with random playouts (found while writing this step):** a random playout usually hits
+the 100-step cap, so a newly expanded branch costs about 100-115. The first path to G found inside the tree
+costs about 25 (it had a detour). The exploration bonus C*sqrt(ln N / n) with C = 10 and n = 1 is at most
+about 35 even after 200,000 simulations, far below the gap of about 80, so UCT never retries the other moves.
+On map 1 (seed 0, 8,192 simulations per move) the whole trip built only 157 tree nodes from 212,992
+simulations, and the robot followed the detour (excess 14). UCT's guarantee still holds in theory (ln N keeps
+growing) but not in any practical budget. Lesson: C must be on the scale of the costs the simulations
+return (Kocsis and Szepesvari state UCT for rewards in [0, 1]; our costs are not scaled). With our
+goal-directed playout (epsilon 0.2) costs are 12-40 and C 10 works. Input for tuning in step 8.
+
+**Development checks (no slips, 10 seeds; not results, mean excess):**
+
+| Setting | few simulations | many simulations |
+|---|---|---|
+| epsilon 0.2, C 10, map1 / map2 / map3 | 2.2 / 9.8 / 10.4 at 4 | 0 / 0 / 0 at 128 |
+| epsilon 1, C 100, map1 / map2 / map3 | 6.0 / 27.8 / 10.0 at 32 | 0 / 3.6 / 0.4 at 512 |
+
+Pure Monte Carlo with random playouts also reached 0 excess at 512+ on all maps (4 seeds), so the maps do
+not separate the two methods in this setting.
+
+**Mutation check:** the new tests catch 5 of 5 planted bugs (least-visited move, no exploration term, step
+costs not added, UCT sign flipped, playout value replaced by 0).
+
+**Paper paragraph:** With a correct floor plan and no slips, MCTS's excess cost over the oracle falls to zero
+as the simulation budget grows: with the goal-directed playout, 128 simulations per move were enough on all
+three maps. Removing all map knowledge from the playout (random walks) still lets the tree alone find optimal
+routes, but only when the exploration constant matches the size of the playout costs; with too small a
+constant, UCT commits to the first path it finds and extra simulations do not help.
