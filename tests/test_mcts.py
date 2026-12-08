@@ -653,3 +653,43 @@ def test_too_small_c_for_the_playout_costs_gets_stuck():
     at_2048 = excess_costs("map1_corridors", 2048, seeds, epsilon=1.0, c=10.0)
     assert sum(at_2048) > 0
     assert at_2048 == at_512                                  # 4x the simulations, same trips
+
+
+# ---------- step 9: registered in the shared runner (experiments/registry.py) ----------
+
+from experiments.registry import make_agent          # noqa: E402
+from experiments.runner import run_single            # noqa: E402
+from sim.schedules import load_schedule              # noqa: E402
+from pathlib import Path                              # noqa: E402
+
+SCHEDULES = Path(__file__).resolve().parents[1] / "experiments" / "configs" / "schedules"
+
+
+@pytest.mark.parametrize("name, cls", [("mcts", MCTSAgent), ("pure_mc", PureMonteCarloAgent)])
+def test_registry_builds_the_agent_from_the_map_file(name, cls):
+    map_data = load_map("map1_corridors")
+    agent = make_agent(name, {"n_simulations": 50, "slip_prob": 0.1}, seed=3, map_data=map_data)
+    assert type(agent) is cls and agent.n_simulations == 50
+    assert agent.belief.doors() == file_doors(map_data)       # starts from the map file's doors
+    assert agent.belief.slip_prob == 0.1
+    assert agent._rng.random() == np.random.default_rng(3).random()   # the run's agent seed is used
+
+
+def test_registry_passes_the_mcts_parameters_and_needs_the_map():
+    agent = make_agent("mcts", {"c": 1.0, "reuse_tree": False}, map_data=load_map("map2_offices"))
+    assert agent.c == 1.0 and agent.reuse_tree is False
+    with pytest.raises(ValueError):
+        make_agent("mcts", {}, map_data=None)
+
+
+@pytest.mark.parametrize("name", ["mcts", "pure_mc"])
+def test_runner_runs_the_agent_and_it_learns_the_phase1_doors_in_one_trip(name):
+    """map1 new_shortcut: A is closed in Phase 1 (schedule), open in the map file. Trip 1 believes A
+    open, walks 5 to A, sees it closed, walks back and around: 28 instead of 18. Then optimal."""
+    schedule = load_schedule(SCHEDULES / "map1_corridors_new_shortcut.json")
+    result = run_single(schedule, name, {"n_simulations": 100}, seed=100,
+                        phase1={"mode": "fixed", "episodes": 3}, phase2_episodes=2, max_extra=0)
+    excess = [row["total_cost"] - row["oracle_cost"] for row in result.episodes]
+    assert all(row["success"] for row in result.episodes)
+    assert excess[:3] == [10.0, 0.0, 0.0]                     # Phase 1
+    assert result.summary["phase1"]["episodes"] == 3

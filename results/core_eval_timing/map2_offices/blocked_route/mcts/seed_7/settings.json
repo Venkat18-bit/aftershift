@@ -1,0 +1,76 @@
+{
+  "experiment": "core_eval_timing",
+  "config": "experiments/configs/core_eval.json",
+  "schedule_file": "experiments/configs/schedules/map2_offices_blocked_route.json",
+  "agent_label": "mcts",
+  "seed_set": "eval",
+  "map": "map2_offices",
+  "schedule": {
+    "name": "map2_offices_blocked_route",
+    "map": "map2_offices",
+    "test": "blocked_route",
+    "description": "Door A on the preferred route closes at the change.",
+    "initial_doors": {},
+    "period": null,
+    "horizon": null,
+    "changes": [
+      {
+        "phase2_episode": 0,
+        "doors": {
+          "A": false
+        }
+      }
+    ]
+  },
+  "seed": 7,
+  "derived_seeds": {
+    "env": 1201125462,
+    "agent": 3618983171,
+    "tau": 3831650445
+  },
+  "agent": {
+    "name": "mcts",
+    "class": "MCTSAgent",
+    "params": {
+      "n_simulations": 1000,
+      "c": 10.0
+    }
+  },
+  "env": {
+    "slip_prob": 0.0,
+    "cost": 1.0,
+    "penalty": 1.0,
+    "max_steps": 900
+  },
+  "phase1_rule": {
+    "mode": "fixed",
+    "episodes": 200,
+    "window": 10,
+    "tolerance": 0.05,
+    "max_cv": 0.25
+  },
+  "phase2_episodes": 100,
+  "tau_extra": 17,
+  "oracle": "agents/astar.py (A* with Manhattan heuristic, via experiments/oracle.py)",
+  "phase1_episodes": 200,
+  "phase1_capped": false,
+  "phase1_first_levelled": 20,
+  "phase1_levelled_after": 20,
+  "phase1_converged": true,
+  "phase1_steps_to_level": 360,
+  "tau": 217,
+  "total_episodes": 317,
+  "doors_phase1": "A=1;B=0",
+  "doors_after_change": "A=0;B=0",
+  "status": "complete",
+  "git": {
+    "commit": "a186a8d197595d7678041541669504e009492417",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.4",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+  },
+  "detailed_logging": false
+}

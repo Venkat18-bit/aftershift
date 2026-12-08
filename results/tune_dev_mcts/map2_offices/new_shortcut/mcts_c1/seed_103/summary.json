@@ -1,0 +1,122 @@
+{
+  "map": "map2_offices",
+  "test": "new_shortcut",
+  "schedule": "map2_offices_new_shortcut",
+  "agent": "mcts",
+  "seed": 103,
+  "tau": 211,
+  "thresholds": [
+    "0.05",
+    "0.10",
+    "0.20"
+  ],
+  "recovery_episodes": {
+    "0.05": null,
+    "0.10": null,
+    "0.20": null
+  },
+  "recovery_steps": {
+    "0.05": null,
+    "0.10": null,
+    "0.20": null
+  },
+  "first_phase2_episode": {
+    "cost": 22.0,
+    "steps": 22,
+    "excess_cost": 16.0,
+    "success": true
+  },
+  "phase2": {
+    "episodes": 100,
+    "env_steps": 1940,
+    "success_rate": 1.0,
+    "excess_cost_total": 1340.0,
+    "excess_cost_mean": 13.4,
+    "blocked_wall": 0,
+    "blocked_door": 0,
+    "blocked_total": 0
+  },
+  "segments": [
+    {
+      "start_phase2_episode": 0,
+      "episodes": 100,
+      "doors": {
+        "A": true,
+        "B": true
+      },
+      "oracle_cost": 6.0,
+      "recovery_episodes": {
+        "0.05": null,
+        "0.10": null,
+        "0.20": null
+      },
+      "recovery_steps": {
+        "0.05": null,
+        "0.10": null,
+        "0.20": null
+      },
+      "excess_cost_total": 1340.0,
+      "excess_cost_mean": 13.4,
+      "success_rate": 1.0,
+      "blocked_wall": 0,
+      "blocked_door": 0,
+      "blocked_total": 0,
+      "env_steps": 1940,
+      "first_episode": {
+        "cost": 22.0,
+        "steps": 22,
+        "excess_cost": 16.0,
+        "success": true
+      }
+    }
+  ],
+  "latency_phase2": {
+    "n": 1940,
+    "mean": 0.011815012934512759,
+    "median": 0.01120347900177876,
+    "p95": 0.02397547529944859,
+    "max": 0.06059212500258582
+  },
+  "latency_phase1": {
+    "n": 3874,
+    "mean": 0.011614693997650203,
+    "median": 0.010996208002325147,
+    "p95": 0.023608463047457916,
+    "max": 0.057512000003043795
+  },
+  "phase1": {
+    "episodes": 200,
+    "total_cost": 3874.0,
+    "excess_cost_total": 274.0,
+    "first_levelled": 20,
+    "levelled_after": 200,
+    "converged": true,
+    "steps_to_level": 3874
+  },
+  "learning_cost": {
+    "env_steps": {
+      "phase1": 3874,
+      "prechange": 214,
+      "phase2": 1940
+    },
+    "wall_time": {
+      "phase1": 45.10679779199927,
+      "prechange": 2.478137791997142,
+      "phase2": 22.984750291001546
+    },
+    "agent_phase1": {
+      "simulations": 3874000.0,
+      "decisions": 3874.0,
+      "belief_changes": 0.0,
+      "tree_nodes": 33250.0,
+      "tree_reuses": 3674.0
+    },
+    "agent_phase2_delta": {
+      "simulations": 1940000.0,
+      "decisions": 1940.0,
+      "belief_changes": 0.0,
+      "tree_nodes": 15852.0,
+      "tree_reuses": 1840.0
+    }
+  }
+}

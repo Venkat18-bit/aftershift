@@ -25,6 +25,8 @@
     {"label": "lrta_zero", "agent": "lrta", "params": {"h0": "zero"}},
     {"label": "lss_lrta_k10", "agent": "lss_lrta", "params": {"lookahead": 10, "h0": "manhattan"}},
     {"label": "lss_lrta_k30", "agent": "lss_lrta", "params": {"lookahead": 30, "h0": "manhattan"}},
-    {"label": "lss_lrta_k100", "agent": "lss_lrta", "params": {"lookahead": 100, "h0": "manhattan"}}
+    {"label": "lss_lrta_k100", "agent": "lss_lrta", "params": {"lookahead": 100, "h0": "manhattan"}},
+    {"label": "mcts", "agent": "mcts", "params": {"n_simulations": 1000, "c": 10.0}},
+    {"label": "pure_mc", "agent": "pure_mc", "params": {"n_simulations": 1000}}
   ]
 }
