@@ -1,10 +1,11 @@
 """Tiny fake agents for testing the runner, logger and metrics. Not used in experiments.
 
-MapReplanner  -- knows the map LAYOUT (not the current doors); believes the map file's starting
+MapReplanner  -- gets the run's map LAYOUT from the runner (map_data, not the current doors); believes the map file's starting
                  door states, updates its belief from the adjacent doors it observes, and always
                  moves to the neighbour with the lowest shortest-path cost-to-go under its belief.
                  Doors in neighbouring cells are visible, so it never bumps into a closed door;
                  when its belief is right its episode cost equals the oracle cost exactly.
+MapRecorder   -- keeps the map_data it was created with (tests that the runner passes the map).
 ScriptedAgent -- always the same action (e.g. into a wall): never reaches the goal.
 CountingAgent -- ScriptedAgent that counts interface calls and returns a log() with a scalar
                  and an array, to check what the runner calls and logs.
@@ -14,7 +15,6 @@ import numpy as np
 
 from agents.base import ACTIONS, Agent
 from experiments.oracle import oracle_cost_to_go
-from sim.maps.loader import load_map
 
 _MOVES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 
@@ -22,8 +22,8 @@ _MOVES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}
 class MapReplanner(Agent):
     name = "map_replanner"
 
-    def __init__(self, map_name):
-        self.map_data = load_map(map_name)
+    def __init__(self, map_data):
+        self.map_data = map_data
         self.belief = {d: door.initially_open for d, door in self.map_data.doors.items()}
 
     def _see(self, obs):
@@ -45,6 +45,26 @@ class MapReplanner(Agent):
 
     def observe(self, transition):
         self._see(transition.observation)
+
+
+class MapRecorder(Agent):
+    """Remembers the map_data the runner gave it (to test that every run gets its own map)."""
+    name = "map_recorder"
+
+    def __init__(self, map_data):
+        self.map_data = map_data
+
+    def reset(self, observation):
+        pass
+
+    def act(self, observation):
+        return "up"
+
+    def observe(self, transition):
+        pass
+
+    def log(self):
+        return {"map_rows": len(self.map_data.grid)}
 
 
 class ScriptedAgent(Agent):
@@ -85,8 +105,9 @@ class CountingAgent(ScriptedAgent):
 
 
 FAKE_AGENTS = {
-    "map_replanner": lambda seed, map_name: MapReplanner(map_name),
-    "scripted": lambda seed, action="up": ScriptedAgent(action),
-    "counting": lambda seed, action="up": CountingAgent(action),
-    "not_an_agent": lambda seed: object(),
+    "map_replanner": lambda seed, map_data: MapReplanner(map_data),
+    "map_recorder": lambda seed, map_data: MapRecorder(map_data),
+    "scripted": lambda seed, map_data, action="up": ScriptedAgent(action),
+    "counting": lambda seed, map_data, action="up": CountingAgent(action),
+    "not_an_agent": lambda seed, map_data: object(),
 }

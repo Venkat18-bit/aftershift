@@ -1,0 +1,145 @@
+scenario,map,test,agent,theta,measure,n_seeds,n_recovered,n_not_recovered,n_distinct,mean,ci_lo,ci_hi,std,min,max,censored_above,note
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.05,episodes,10,10,0,4,3,3,3,0,3,3,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.05,steps,10,10,0,4,1819,1819,1819,0,1819,1819,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.10,episodes,10,10,0,4,3,3,3,0,3,3,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.10,steps,10,10,0,4,1819,1819,1819,0,1819,1819,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.20,episodes,10,10,0,4,3,3,3,0,3,3,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,0.20,steps,10,10,0,4,1819,1819,1819,0,1819,1819,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.05,episodes,10,10,0,2,4,4,4,0,4,4,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.05,steps,10,10,0,2,387.8,386.5936,389.0064,1.686548085,387,391,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.10,episodes,10,10,0,2,4,4,4,0,4,4,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.10,steps,10,10,0,2,387.8,386.5936,389.0064,1.686548085,387,391,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.20,episodes,10,10,0,2,4,4,4,0,4,4,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,0.20,steps,10,10,0,2,387.8,386.5936,389.0064,1.686548085,387,391,,only 2 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.05,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.05,steps,10,10,0,4,115.6,114.5230726,116.6769274,1.505545305,114,118,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.10,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.10,steps,10,10,0,4,115.6,114.5230726,116.6769274,1.505545305,114,118,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.20,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,0.20,steps,10,10,0,4,91.6,90.52307259,92.67692741,1.505545305,90,94,,only 4 distinct runs of 10: CI likely too narrow
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.05,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.05,steps,10,10,0,1,676,676,676,0,676,676,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.10,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,676,676,676,0,676,676,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,675,675,675,0,675,675,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.05,episodes,10,10,0,4,5,5,5,0,5,5,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.05,steps,10,10,0,4,4500,4500,4500,0,4500,4500,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.10,episodes,10,10,0,4,5,5,5,0,5,5,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.10,steps,10,10,0,4,4500,4500,4500,0,4500,4500,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.20,episodes,10,10,0,4,5,5,5,0,5,5,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.20,steps,10,10,0,4,4500,4500,4500,0,4500,4500,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.05,episodes,10,10,0,4,2,2,2,0,2,2,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.05,steps,10,10,0,4,565.9,564.758991,567.041009,1.595131482,564,568,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.10,episodes,10,10,0,4,2,2,2,0,2,2,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.10,steps,10,10,0,4,565.9,564.758991,567.041009,1.595131482,564,568,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.20,episodes,10,10,0,4,2,2,2,0,2,2,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,0.20,steps,10,10,0,4,565.9,564.758991,567.041009,1.595131482,564,568,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.05,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.05,steps,10,10,0,4,140.4,139.5603811,141.2396189,1.173787791,139,142,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.10,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.10,steps,10,10,0,4,138.4,137.5603811,139.2396189,1.173787791,137,140,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.20,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,0.20,steps,10,10,0,4,134.4,133.5603811,135.2396189,1.173787791,133,136,,only 4 distinct runs of 10: CI likely too narrow
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.05,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.05,steps,10,10,0,1,3594,3594,3594,0,3594,3594,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.10,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,3592,3592,3592,0,3592,3592,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,3589,3589,3589,0,3589,3589,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.05,episodes,10,10,0,10,4,4,4,0,4,4,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.05,steps,10,10,0,10,1837.2,1802.639482,1871.760518,48.31562894,1746,1894,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.10,episodes,10,10,0,10,4,4,4,0,4,4,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.10,steps,10,10,0,10,1837.2,1802.639482,1871.760518,48.31562894,1746,1894,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.20,episodes,10,10,0,10,4,4,4,0,4,4,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.20,steps,10,10,0,10,1837.2,1802.639482,1871.760518,48.31562894,1746,1894,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.05,episodes,10,10,0,4,4,4,4,0,4,4,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.05,steps,10,10,0,4,479.1,476.929056,481.270944,3.034981237,476,484,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.10,episodes,10,10,0,4,4,4,4,0,4,4,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.10,steps,10,10,0,4,479.1,476.929056,481.270944,3.034981237,476,484,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.20,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,0.20,steps,10,10,0,4,373.1,370.929056,375.270944,3.034981237,370,378,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.05,episodes,10,10,0,4,3,3,3,0,3,3,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.05,steps,10,10,0,4,178.1,176.958991,179.241009,1.595131482,176,180,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.10,episodes,10,10,0,4,3,3,3,0,3,3,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.10,steps,10,10,0,4,178.1,176.958991,179.241009,1.595131482,176,180,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.20,episodes,10,10,0,4,1,1,1,0,1,1,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,0.20,steps,10,10,0,4,93.1,91.95899096,94.24100904,1.595131482,91,95,,only 4 distinct runs of 10: CI likely too narrow
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.05,episodes,10,10,0,1,30,30,30,0,30,30,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.05,steps,10,10,0,1,2573,2573,2573,0,2573,2573,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.10,episodes,10,10,0,1,30,30,30,0,30,30,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,2572,2572,2572,0,2572,2572,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,2434,2434,2434,0,2434,2434,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed

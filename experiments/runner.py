@@ -280,7 +280,7 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
     extra = tau_extra(seed, max_extra)
     env = GridWorld(schedule.map_name, cost=cost, penalty=penalty, slip_prob=slip_prob,
                     max_steps=max_steps, seed=seeds["env"])
-    agent = make_agent(agent_name, agent_params, seeds["agent"], registry)
+    agent = make_agent(agent_name, agent_params, seeds["agent"], registry, map_data=map_data)
 
     settings = {
         **(settings_extra or {}),
@@ -293,7 +293,7 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
         "phase1_rule": phase1,
         "phase2_episodes": phase2_episodes,
         "tau_extra": extra,
-        "oracle": "experiments/oracle.py (BFS stand-in for agents/astar.py)",
+        "oracle": "agents/astar.py (A* with Manhattan heuristic, via experiments/oracle.py)",
     }
     if logger is not None:
         logger.write_settings({**settings, "status": "running"})   # rewritten at the end
