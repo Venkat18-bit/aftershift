@@ -98,7 +98,7 @@ def test_summary_of_blocked_route_run(tmp_path):
     closed on the way), every later episode is optimal (36)."""
     with RunLogger(tmp_path) as log:
         res = run_single(blocked_route("map2_offices", "A"), "map_replanner",
-                         {"map_name": "map2_offices"}, seed=0, phase1=FIXED, phase2_episodes=8,
+                         {}, seed=0, phase1=FIXED, phase2_episodes=8,
                          max_extra=0, logger=log, registry=FAKE_AGENTS)
     s = res.summary
     first = s["first_phase2_episode"]
@@ -124,7 +124,7 @@ def test_missed_shortcut_is_not_recovered():
     shortcut (22 instead of 18). Recovery must be None. A step metric NOT anchored to (b) would
     call this 'recovered' within the first episode: the end of the old route is optimal."""
     res = run_single(new_shortcut("map3_deadends", "B"), "map_replanner",
-                     {"map_name": "map3_deadends"}, seed=0, phase1=FIXED, phase2_episodes=10,
+                     {}, seed=0, phase1=FIXED, phase2_episodes=10,
                      max_extra=0, registry=FAKE_AGENTS)
     s = res.summary
     assert all(p.total_cost == 22 for p in res.phase2)
@@ -140,7 +140,7 @@ def test_missed_shortcut_is_not_recovered():
 
 def test_repeated_changes_give_one_segment_per_toggle():
     res = run_single(repeated("map2_offices", "A", 10, 30), "map_replanner",
-                     {"map_name": "map2_offices"}, seed=0, phase1=FIXED, phase2_episodes=30,
+                     {}, seed=0, phase1=FIXED, phase2_episodes=30,
                      max_extra=0, registry=FAKE_AGENTS)
     segs = res.summary["segments"]
     assert [g["start_phase2_episode"] for g in segs] == [0, 10, 20]

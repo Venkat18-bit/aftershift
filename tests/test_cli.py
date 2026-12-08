@@ -72,14 +72,16 @@ def assert_same_runs(out_a, out_b):
 
 def test_core_configs_have_the_agreed_agents_and_seeds():
     ev, dev = load_config(CONFIGS / "core_eval.json"), load_config(CONFIGS / "core_dev.json")
+    member1 = ["astar_replan", "lrta_manhattan", "lrta_zero",
+               "lss_lrta_k10", "lss_lrta_k30", "lss_lrta_k100"]
     assert [a["label"] for a in ev["agents"]] == ["adp_plain", "adp_door_memory",
-                                                  "adp_recency_0.95", "qlearning_plain"]
+                                                  "adp_recency_0.95", "qlearning_plain"] + member1
     assert [a["label"] for a in dev["agents"]] == ["adp_plain", "adp_door_memory",
                                                    "adp_recency_0.95", "adp_recency_0.99",
-                                                   "qlearning_plain"]
+                                                   "qlearning_plain"] + member1
     assert ev["schedules"] == dev["schedules"] and len(ev["schedules"]) == 6
     jobs_ev, jobs_dev = make_jobs(ev, "out"), make_jobs(dev, "out")
-    assert len(jobs_ev) == 4 * 6 * 10 and len(jobs_dev) == 5 * 6 * 10
+    assert len(jobs_ev) == 10 * 6 * 10 and len(jobs_dev) == 11 * 6 * 10
     assert {j["seed"] for j in jobs_ev} == set(EVAL_SEEDS)
     assert {j["seed"] for j in jobs_dev} == set(DEV_SEEDS)
     for name in ("smoke.json", "repeated_eval.json"):

@@ -58,7 +58,7 @@ subset, or adding another agent's runs later, never drops the other rows.
 | `tau_extra`, `tau` | seeded extra stable episodes, and the index of the first episode after the change (see "How a run works") |
 | `phase1_episodes`, `phase1_first_levelled`, `phase1_levelled_after`, `phase1_converged`, `phase1_steps_to_level` | the Phase-1 levelled-off measurement (see "How a run works") |
 | `doors_phase1`, `doors_after_change` | door states before and right after the change, e.g. `A=1;B=0` (1 = open) |
-| `oracle` | which oracle was used (currently the breadth-first-search stand-in, see "Open items") |
+| `oracle` | which oracle was used: the A* oracle in `agents/astar.py` (runs made before it was merged say "BFS stand-in"; both give identical costs) |
 | `git` | `commit` hash and `dirty` (uncommitted changes when the run started) |
 | `environment` | Python, NumPy and OS versions |
 | `detailed_logging` | false for timing runs |

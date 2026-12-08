@@ -12,6 +12,9 @@
   ],
   "agents": [
     {"label": "adp_plain", "agent": "adp_plain", "params": {"n_e": 1}},
-    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}}
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}},
+    {"label": "lrta_manhattan", "agent": "lrta", "params": {"h0": "manhattan"}},
+    {"label": "lss_lrta_k10", "agent": "lss_lrta", "params": {"lookahead": 10, "h0": "manhattan"}},
+    {"label": "astar_replan", "agent": "astar_replan", "params": {}}
   ]
 }
