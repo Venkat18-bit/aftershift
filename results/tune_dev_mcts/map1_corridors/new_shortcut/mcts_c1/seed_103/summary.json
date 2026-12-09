@@ -21,9 +21,9 @@
     "0.20": null
   },
   "first_phase2_episode": {
-    "cost": 18.0,
-    "steps": 18,
-    "excess_cost": 6.0,
+    "cost": 22.0,
+    "steps": 22,
+    "excess_cost": 10.0,
     "success": true
   },
   "phase2": {
@@ -64,59 +64,59 @@
       "blocked_total": 0,
       "env_steps": 1908,
       "first_episode": {
-        "cost": 18.0,
-        "steps": 18,
-        "excess_cost": 6.0,
+        "cost": 22.0,
+        "steps": 22,
+        "excess_cost": 10.0,
         "success": true
       }
     }
   ],
   "latency_phase2": {
     "n": 1908,
-    "mean": 0.011145525528833636,
-    "median": 0.010702354002205539,
-    "p95": 0.022121621500991746,
-    "max": 0.0371284159955394
+    "mean": 0.01620190644806858,
+    "median": 0.015157149988226593,
+    "p95": 0.032780025008833036,
+    "max": 0.1672270999988541
   },
   "latency_phase1": {
-    "n": 3856,
-    "mean": 0.01115009968828387,
-    "median": 0.010561104001681088,
-    "p95": 0.02267091624889872,
-    "max": 0.10226216700175428
+    "n": 3868,
+    "mean": 0.015011487848402531,
+    "median": 0.014490750036202371,
+    "p95": 0.028994560026330846,
+    "max": 0.06197389995213598
   },
   "phase1": {
     "episodes": 200,
-    "total_cost": 3856.0,
-    "excess_cost_total": 256.0,
-    "first_levelled": 25,
-    "levelled_after": 167,
-    "converged": true,
-    "steps_to_level": 3222
+    "total_cost": 3868.0,
+    "excess_cost_total": 268.0,
+    "first_levelled": 22,
+    "levelled_after": null,
+    "converged": false,
+    "steps_to_level": null
   },
   "learning_cost": {
     "env_steps": {
-      "phase1": 3856,
-      "prechange": 212,
+      "phase1": 3868,
+      "prechange": 220,
       "phase2": 1908
     },
     "wall_time": {
-      "phase1": 43.11895366700264,
-      "prechange": 2.4744304580017342,
-      "phase2": 21.319055208001373
+      "phase1": 58.18209369992837,
+      "prechange": 3.7998158999253064,
+      "phase2": 30.978527900064364
     },
     "agent_phase1": {
-      "simulations": 3856000.0,
-      "decisions": 3856.0,
-      "belief_changes": 1.0,
-      "tree_nodes": 28233.0,
-      "tree_reuses": 3655.0
+      "simulations": 3868000.0,
+      "decisions": 3868.0,
+      "belief_changes": 0.0,
+      "tree_nodes": 27070.0,
+      "tree_reuses": 3668.0
     },
     "agent_phase2_delta": {
       "simulations": 1908000.0,
       "decisions": 1908.0,
       "belief_changes": 0.0,
-      "tree_nodes": 13134.0,
+      "tree_nodes": 13724.0,
       "tree_reuses": 1808.0
     }
   }

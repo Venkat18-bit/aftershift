@@ -73,42 +73,42 @@
   ],
   "latency_phase2": {
     "n": 1800,
-    "mean": 0.012553941027167134,
-    "median": 0.012435853999704705,
-    "p95": 0.02369031810067099,
-    "max": 0.03358283299894538
+    "mean": 0.02029313383203569,
+    "median": 0.01887774997157976,
+    "p95": 0.04194458002457395,
+    "max": 0.06746410008054227
   },
   "latency_phase1": {
-    "n": 3610,
-    "mean": 0.012482924197800942,
-    "median": 0.012331271000221022,
-    "p95": 0.023343579200809473,
-    "max": 0.04237349899995024
+    "n": 3600,
+    "mean": 0.021273489804944902,
+    "median": 0.0196736499783583,
+    "p95": 0.04136018991703167,
+    "max": 0.48491740005556494
   },
   "phase1": {
     "episodes": 200,
-    "total_cost": 3610.0,
-    "excess_cost_total": 10.0,
-    "first_levelled": 21,
-    "levelled_after": 21,
+    "total_cost": 3600.0,
+    "excess_cost_total": 0.0,
+    "first_levelled": 20,
+    "levelled_after": 20,
     "converged": true,
-    "steps_to_level": 388
+    "steps_to_level": 360
   },
   "learning_cost": {
     "env_steps": {
-      "phase1": 3610,
+      "phase1": 3600,
       "prechange": 270,
       "phase2": 1800
     },
     "wall_time": {
-      "phase1": 45.15409137499955,
-      "prechange": 3.443740708000405,
-      "phase2": 22.642063292001694
+      "phase1": 76.72072630003095,
+      "prechange": 5.2924908000277355,
+      "phase2": 36.594195700017735
     },
     "agent_phase1": {
-      "simulations": 3610000.0,
-      "decisions": 3610.0,
-      "belief_changes": 1.0
+      "simulations": 3600000.0,
+      "decisions": 3600.0,
+      "belief_changes": 0.0
     },
     "agent_phase2_delta": {
       "simulations": 1800000.0,

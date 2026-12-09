@@ -236,12 +236,21 @@ Try-out (development, not a result): one full run, map 1 blocked route, seed 100
 
 | C | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
 |---|---|---|---|---|---|---|---|
-| 1 | 18/18 | 18/18 | 0.5718 | 0.7873 | 581.6 | 3965 | |
-| 10 | 18/18 | 18/18 | 0.4558 | 0.7340 | 372.4 | 3668 | **chosen** |
-| 100 | 18/18 | 18/18 | 0.4559 | 0.7340 | 372.8 | 3668 | |
+| 1 | 18/18 | 17/18 | 0.5728 | 0.7873 | 582.8 | 3964 | rejected: 1 not converged |
+| 10 | 18/18 | 18/18 | 0.4558 | 0.7340 | 372.4 | 3667 | **chosen** |
+| 100 | 18/18 | 18/18 | 0.4559 | 0.7340 | 372.8 | 3667 | |
 
-Pure Monte Carlo (1,000 simulations, reference): mean rel. excess 0.4557, raw 372.3, Phase-1 cost 3668.
+Pure Monte Carlo (1,000 simulations, reference): mean rel. excess 0.4557, raw 372.3, Phase-1 cost 3667.
 **Chosen: C = 10** (used in core_eval and core_dev).
+
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09. The table above is after the Phase-1 door fix
+(`paper/notes/member3_experiments_notes.md`, "What map-based agents are told before the run"): the 12 map 1
+new-shortcut runs were rerun at commit 4ec4370 and the selection was rerun with the same rule. **C = 10 still
+wins.** C = 10, C = 100 and pure MC: each map 1 new-shortcut run's Phase-1 cost fell by exactly 10 (the discovery
+trip) and every Phase-2 metric is unchanged. C = 1, whose UCT detours depend on the search history, changed in
+both phases; seed 103 no longer levels off by the end of Phase 1 (rule not met), so C = 1 is now rejected rather
+than just worse. Before the fix the table read: C = 1: 18/18 converged, 0.5718, 581.6, 3965; C = 10 and 100:
+Phase-1 cost 3668; pure MC: 3668.)*
 
 **What the development runs show (dev seeds; not results):**
 - Blocked route, C = 10: recovery (10%) after 1 episode on every seed; Phase-2 excess is only the discovery trip
@@ -280,8 +289,9 @@ the same `results/core_eval/summary.csv`, run by Member 3; LRTA* / A* runs were 
 on maps 1 / 2 / 3) and never recovers: none of them ever walks next to the door that opened. For MCTS the reason is
 structural: it plans on its belief (door closed), so its plans never pass the door, so it never sees it open.
 
-**Phase-1 cost (blocked-route runs, excess over the oracle):** MCTS and pure MC 0 on every run (they plan on a correct map;
-10 on map 1 new shortcut, the trip that discovers A closed). The learners pay 438-4898 while learning.
+**Phase-1 cost (blocked-route runs, excess over the oracle):** MCTS and pure MC 0 on every run (they plan on a correct map).
+The learners pay 438-4898 while learning. *(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: after the Phase-1 door fix
+they are 0 on map 1 new shortcut too; before it they paid 10 there, the trip that discovered A closed.)*
 
 **MCTS vs pure MC:** identical Phase-1 and Phase-2 costs on all 60 paired runs (same scenario and seed). Without slips the
 goal-directed playout already follows a shortest route on the believed map, so the tree changes no decision. The tree
@@ -295,6 +305,19 @@ and 0.005 ms for Q-learning, so MCTS spends about 600-700 times ADP's median ste
 ADP's mean is far above its median (occasional value-iteration bursts, Member 3's notes), so the median understates
 ADP's worst steps. Pure MC is slightly slower than MCTS at the same budget: MCTS's playouts start deeper in the tree,
 closer to G, so they are shorter.
+
+**Provenance of the MCTS / pure MC runs** *(added by Vaenkatakrishnan Srinivasan, 2026-12-09)*:
+- The step-8 and step-9 runs (core_eval, core_eval_timing, tune_dev_mcts) were made on macOS from **uncommitted** code at
+  commit a186a8d (settings.json: `dirty = true`; at a186a8d, `agents/mcts.py` was still "not started").
+- They reproduce exactly from the committed code on Windows: seed 0 on the 5 scenarios the door fix does not touch,
+  mcts and pure_mc, **10 runs, 0 differences** (only measured times ignored).
+- All map 1 new-shortcut runs (core_eval 20, core_eval_timing 20, tune_dev_mcts 12) were rerun after the Phase-1 door
+  fix from the clean commit 4ec4370 (`dirty = false`), on Windows. All 52 are ok. In core_eval all 20 levelled off,
+  each run's Phase-1 cost is exactly 10 lower, and every Phase-2 metric is unchanged. The timing-vs-detailed check
+  still gives 0 differences in 360 runs.
+- **Decision times are machine-dependent.** On the same scenario (map 1 blocked route, 10 seeds), MCTS's median
+  Phase-2 step is 7.5 ms on the Mac and 15.7 ms on the Windows machine (pure MC 9.6 against 17.5 ms). The ADP and
+  Q-learning timings were measured on Windows, so the ratios above compare two machines.
 
 **After merging:** Member 3's figures and tables (`results/core_eval/analysis/`) include MCTS and pure MC after
 `python -m analysis.make_figures --experiment core_eval` is rerun (checked on a copy: it runs, 0 timing differences).
