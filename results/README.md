@@ -295,6 +295,8 @@ python -m analysis.make_figures --experiment core_eval
   - Without a timing folder, figure 6 is skipped and the rest is built as usual.
 - Definitions, results, caveats and figure captions are in
   `paper/notes/member3_analysis_notes.md`.
+- **Dashboard.** `streamlit run app/dashboard.py` shows these results, and replays any logged
+  run, without changing anything here (`app/README.md`).
 
 ## Run time
 

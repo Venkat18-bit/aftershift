@@ -6,16 +6,19 @@ Owner: Vaenkatakrishnan Srinivasan (Member 3, dashboard lead); each member can a
 "behind the scenes" view for their own agent.
 
 The dashboard only READS saved results in results/ (it never runs agents or changes results).
+Numbers come from the run logs (replay) and from the analysis CSVs written by
+`python -m analysis.make_figures` (everything else); nothing is recomputed here.
 Pages:
     Overview -- research question, key numbers from the analysis CSVs, the storyline (landing page)
-    Replay   -- synchronized panels replaying the same logged run, one per agent
+    Replay   -- synchronized panels replaying the same logged run, one per agent (default: one
+                representative per method; all 12 core_eval agents selectable)
     Behind the scenes -- one agent's logged internals (agent_log.npz); a view per agent class
     Comparison -- one metric across agents with 95% CIs; status of the cross-member H2 and H5
     Per member -- one algorithm family next to its own base: replay, metrics, own hypotheses
     Results    -- the analysis figures with their captions, the hypotheses, the key tables
-    (Behind the scenes, Comparison, Per member and Results follow in the next steps.)
-Logic lives in plain, tested modules (app/data.py, app/replay.py, app/render.py); the pages and
-app/widgets.py only lay it out.
+Logic lives in plain, tested modules (app/data.py, app/replay.py, app/render.py, app/internals.py,
+app/results_data.py, app/story.py); the pages and app/widgets.py only lay it out.
+How to run it, extend it and test it: app/README.md.
 """
 
 import sys

@@ -27,7 +27,7 @@ Every number is from `table_stats.csv`, `table_family_summary.csv`,
 `table_paired_vs_family_base.csv` (each method − its base), `table_paired_vs_plain.csv`,
 `door_visibility.csv` or `fig6_latency.csv`. Maps are listed in the order 1 / 2 / 3.
 
-**With the map, replanning recovers at once; without it, a learned model helps, but only if it can forget.**
+**With the map, replanning recovers within about one episode; without it, a learned model helps, but only if it can forget.**
 - **Who knows what** (`experiments/registry.py`, team plan section 3).
   - **Given the map:** A\* replanning, LRTA\*, LSS-LRTA\*, MCTS and pure Monte Carlo are given the
     building's layout and the Phase-1 door states before the run, never a later change.
@@ -35,7 +35,7 @@ Every number is from `table_stats.csv`, `table_family_summary.csv`,
   - Every agent sees only the doors next to the robot.
   - The comparison is therefore between agents with different information, not only different
     algorithms.
-- **With the map, replanning recovers at once.** After a blocked route, A\* replanning, LSS-LRTA\*
+- **With the map, replanning recovers within about one episode.** After a blocked route, A\* replanning, LSS-LRTA\*
   k = 100, MCTS and pure Monte Carlo recover in 1 / 1 / 0 episodes.
   - Their first episode after the change costs 28 / 60 / 32 against the oracle's 18 / 36 / 32.
   - Their Phase-2 relative excess is at most 0.007.
@@ -144,7 +144,7 @@ All in `results/core_eval/analysis/`; every figure has the CSV of the numbers dr
 Logged results from the 720 evaluation runs (12 agents × 6 scenarios × 10 seeds); details and
 caveats in the sections below. The 12-agent results first, then the ADP / Q-learning results,
 which are unchanged by the rebuild (every one of their rows is byte-identical).
-- **Agents given the map recover from a blocked route at once.** A\* replanning, LSS-LRTA\*
+- **Agents given the map recover from a blocked route within about one episode.** A\* replanning, LSS-LRTA\*
   k = 100, MCTS and pure Monte Carlo need 1 / 1 / 0 episodes, with relative excess ≤ 0.007.
   The learners need 1–30 (recency ADP 1 / 1 / 3, Q-learning 17 / 26 / 30).
 - **H1 is mixed** (section "Hypothesis H1").

@@ -113,7 +113,8 @@ def test_read_text_missing_file(tmp_path):
 def test_real_documents_give_title_and_message():
     assert project_title(read_text(TEAM_DOC)).startswith("AfterShift: Comparing Real-Time Search")
     assert storyline_message(read_text(NOTES)) == (
-        "With the map, replanning recovers at once; without it, a learned model helps, but only "
+        "With the map, replanning recovers within about one episode; without it, a learned model "
+        "helps, but only "
         "if it can forget.")
     assert research_question(read_text(TEAM_DOC)).startswith("When a previously reliable route")
     captions = figure_captions(read_text(NOTES))

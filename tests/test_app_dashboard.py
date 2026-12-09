@@ -42,7 +42,7 @@ def test_overview_is_the_landing_page_with_cards_from_the_csvs(overview):
     assert values == ["13–27", "1 of 3", "30 / 30", "2.9–4.4×"]
     text = " ".join(m.value for m in overview.markdown)
     assert "**Research question.** When a previously reliable route" in text
-    assert "**With the map, replanning recovers at once.**" in text
+    assert "**With the map, replanning recovers within about one episode.**" in text
     assert "**Without the map, the model helps.**" in text
     assert "Equal episodes, not equal computation" in text
 
