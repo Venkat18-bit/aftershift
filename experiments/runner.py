@@ -61,7 +61,7 @@ import numpy as np
 
 from experiments.metrics import summarize
 from experiments.oracle import oracle_cost
-from experiments.registry import make_agent
+from experiments.registry import RunEnv, make_agent
 from logging_utils.run_logger import REPO_ROOT, RunLogger, encode_doors, run_dir_for
 from sim.grid import GridWorld
 from sim.maps.loader import load_map
@@ -280,7 +280,11 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
     extra = tau_extra(seed, max_extra)
     env = GridWorld(schedule.map_name, cost=cost, penalty=penalty, slip_prob=slip_prob,
                     max_steps=max_steps, seed=seeds["env"])
-    agent = make_agent(agent_name, agent_params, seeds["agent"], registry)
+    # What the agent is told before it starts: the Phase-1 doors (never a later change) and the
+    # simulator's move model. Map-free agents (ADP, Q-learning) ignore it.
+    run_env = RunEnv(schedule.door_states(map_data, None), slip_prob, cost, penalty)
+    agent = make_agent(agent_name, agent_params, seeds["agent"], registry, map_data=map_data,
+                       run_env=run_env)
 
     settings = {
         **(settings_extra or {}),
@@ -293,7 +297,7 @@ def run_single(schedule, agent_name, agent_params=None, seed=0, *, phase1=None,
         "phase1_rule": phase1,
         "phase2_episodes": phase2_episodes,
         "tau_extra": extra,
-        "oracle": "experiments/oracle.py (BFS stand-in for agents/astar.py)",
+        "oracle": "agents/astar.py (A* with Manhattan heuristic, via experiments/oracle.py)",
     }
     if logger is not None:
         logger.write_settings({**settings, "status": "running"})   # rewritten at the end

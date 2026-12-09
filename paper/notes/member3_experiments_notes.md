@@ -98,6 +98,56 @@ environment steps are the Phase-1 learning cost), and whether it held at the end
 (`phase1_converged`). A run with `phase1_converged = false` is flagged: that agent had not levelled
 off before the change.
 
+### What map-based agents are told before the run (RunEnv; integration fix, 2026-12-08)
+*(Added by Vaenkatakrishnan Srinivasan, who is finishing the integration because the teammates are
+unavailable. This changes shared code (`experiments/registry.py`, `experiments/runner.py`) and Member 1's
+`agents/astar.py` and `agents/lrta.py`.)*
+
+**Problem (integration review).** The map-based agents started from the map **file's** door states. These are
+not always the Phase-1 doors: in map 1's new-shortcut scenario the schedule closes door A for Phase 1 while
+the file says A is open. Each of A* replanning, LRTA*, LSS-LRTA*, MCTS and pure MC therefore believed A open
+at the start, corrected the belief once on the first Phase-1 trip, and the planners paid 10 extra on that trip
+(5 moves to A, 5 back). MCTS and pure MC also took slip probability, move cost and penalty from their own
+parameters (default 0 / 1 / 1), separately from the simulator's settings.
+
+**Fix.** The runner now builds
+`RunEnv(phase1_doors = schedule.door_states(map_data, None), slip_prob, cost, penalty)` from the schedule and
+the experiment config, and the registry passes it to every factory: `factory(seed, map_data, run_env, **params)`.
+- `phase1_doors` are the doors **before** the change, the "initial map" of the team plan ("Who knows what"). The
+  RunEnv never holds a later change, so no agent learns anything about the disruption.
+- MCTS and pure MC build their BeliefMap from all four fields.
+- A* replanning, LRTA* and LSS-LRTA* start `DoorBelief` from `phase1_doors` and plan with the run's `cost`. Their
+  planning model is deterministic, so they do not use `slip_prob` or `penalty`.
+- ADP and Q-learning learn without a map and ignore the RunEnv.
+- `slip_prob`, `cost` and `penalty` are no longer accepted as agent parameters (ValueError), so an agent's
+  model can no longer disagree with the simulator it runs in.
+- No settings.json field changed: `doors_phase1` and `env` were already logged.
+
+**Effect.** Only map 1 new shortcut changes, and only for the map-based agents: they no longer make a Phase-1
+belief correction, and the planners' first Phase-1 trip is optimal. LRTA*'s Phase-1 costs are unchanged
+(it reads only the doors next to it). Every other scenario is unchanged because there the Phase-1 doors equal
+the file's doors and 0 / 1 / 1 equals the core runs' settings.
+
+**Tests** (`tests/test_runner.py`, `tests/test_mcts.py`):
+- On map 1 new shortcut all five map agents start with A closed, make 0 Phase-1 belief corrections (1 with
+  the file's doors), and the four planners have Phase-1 excess 0, 0, 0.
+- The factory receives exactly `schedule.door_states(map, None)`, which differs from the after-change doors,
+  and the run's slip_prob, cost and penalty.
+- The move-model keys are rejected as agent params, and the ADP and Q-learning factories ignore the RunEnv.
+
+**Identity checks** (seed 0, all 6 core scenarios, rerun into a scratch folder and compared with `results/core_eval`;
+only measured times and git/oracle-label metadata ignored):
+- My 4 agents: 24 runs, **0 differences** (7,536 episode rows, 191,840 step rows, all agent-log arrays).
+- MCTS and pure MC: 12 runs. The 10 runs outside map 1 new shortcut have **0 differences**, so the saved runs
+  (made from uncommitted code at commit a186a8d, on macOS) reproduce exactly from the committed code on Windows.
+  On map 1 new shortcut all 90 differences come from Phase-1 episode 0 (cost 18 instead of 28, 0 belief
+  corrections instead of 1) and what follows from it: Phase-1 totals, the levelled-off episode (20 instead of 21)
+  and MCTS's tree sizes. Every Phase-2 episode cost and success is identical.
+
+**Paper sentence.** Agents that plan on a map are given the building as it is during Phase 1 (layout and door
+states) and the simulator's move model, and nothing about later changes; afterwards they learn door states
+only by observing adjacent doors.
+
 ## Metrics (experiments/metrics.py)
 All metrics are computed after the change. With repeated changes, each change starts a segment that
 lasts until the next change; a recovery that has not happened within its segment is reported as not

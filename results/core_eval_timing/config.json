@@ -1,6 +1,6 @@
 {
   "name": "core_eval",
-  "description": "Core experiments (team plan sections 5 and 8): 3 maps x 2 tests (blocked route, new shortcut), evaluation seeds 0-9, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added by their owners (one entry each). Agent parameters tuned on development seeds only (results/tune_dev, rule and tables in paper/notes/member3_experiments_notes.md, section 'Tuning'): N_e = 1 for all ADP versions, decay 0.95 for recency-weighted ADP, alpha = 1.0 (N_e = 1) for Q-learning.",
+  "description": "Core experiments (team plan sections 5 and 8): 3 maps x 2 tests (blocked route, new shortcut), evaluation seeds 0-9, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added by their owners (one entry each). MCTS and pure Monte Carlo: 1000 simulations per move, epsilon 0.2; MCTS C = 10, tuned on development seeds (results/tune_dev_mcts, paper/notes/member2_notes.md, step 8). Agent parameters tuned on development seeds only (results/tune_dev, rule and tables in paper/notes/member3_experiments_notes.md, section 'Tuning'): N_e = 1 for all ADP versions, decay 0.95 for recency-weighted ADP, alpha = 1.0 (N_e = 1) for Q-learning.",
   "seed_set": "eval",
   "slip_prob": 0.0,
   "phase1": {
@@ -46,6 +46,64 @@
       "params": {
         "n_e": 1,
         "alpha": 1.0
+      }
+    },
+    {
+      "label": "astar_replan",
+      "agent": "astar_replan",
+      "params": {}
+    },
+    {
+      "label": "lrta_manhattan",
+      "agent": "lrta",
+      "params": {
+        "h0": "manhattan"
+      }
+    },
+    {
+      "label": "lrta_zero",
+      "agent": "lrta",
+      "params": {
+        "h0": "zero"
+      }
+    },
+    {
+      "label": "lss_lrta_k10",
+      "agent": "lss_lrta",
+      "params": {
+        "lookahead": 10,
+        "h0": "manhattan"
+      }
+    },
+    {
+      "label": "lss_lrta_k30",
+      "agent": "lss_lrta",
+      "params": {
+        "lookahead": 30,
+        "h0": "manhattan"
+      }
+    },
+    {
+      "label": "lss_lrta_k100",
+      "agent": "lss_lrta",
+      "params": {
+        "lookahead": 100,
+        "h0": "manhattan"
+      }
+    },
+    {
+      "label": "mcts",
+      "agent": "mcts",
+      "params": {
+        "n_simulations": 1000,
+        "c": 10.0
+      }
+    },
+    {
+      "label": "pure_mc",
+      "agent": "pure_mc",
+      "params": {
+        "n_simulations": 1000
       }
     }
   ]

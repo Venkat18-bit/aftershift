@@ -58,7 +58,7 @@ subset, or adding another agent's runs later, never drops the other rows.
 | `tau_extra`, `tau` | seeded extra stable episodes, and the index of the first episode after the change (see "How a run works") |
 | `phase1_episodes`, `phase1_first_levelled`, `phase1_levelled_after`, `phase1_converged`, `phase1_steps_to_level` | the Phase-1 levelled-off measurement (see "How a run works") |
 | `doors_phase1`, `doors_after_change` | door states before and right after the change, e.g. `A=1;B=0` (1 = open) |
-| `oracle` | which oracle was used (currently the breadth-first-search stand-in, see "Open items") |
+| `oracle` | which oracle was used: the A* oracle in `agents/astar.py` (runs made before it was merged say "BFS stand-in"; both give identical costs) |
 | `git` | `commit` hash and `dirty` (uncommitted changes when the run started) |
 | `environment` | Python, NumPy and OS versions |
 | `detailed_logging` | false for timing runs |
@@ -225,9 +225,10 @@ differences in 240 runs and 74,808 episodes; checked by the analysis command, se
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1). The parameters were tuned with `tune_dev` |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1); MCTS (1,000 simulations per move, C = 10) and pure Monte Carlo (1,000 simulations). The parameters were tuned with `tune_dev` and `tune_dev_mcts` |
 | `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
 | `tune_dev.json` | the tuning sweep: 3 development seeds (103, 107, 109) × 6 scenarios; N_e ∈ {1, 3, 5} for the ADP versions, α ∈ {0.2, 0.5, 1.0} for Q-learning, plus λ = 0.99 at the chosen N_e. Select with `python -m analysis.select_tuning --experiment tune_dev` |
+| `tune_dev_mcts.json` | MCTS tuning: the same 3 development seeds × 6 scenarios; C ∈ {1, 10, 100} at 1,000 simulations per move, plus pure Monte Carlo for reference. Select with `python -m experiments.select_mcts_tuning` (chose C = 10; tables in `paper/notes/member2_notes.md`, step 8) |
 | `repeated_eval.json` | the repeated-changes extension |
 | `smoke.json` | a one-minute pipeline check |
 

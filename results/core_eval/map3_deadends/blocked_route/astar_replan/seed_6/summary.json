@@ -1,0 +1,128 @@
+{
+  "map": "map3_deadends",
+  "test": "blocked_route",
+  "schedule": "map3_deadends_blocked_route",
+  "agent": "astar_replan",
+  "seed": 6,
+  "tau": 208,
+  "thresholds": [
+    "0.05",
+    "0.10",
+    "0.20"
+  ],
+  "recovery_episodes": {
+    "0.05": 0,
+    "0.10": 0,
+    "0.20": 0
+  },
+  "recovery_steps": {
+    "0.05": 0,
+    "0.10": 0,
+    "0.20": 0
+  },
+  "first_phase2_episode": {
+    "cost": 32.0,
+    "steps": 32,
+    "excess_cost": 0.0,
+    "success": true
+  },
+  "phase2": {
+    "episodes": 100,
+    "env_steps": 3200,
+    "success_rate": 1.0,
+    "excess_cost_total": 0.0,
+    "excess_cost_mean": 0.0,
+    "blocked_wall": 0,
+    "blocked_door": 0,
+    "blocked_total": 0
+  },
+  "segments": [
+    {
+      "start_phase2_episode": 0,
+      "episodes": 100,
+      "doors": {
+        "A": false,
+        "B": false
+      },
+      "oracle_cost": 32.0,
+      "recovery_episodes": {
+        "0.05": 0,
+        "0.10": 0,
+        "0.20": 0
+      },
+      "recovery_steps": {
+        "0.05": 0,
+        "0.10": 0,
+        "0.20": 0
+      },
+      "excess_cost_total": 0.0,
+      "excess_cost_mean": 0.0,
+      "success_rate": 1.0,
+      "blocked_wall": 0,
+      "blocked_door": 0,
+      "blocked_total": 0,
+      "env_steps": 3200,
+      "first_episode": {
+        "cost": 32.0,
+        "steps": 32,
+        "excess_cost": 0.0,
+        "success": true
+      }
+    }
+  ],
+  "latency_phase2": {
+    "n": 3200,
+    "mean": 4.527812779997475e-06,
+    "median": 9.00006853044033e-07,
+    "p95": 1.400010660290718e-06,
+    "max": 0.000277700019069016
+  },
+  "latency_phase1": {
+    "n": 4400,
+    "mean": 7.1662945926866745e-06,
+    "median": 1.300009898841381e-06,
+    "p95": 3.00002284348011e-06,
+    "max": 0.00024830002803355455
+  },
+  "phase1": {
+    "episodes": 200,
+    "total_cost": 4400.0,
+    "excess_cost_total": 0.0,
+    "first_levelled": 20,
+    "levelled_after": 20,
+    "converged": true,
+    "steps_to_level": 440
+  },
+  "learning_cost": {
+    "env_steps": {
+      "phase1": 4400,
+      "prechange": 176,
+      "phase2": 3200
+    },
+    "wall_time": {
+      "phase1": 0.10397980001289397,
+      "prechange": 0.003230300033465028,
+      "phase2": 0.050659199943766
+    },
+    "agent_phase1": {
+      "replans": 200.0,
+      "replans_episode": 200.0,
+      "replans_door": 0.0,
+      "replans_off_path": 0.0,
+      "expansions_total": 10000.0,
+      "expansions_mean": 50.0,
+      "no_path": 0.0,
+      "door_belief_changes": 0.0
+    },
+    "agent_phase2_delta": {
+      "replans": 101.0,
+      "replans_episode": 100.0,
+      "replans_door": 1.0,
+      "replans_off_path": 0.0,
+      "expansions_total": 6107.0,
+      "expansions_mean": 3.4207119741100342,
+      "no_path": 0.0,
+      "door_belief_changes": 1.0
+    }
+  }
+}

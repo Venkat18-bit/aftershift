@@ -1,6 +1,6 @@
 {
   "name": "core_dev",
-  "description": "Development runs for tuning ONLY (never reported as results); same scenarios as core_eval: 3 maps x 2 tests (blocked route, new shortcut), development seeds 100-109, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. LRTA*, LSS-LRTA*, A* replanning, MCTS and pure Monte Carlo are added by their owners (one entry each). Adds recency-weighted ADP with decay 0.99.",
+  "description": "Development runs for tuning ONLY (never reported as results); same scenarios as core_eval: 3 maps x 2 tests (blocked route, new shortcut), development seeds 100-109, no slips. Phase 1: 200 stable episodes + seeded 0-20 extra; Phase 2: 100 episodes. Member 1: A* replanning, LRTA* (grid-distance and zero starts) and LSS-LRTA* (k = 10, 30, 100; k = 1 is identical to LRTA*, tests/test_lss_lrta.py). MCTS and pure Monte Carlo are added by their owner. Adds recency-weighted ADP with decay 0.99.",
   "seed_set": "dev",
   "slip_prob": 0.0,
   "phase1": {"mode": "fixed", "episodes": 200},
@@ -19,6 +19,14 @@
     {"label": "adp_door_memory", "agent": "adp_door_memory", "params": {"n_e": 1}},
     {"label": "adp_recency_0.95", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.95}},
     {"label": "adp_recency_0.99", "agent": "adp_recency", "params": {"n_e": 1, "decay": 0.99}},
-    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}}
+    {"label": "qlearning_plain", "agent": "qlearning_plain", "params": {"n_e": 1, "alpha": 0.5}},
+    {"label": "astar_replan", "agent": "astar_replan", "params": {}},
+    {"label": "lrta_manhattan", "agent": "lrta", "params": {"h0": "manhattan"}},
+    {"label": "lrta_zero", "agent": "lrta", "params": {"h0": "zero"}},
+    {"label": "lss_lrta_k10", "agent": "lss_lrta", "params": {"lookahead": 10, "h0": "manhattan"}},
+    {"label": "lss_lrta_k30", "agent": "lss_lrta", "params": {"lookahead": 30, "h0": "manhattan"}},
+    {"label": "lss_lrta_k100", "agent": "lss_lrta", "params": {"lookahead": 100, "h0": "manhattan"}},
+    {"label": "mcts", "agent": "mcts", "params": {"n_simulations": 1000, "c": 10.0}},
+    {"label": "pure_mc", "agent": "pure_mc", "params": {"n_simulations": 1000}}
   ]
 }

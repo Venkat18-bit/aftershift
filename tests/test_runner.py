@@ -2,11 +2,13 @@
 
 import pytest
 
-from experiments.registry import AGENTS, make_agent
+from experiments.registry import AGENTS, RunEnv, make_agent
 from experiments.runner import check_phase1, levelled_off, phase1_levelling, run_single
 from logging_utils.run_logger import (
     RunLogger, read_agent_log, read_episodes, read_settings, read_steps,
 )
+from sim.grid import GridWorld
+from sim.maps.loader import load_map
 from sim.schedules import EVAL_SEEDS, blocked_route, new_shortcut, repeated, tau_extra
 from tests.fakes import FAKE_AGENTS
 
@@ -90,19 +92,150 @@ def test_registry_creates_real_agents_and_checks_names():
         make_agent("not_an_agent", registry=FAKE_AGENTS)
 
 
+def test_registry_creates_member1_agents_with_the_map():
+    m = load_map("map2_offices")
+    assert make_agent("astar_replan", {}, map_data=m).name == "astar_replan"
+    lrta = make_agent("lrta", {"h0": "zero"}, map_data=m)
+    assert lrta.name == "lrta" and lrta.h0_name == "zero" and lrta.goal == m.goal
+    lss = make_agent("lss_lrta", {"lookahead": 30}, map_data=m)
+    assert lss.name == "lss_lrta" and lss.k == 30
+
+
 def test_any_agent_subclass_can_be_registered_with_one_line():
     registry = dict(AGENTS)
     registry["my_new_agent"] = FAKE_AGENTS["map_replanner"]      # the one line
-    res = run_single(blocked_route("map2_offices", "A"), "my_new_agent", {"map_name": "map2_offices"},
+    res = run_single(blocked_route("map2_offices", "A"), "my_new_agent", {},
                      seed=0, phase1=FIXED3, phase2_episodes=2, max_extra=0, registry=registry)
     assert res.settings["agent"]["class"] == "MapReplanner"
+
+
+def test_runner_gives_each_agent_the_map_of_its_schedule():
+    """Factories are called as factory(seed, map_data, **params): a map-aware agent gets the
+    layout of the run's map, so one config entry works on every map of a sweep."""
+    for map_name in ("map1_corridors", "map2_offices", "map3_deadends"):
+        res = run_single(blocked_route(map_name, "A"), "map_recorder", {}, seed=0, phase1=FIXED3,
+                         phase2_episodes=1, max_extra=0, registry=FAKE_AGENTS)
+        assert res.agent_scalars["end"]["map_rows"] == len(load_map(map_name).grid)
+    agent = make_agent("map_recorder", seed=0, registry=FAKE_AGENTS,
+                       map_data=load_map("map2_offices"))
+    assert agent.map_data.name == "map2_offices"
+
+
+def test_map_data_holds_the_layout_not_the_live_doors():
+    """The map handed to agents is the file's layout: closing a door in the simulator (as a
+    schedule does) does not change what the agent was given."""
+    m = load_map("map2_offices")
+    agent = make_agent("map_recorder", registry=FAKE_AGENTS, map_data=m)
+    env = GridWorld("map2_offices")
+    env.set_door("A", False)
+    assert agent.map_data.doors["A"].initially_open is True
+
+
+def test_make_agent_without_a_map_passes_none():
+    assert make_agent("map_recorder", registry=FAKE_AGENTS).map_data is None
+    assert make_agent("env_recorder", registry=FAKE_AGENTS).run_env is None
+
+
+# ---------- RunEnv: Phase-1 doors and the run's move model reach map-based agents ----------
+# Added by Vaenkatakrishnan Srinivasan, 2026-12-08 (integration fix: agents used to start from the
+# map file's doors, which differ from Phase 1 on map1 new_shortcut).
+
+MAP_AGENTS = {"astar_replan": {}, "lrta": {"h0": "manhattan"}, "lss_lrta": {"lookahead": 10},
+              "mcts": {"n_simulations": 100}, "pure_mc": {"n_simulations": 100}}
+
+
+def believed_doors(agent):
+    """The door belief of any map-based agent (Member 1's DoorBelief or Member 2's BeliefMap)."""
+    b = agent.belief
+    return dict(b.believed_open) if hasattr(b, "believed_open") else b.doors()
+
+
+def map1_shortcut():
+    return new_shortcut("map1_corridors", "A", initial_doors={"A": False})
+
+
+def run_and_record_env(schedule, **run_kwargs):
+    """Run the EnvRecorder fake through the real run_single; return the RunEnv it was given."""
+    made = []
+
+    def factory(seed, map_data, run_env):
+        made.append(FAKE_AGENTS["env_recorder"](seed, map_data, run_env))
+        return made[-1]
+    run_single(schedule, "env_recorder", {}, seed=0, phase1=FIXED3, phase2_episodes=1,
+               max_extra=0, registry={"env_recorder": factory}, **run_kwargs)
+    return made[0].run_env
+
+
+def test_runner_gives_the_phase1_doors_and_no_later_change():
+    s, m = map1_shortcut(), load_map("map1_corridors")
+    env = run_and_record_env(s)
+    assert env.phase1_doors == s.door_states(m, None) == {"A": False, "B": True, "C": True}
+    assert env.phase1_doors != s.door_states(m, 0)              # the change (A opens) is not in it
+
+
+def test_runner_gives_the_runs_slip_cost_and_penalty():
+    env = run_and_record_env(map1_shortcut(), slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert (env.slip_prob, env.cost, env.penalty) == (0.1, 2.0, 0.5)
+
+
+@pytest.mark.parametrize("name", sorted(MAP_AGENTS))
+def test_map_agents_start_map1_shortcut_with_door_a_closed(name):
+    m, s = load_map("map1_corridors"), map1_shortcut()
+    agent = make_agent(name, MAP_AGENTS[name], map_data=m, run_env=RunEnv(s.door_states(m, None)))
+    assert believed_doors(agent) == {"A": False, "B": True, "C": True}
+    assert m.doors["A"].initially_open is True                  # the map file says open
+
+
+@pytest.mark.parametrize("name", sorted(MAP_AGENTS))
+def test_map_agents_have_no_phase1_discovery_trip_on_map1_shortcut(name):
+    """End to end. Nothing changes during Phase 1, so an agent that starts from the true Phase-1
+    doors never has to correct a door belief there (with the map file's doors every one of these
+    agents corrected A once, checked 2026-12-08). The planners (A* replanning, LSS-LRTA*, MCTS,
+    pure MC) are then optimal from trip 1 (they used to pay 10 on trip 1). LRTA* is left out of
+    the cost check: its first trips cost more while it learns H, whatever the doors."""
+    res = run_single(map1_shortcut(), name, MAP_AGENTS[name], seed=100, phase1=FIXED3,
+                     phase2_episodes=1, max_extra=0)
+    p1 = res.agent_scalars["p1"]
+    assert p1.get("door_belief_changes", p1.get("belief_changes")) == 0
+    if name != "lrta":
+        phase1 = [e for e in res.episodes if e["phase"] == "phase1"]
+        assert [e["total_cost"] - e["oracle_cost"] for e in phase1] == [0.0, 0.0, 0.0]
+
+
+@pytest.mark.parametrize("name", ["astar_replan", "lrta", "lss_lrta"])
+def test_member1_agents_plan_with_the_runs_cost(name):
+    m = load_map("map2_offices")
+    env = RunEnv({d: m.doors[d].initially_open for d in sorted(m.doors)}, slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert make_agent(name, MAP_AGENTS[name], map_data=m, run_env=env).cost == 2.0
+
+
+@pytest.mark.parametrize("name, params", [("adp_plain", {"n_e": 1}), ("adp_door_memory", {"n_e": 1}),
+                                          ("adp_recency", {"n_e": 1, "decay": 0.95}),
+                                          ("qlearning_plain", {"n_e": 1}),
+                                          ("qlearning_door_memory", {"n_e": 1})])
+def test_map_free_agents_ignore_the_run_env(name, params):
+    m = load_map("map1_corridors")
+    env = RunEnv(map1_shortcut().door_states(m, None), slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert make_agent(name, params, map_data=m, run_env=env).name == name
+
+
+@pytest.mark.parametrize("key", ["slip_prob", "cost", "penalty"])
+def test_move_model_is_not_an_agent_param(key):
+    with pytest.raises(ValueError, match="run settings"):
+        make_agent("lrta", {key: 1.0}, map_data=load_map("map1_corridors"))
+
+
+def test_door_belief_needs_every_door():
+    from agents.astar import DoorBelief
+    with pytest.raises(ValueError, match="every door"):
+        DoorBelief(load_map("map1_corridors"), {"A": False})
 
 
 # ---------- phases and the change time ----------
 
 def test_doors_change_exactly_at_tau():
     seed = EVAL_SEEDS[0]
-    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {"map_name": "map2_offices"},
+    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {},
                      seed=seed, phase1=FIXED3, phase2_episodes=5, registry=FAKE_AGENTS)
     tau = res.settings["tau"]
     assert tau == 3 + tau_extra(seed)
@@ -126,7 +259,7 @@ def test_tau_differs_across_seeds():
     taus = set()
     for seed in EVAL_SEEDS[:4]:
         res = run_single(blocked_route("map2_offices", "A"), "map_replanner",
-                         {"map_name": "map2_offices"}, seed=seed, phase1=FIXED3,
+                         {}, seed=seed, phase1=FIXED3,
                          phase2_episodes=1, registry=FAKE_AGENTS)
         taus.add(res.settings["tau"])
     assert len(taus) == 4
@@ -134,14 +267,14 @@ def test_tau_differs_across_seeds():
 
 def test_map1_shortcut_override_in_phase1():
     res = run_single(new_shortcut("map1_corridors", "A", initial_doors={"A": False}),
-                     "map_replanner", {"map_name": "map1_corridors"}, seed=0, phase1=FIXED3,
+                     "map_replanner", {}, seed=0, phase1=FIXED3,
                      phase2_episodes=2, max_extra=0, registry=FAKE_AGENTS)
     assert [e["oracle_cost"] for e in res.episodes] == [18, 18, 18, 12, 12]
     assert res.episodes[0]["doors"]["A"] is False and res.episodes[3]["doors"]["A"] is True
 
 
 def test_default_phase1_is_fixed_200_with_levelling_measured():
-    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {"map_name": "map2_offices"},
+    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {},
                      seed=0, phase2_episodes=1, max_extra=0, registry=FAKE_AGENTS)
     s = res.settings
     assert s["phase1_episodes"] == 200 and s["tau"] == 200
@@ -160,7 +293,7 @@ def test_never_levelled_run_is_flagged():
 
 
 def test_plateau_mode_stops_a_stable_agent_at_two_windows():
-    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {"map_name": "map2_offices"},
+    res = run_single(blocked_route("map2_offices", "A"), "map_replanner", {},
                      seed=0, phase1={"mode": "plateau"}, phase2_episodes=1, max_extra=0,
                      registry=FAKE_AGENTS)
     assert res.settings["phase1_episodes"] == 20 and res.settings["phase1_capped"] is False
