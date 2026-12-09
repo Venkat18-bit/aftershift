@@ -13,7 +13,7 @@ from logging_utils.run_logger import REPO_ROOT
 
 MAPS = ("map1_corridors", "map2_offices", "map3_deadends")
 SCHEDULES = REPO_ROOT / "experiments" / "configs" / "schedules"
-REG = {"astar_replan": lambda seed, map_data, **p: AStarReplanAgent(map_data, **p)}
+REG = {"astar_replan": lambda seed, map_data, run_env, **p: AStarReplanAgent(map_data, **p)}
 SHORT = {"mode": "fixed", "episodes": 5}
 
 

@@ -6,6 +6,7 @@ MapReplanner  -- gets the run's map LAYOUT from the runner (map_data, not the cu
                  Doors in neighbouring cells are visible, so it never bumps into a closed door;
                  when its belief is right its episode cost equals the oracle cost exactly.
 MapRecorder   -- keeps the map_data it was created with (tests that the runner passes the map).
+EnvRecorder   -- ScriptedAgent that keeps the RunEnv it was created with (Phase-1 doors, move model).
 ScriptedAgent -- always the same action (e.g. into a wall): never reaches the goal.
 CountingAgent -- ScriptedAgent that counts interface calls and returns a log() with a scalar
                  and an array, to check what the runner calls and logs.
@@ -104,10 +105,21 @@ class CountingAgent(ScriptedAgent):
         return {"observes": self.observes, "trace": np.arange(3, dtype=float)}
 
 
+class EnvRecorder(ScriptedAgent):
+    """ScriptedAgent that keeps the RunEnv the runner gave it (tests that the Phase-1 doors and the
+    run's slip_prob / cost / penalty reach the agent)."""
+    name = "env_recorder"
+
+    def __init__(self, run_env):
+        super().__init__("up")
+        self.run_env = run_env
+
+
 FAKE_AGENTS = {
-    "map_replanner": lambda seed, map_data: MapReplanner(map_data),
-    "map_recorder": lambda seed, map_data: MapRecorder(map_data),
-    "scripted": lambda seed, map_data, action="up": ScriptedAgent(action),
-    "counting": lambda seed, map_data, action="up": CountingAgent(action),
-    "not_an_agent": lambda seed, map_data: object(),
+    "map_replanner": lambda seed, map_data, run_env: MapReplanner(map_data),
+    "map_recorder": lambda seed, map_data, run_env: MapRecorder(map_data),
+    "env_recorder": lambda seed, map_data, run_env: EnvRecorder(run_env),
+    "scripted": lambda seed, map_data, run_env, action="up": ScriptedAgent(action),
+    "counting": lambda seed, map_data, run_env, action="up": CountingAgent(action),
+    "not_an_agent": lambda seed, map_data, run_env: object(),
 }

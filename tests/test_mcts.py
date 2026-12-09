@@ -657,7 +657,7 @@ def test_too_small_c_for_the_playout_costs_gets_stuck():
 
 # ---------- step 9: registered in the shared runner (experiments/registry.py) ----------
 
-from experiments.registry import make_agent          # noqa: E402
+from experiments.registry import RunEnv, make_agent  # noqa: E402
 from experiments.runner import run_single            # noqa: E402
 from sim.schedules import load_schedule              # noqa: E402
 from pathlib import Path                              # noqa: E402
@@ -666,13 +666,32 @@ SCHEDULES = Path(__file__).resolve().parents[1] / "experiments" / "configs" / "s
 
 
 @pytest.mark.parametrize("name, cls", [("mcts", MCTSAgent), ("pure_mc", PureMonteCarloAgent)])
-def test_registry_builds_the_agent_from_the_map_file(name, cls):
+def test_registry_builds_the_agent_from_the_run_env(name, cls):
+    """The BeliefMap gets the RunEnv's Phase-1 doors and move model; the run's agent seed is used.
+    (Edited by Vaenkatakrishnan Srinivasan, 2026-12-08: was built from the map file's doors and a
+    slip_prob param.)"""
     map_data = load_map("map1_corridors")
-    agent = make_agent(name, {"n_simulations": 50, "slip_prob": 0.1}, seed=3, map_data=map_data)
+    run_env = RunEnv({"A": False, "B": True, "C": True}, slip_prob=0.1, cost=2.0, penalty=0.5)
+    agent = make_agent(name, {"n_simulations": 50}, seed=3, map_data=map_data, run_env=run_env)
     assert type(agent) is cls and agent.n_simulations == 50
-    assert agent.belief.doors() == file_doors(map_data)       # starts from the map file's doors
-    assert agent.belief.slip_prob == 0.1
+    assert agent.belief.doors() == run_env.phase1_doors
+    assert (agent.belief.slip_prob, agent.belief.cost, agent.belief.penalty) == (0.1, 2.0, 0.5)
     assert agent._rng.random() == np.random.default_rng(3).random()   # the run's agent seed is used
+
+
+@pytest.mark.parametrize("name", ["mcts", "pure_mc"])
+def test_registry_without_a_run_env_uses_the_map_file(name):
+    """Direct make_agent calls with only a map (unit tests) get the map file's doors and 0 / 1 / 1."""
+    map_data = load_map("map1_corridors")
+    agent = make_agent(name, {"n_simulations": 50}, map_data=map_data)
+    assert agent.belief.doors() == file_doors(map_data)
+    assert (agent.belief.slip_prob, agent.belief.cost, agent.belief.penalty) == (0.0, 1.0, 1.0)
+
+
+@pytest.mark.parametrize("key", ["slip_prob", "cost", "penalty"])
+def test_registry_rejects_the_move_model_as_an_agent_param(key):
+    with pytest.raises(ValueError, match="run settings"):
+        make_agent("mcts", {key: 0.1}, map_data=load_map("map1_corridors"))
 
 
 def test_registry_passes_the_mcts_parameters_and_needs_the_map():
@@ -683,13 +702,15 @@ def test_registry_passes_the_mcts_parameters_and_needs_the_map():
 
 
 @pytest.mark.parametrize("name", ["mcts", "pure_mc"])
-def test_runner_runs_the_agent_and_it_learns_the_phase1_doors_in_one_trip(name):
-    """map1 new_shortcut: A is closed in Phase 1 (schedule), open in the map file. Trip 1 believes A
-    open, walks 5 to A, sees it closed, walks back and around: 28 instead of 18. Then optimal."""
+def test_runner_runs_the_agent_from_the_phase1_doors(name):
+    """map1 new_shortcut: A is closed in Phase 1 (schedule), open in the map file. The runner gives
+    the agent the Phase-1 doors, so trip 1 already knows A is closed and is optimal (before the fix:
+    trip 1 believed A open and cost 28 instead of 18).
+    (Edited by Vaenkatakrishnan Srinivasan, 2026-12-08: expected [10, 0, 0] before the fix.)"""
     schedule = load_schedule(SCHEDULES / "map1_corridors_new_shortcut.json")
     result = run_single(schedule, name, {"n_simulations": 100}, seed=100,
                         phase1={"mode": "fixed", "episodes": 3}, phase2_episodes=2, max_extra=0)
     excess = [row["total_cost"] - row["oracle_cost"] for row in result.episodes]
     assert all(row["success"] for row in result.episodes)
-    assert excess[:3] == [10.0, 0.0, 0.0]                     # Phase 1
+    assert excess[:3] == [0.0, 0.0, 0.0]                      # Phase 1
     assert result.summary["phase1"]["episodes"] == 3

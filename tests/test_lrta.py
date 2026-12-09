@@ -14,7 +14,7 @@ from sim.schedules import DoorChange, Schedule, blocked_route, load_schedule
 
 MAPS = ("map1_corridors", "map2_offices", "map3_deadends")
 SCHEDULES = REPO_ROOT / "experiments" / "configs" / "schedules"
-REG = {"lrta": lambda seed, map_data, **p: LRTAStarAgent(map_data, **p)}
+REG = {"lrta": lambda seed, map_data, run_env, **p: LRTAStarAgent(map_data, **p)}
 
 # A 5x5 room with one wall block: S top-left, G bottom-right, optimal cost 4.
 TINY = MapData(name="tiny", size=(5, 5),
