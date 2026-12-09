@@ -7,9 +7,16 @@ Usage (from the repository root):
 Reads results/<experiment>/ (never changes it) and writes into results/<experiment>/analysis/:
     table_stats.csv            mean, 95% CI, spread and n_distinct per agent x scenario x metric
     table_paired_vs_plain.csv  per-seed differences against plain ADP, t and bootstrap CIs
+    families.csv               each family (analysis/families.py): its agents, base, status
+    table_paired_vs_family_base.csv  the same paired statistics, each method vs its own base
+                               (e.g. every ADP version vs Q-learning); skipped families printed
+    table_family_summary.csv   per family, scenario and agent: key metrics (mean, CI, d, NR) next to
+                               the paired difference to the family's base
+    hypotheses_h1.csv          H1a (each LSS-LRTA* size vs LRTA*) and H1c (grid vs zero start)
+    hypotheses_h1_k.csv        H1b: trips and time per decision against the search-space size k
     hypotheses_h3.csv          H3 per blocked-route scenario (+ recency ADP, Q-learning)
-    hypotheses_h4.csv          H4 per new-shortcut scenario and agent
-    hypotheses.md              both verdicts in words, generated from the two CSVs
+    hypotheses_h4.csv          H4 per new-shortcut scenario and ADP/Q-learning agent
+    hypotheses.md              the verdicts in words, generated from the CSVs
     door_visibility.csv        new-shortcut runs: door seen/bumped before the change, closest
                                approach after it (why no agent finds the shortcut)
     fig1_change_window_main.png / _all.png + fig1_change_window.csv   cost around the change
@@ -31,8 +38,10 @@ import argparse
 from pathlib import Path
 
 from analysis.door_check import door_rows
-from analysis.hypotheses import h3_rows, h4_rows, summary_markdown
-from analysis.plots import (fig1_change_window, fig2_relative_excess, fig3_first_episode_cost,
+from analysis.families import (agents_outside_families, family_paired_rows, family_rows,
+                               family_summary_rows, member_labels, resolve_families)
+from analysis.hypotheses import h1_k_rows, h1_rows, h3_rows, h4_rows, summary_markdown
+from analysis.plots import (check_registry_names, fig1_change_window, fig2_relative_excess, fig3_first_episode_cost,
                             fig4_recovery, fig5_tradeoff, fig6_latency, fig6_latency_detailed)
 from analysis.load import agent_order, load_experiment, scenario_order
 from analysis.tables import paired_rows, stats_rows, write_csv
@@ -58,11 +67,12 @@ def build_timing(runs, agents, scenarios, exp_dir, timing_dir, out):
                          f"outside the timing columns; see {written[1]}")
     _, timing_runs, excluded = load_experiment(timing_dir)
     written += fig6_latency(timing_runs, agents, scenarios, out)
+    timing_latency = latency_rows(timing_runs, agents, scenarios, "timing")
     path = out / "table_latency_timing_vs_detailed.csv"
-    write_csv(path, comparison_rows(latency_rows(timing_runs, agents, scenarios, "timing"),
+    write_csv(path, comparison_rows(timing_latency,
                                     latency_rows(runs, agents, scenarios, "detailed")))
     written.append(path)
-    return written, excluded
+    return written, excluded, timing_latency
 
 
 def build(exp_dir, timing_dir=None):
@@ -71,23 +81,66 @@ def build(exp_dir, timing_dir=None):
     exp_dir = Path(exp_dir)
     config, runs, excluded = load_experiment(exp_dir)
     agents, scenarios = agent_order(config), scenario_order(config)
+    check_registry_names(config)      # colours/families are read from the labels: check them
     out = exp_dir / OUT_DIR
     written = []
 
     path = out / "table_stats.csv"
-    write_csv(path, stats_rows(runs, agents, scenarios))
+    stats = stats_rows(runs, agents, scenarios)
+    write_csv(path, stats)
     written.append(path)
 
     path = out / "table_paired_vs_plain.csv"
     write_csv(path, paired_rows(runs, agents, scenarios))
     written.append(path)
 
-    h3, h4 = h3_rows(runs, agents, scenarios), h4_rows(runs, agents, scenarios)
+    # Each method against its own base version (analysis/families.py).
+    resolved = resolve_families(config)
+    outside = agents_outside_families(config)
+    path = out / "families.csv"
+    write_csv(path, family_rows(resolved, outside))
+    written.append(path)
+    path = out / "table_paired_vs_family_base.csv"
+    family_paired = family_paired_rows(runs, resolved, scenarios)
+    write_csv(path, family_paired)
+    written.append(path)
+    path = out / "table_family_summary.csv"
+    write_csv(path, family_summary_rows(stats, family_paired, resolved))
+    written.append(path)
+    for r in resolved:
+        if r.status != "ok":
+            print(f"family {r.family.key} ({r.family.member}): {r.status}, {r.note}")
+    for label in outside:
+        print(f"agent {label}: in no family")
+
+    # H3/H4 are about the ADP versions: plain ADP, its variants and Q-learning only (the other
+    # members' agents have their own hypotheses; door_visibility.csv covers every agent).
+    adp = [a for a in agents if a in member_labels(resolved, "member3")] or agents
+    h3, h4 = h3_rows(runs, adp, scenarios), h4_rows(runs, adp, scenarios)
     for name, rows in (("hypotheses_h3.csv", h3), ("hypotheses_h4.csv", h4)):
         write_csv(out / name, rows)
         written.append(out / name)
+
+    timing_latency = None
+    if timing_dir is not None and Path(timing_dir).exists():
+        timing_written, timing_excluded, timing_latency = build_timing(
+            runs, agents, scenarios, exp_dir, Path(timing_dir), out)
+        written += timing_written
+        print(f"timing runs {timing_dir}: 0 differences outside the timing columns, "
+              f"{len(timing_excluded)} excluded")
+        for run_dir, reason in timing_excluded:
+            print(f"  excluded timing run {run_dir}: {reason}")
+    else:
+        print(f"no timing runs at {timing_dir}: figure 6 (timing) not written")
+
+    h1 = h1_rows(runs, config, scenarios)
+    h1k = h1_k_rows(runs, config, scenarios, timing_latency)
+    if h1:
+        for name, rows in (("hypotheses_h1.csv", h1), ("hypotheses_h1_k.csv", h1k)):
+            write_csv(out / name, rows)
+            written.append(out / name)
     path = out / "hypotheses.md"
-    path.write_text(summary_markdown(h3, h4), encoding="utf-8", newline="\n")
+    path.write_text(summary_markdown(h3, h4, h1, h1k), encoding="utf-8", newline="\n")
     written.append(path)
 
     path = out / "door_visibility.csv"
@@ -100,18 +153,6 @@ def build(exp_dir, timing_dir=None):
     written += fig4_recovery(runs, agents, scenarios, out)
     written += fig5_tradeoff(runs, agents, scenarios, out)
     written += fig6_latency_detailed(runs, agents, scenarios, out)
-
-    if timing_dir is not None and Path(timing_dir).exists():
-        timing_written, timing_excluded = build_timing(runs, agents, scenarios, exp_dir,
-                                                       Path(timing_dir), out)
-        written += timing_written
-        print(f"timing runs {timing_dir}: 0 differences outside the timing columns, "
-              f"{len(timing_excluded)} excluded")
-        for run_dir, reason in timing_excluded:
-            print(f"  excluded timing run {run_dir}: {reason}")
-    else:
-        print(f"no timing runs at {timing_dir}: figure 6 (timing) not written")
-
     return out, written, excluded, len(runs)
 
 

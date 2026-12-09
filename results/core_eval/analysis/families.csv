@@ -1,0 +1,4 @@
+family,member,title,agents,base,status,hypotheses,note
+member1,Jimil Patel,LRTA* and LSS-LRTA* (all search-space sizes),lrta_manhattan;lrta_zero;lss_lrta_k10;lss_lrta_k30;lss_lrta_k100,astar_replan,ok,H1,
+member2,Shrishail Patil,Monte Carlo Tree Search (UCT),mcts,pure_mc,ok,,
+member3,Vaenkatakrishnan Srinivasan,"Active ADP (plain, door-memory, recency)",adp_plain;adp_door_memory;adp_recency_0.95,qlearning_plain,ok,H3;H4,

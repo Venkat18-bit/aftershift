@@ -59,6 +59,126 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase2
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,137,137,137,0,0,137,137,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),2594,2594,2594,0,0,2594,2594,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),5082,5082,5082,0,0,5082,5082,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,10,10,10,0,0,10,10,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,0.02,0.02,0.02,0,0,0.02,0.02,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,36,36,36,0,0,36,36,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,67,67,67,0,0,67,67,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,66,66,66,0,0,66,66,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,65,65,65,0,0,65,65,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,0.04333333333,0.04333333333,0.04333333333,0,0,0.04333333333,0.04333333333,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,78,78,78,0,0,78,78,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,17,17,17,0,0,17,17,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,17,17,17,0,0,17,17,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,17,17,17,0,0,17,17,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,361,361,361,0,0,361,361,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,359,359,359,0,0,359,359,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1204,1204,1204,0,0,1204,1204,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),2824,2824,2824,0,0,2824,2824,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,10,10,10,0,0,10,10,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,10,10,10,0,0,10,10,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,10,10,10,0,0,10,10,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,28,28,28,0,0,28,28,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,rel_excess,10,10,,10,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,10,10,10,0,0,10,10,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,28,28,28,0,0,28,28,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,first_phase2_episode.steps,10,10,,10,phase-2 trajectory,28,28,28,0,0,28,28,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,first_phase2_episode.success,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_episodes.0.05,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_episodes.0.10,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_episodes.0.20,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_steps.0.05,10,10,0,10,phase-2 trajectory,5,5,5,0,0,5,5,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_steps.0.10,10,10,0,10,phase-2 trajectory,4,4,4,0,0,4,4,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,recovery_steps.0.20,10,10,0,10,phase-2 trajectory,3,3,3,0,0,3,3,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,phase2.success_rate,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,phase2.blocked_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,rel_excess,10,10,,10,phase-2 trajectory,0.005555555556,0.005555555556,0.005555555556,0,0,0.005555555556,0.005555555556,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,10,10,10,0,0,10,10,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,28,28,28,0,0,28,28,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,first_phase2_episode.steps,10,10,,10,phase-2 trajectory,28,28,28,0,0,28,28,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,first_phase2_episode.success,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_episodes.0.05,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_episodes.0.10,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_episodes.0.20,10,10,0,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_steps.0.05,10,10,0,10,phase-2 trajectory,5,5,5,0,0,5,5,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_steps.0.10,10,10,0,10,phase-2 trajectory,4,4,4,0,0,4,4,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,recovery_steps.0.20,10,10,0,10,phase-2 trajectory,3,3,3,0,0,3,3,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,phase2.success_rate,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,phase2.blocked_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),240,240,240,0,0,240,240,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),2400,2400,2400,0,0,2400,2400,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
@@ -119,6 +239,126 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase2.s
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3229,3229,3229,0,0,3229,3229,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),6620,6620,6620,0,0,6620,6620,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),450,450,450,0,0,450,450,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),3636,3636,3636,0,0,3636,3636,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1708,1708,1708,0,0,1708,1708,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),3958,3958,3958,0,0,3958,3958,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,600,600,600,0,0,600,600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,rel_excess,10,10,,10,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,600,600,600,0,0,600,600,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,18,18,18,0,0,18,18,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,first_phase2_episode.steps,10,10,,10,phase-2 trajectory,18,18,18,0,0,18,18,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,first_phase2_episode.success,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,phase2.success_rate,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,phase2.blocked_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,rel_excess,10,10,,10,phase-2 trajectory,0.5,0.5,0.5,0,0,0.5,0.5,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,600,600,600,0,0,600,600,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,18,18,18,0,0,18,18,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,first_phase2_episode.steps,10,10,,10,phase-2 trajectory,18,18,18,0,0,18,18,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,first_phase2_episode.success,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,phase2.success_rate,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,phase2.blocked_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,rel_excess,10,10,,4,phase-2 trajectory,1.2015,1.201266773,1.201733227,0.0002332274628,0.0003260521641,1.201111111,1.201944444,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,phase2.excess_cost_total,10,10,,4,phase-2 trajectory,4325.4,4324.560381,4326.239619,0.8396188659,1.173787791,4324,4327,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,first_phase2_episode.cost,10,10,,4,phase-2 trajectory,905.4,904.5603811,906.2396189,0.8396188659,1.173787791,904,907,only 4 distinct runs of 10: CI likely too narrow
@@ -179,6 +419,126 @@ map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase2.suc
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,710,710,710,0,0,710,710,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),4848,4848,4848,0,0,4848,4848,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),8498,8498,8498,0,0,8498,8498,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,0.006666666667,0.006666666667,0.006666666667,0,0,0.006666666667,0.006666666667,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,24,24,24,0,0,24,24,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,14,14,14,0,0,14,14,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,13,13,13,0,0,13,13,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,0.1455555556,0.1455555556,0.1455555556,0,0,0.1455555556,0.1455555556,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,524,524,524,0,0,524,524,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,112,112,112,0,0,112,112,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,112,112,112,0,0,112,112,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,882,882,882,0,0,882,882,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,881,881,881,0,0,881,881,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,876,876,876,0,0,876,876,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),882,882,882,0,0,882,882,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),4068,4068,4068,0,0,4068,4068,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,0.1583333333,0.1583333333,0.1583333333,0,0,0.1583333333,0.1583333333,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,570,570,570,0,0,570,570,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,78,78,78,0,0,78,78,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,78,78,78,0,0,78,78,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,21,21,21,0,0,21,21,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,21,21,21,0,0,21,21,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,21,21,21,0,0,21,21,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,1288,1288,1288,0,0,1288,1288,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,1287,1287,1287,0,0,1287,1287,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,1282,1282,1282,0,0,1282,1282,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1820,1820,1820,0,0,1820,1820,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),4484,4484,4484,0,0,4484,4484,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,0.03055555556,0.03055555556,0.03055555556,0,0,0.03055555556,0.03055555556,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,110,110,110,0,0,110,110,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,92,92,92,0,0,92,92,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,92,92,92,0,0,92,92,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,5,5,5,0,0,5,5,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,252,252,252,0,0,252,252,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,251,251,251,0,0,251,251,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,157,157,157,0,0,157,157,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),364,364,364,0,0,364,364,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),3604,3604,3604,0,0,3604,3604,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,0.01222222222,0.01222222222,0.01222222222,0,0,0.01222222222,0.01222222222,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,44,44,44,0,0,44,44,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,76,76,76,0,0,76,76,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,76,76,76,0,0,76,76,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,3,3,3,0,0,3,3,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,114,114,114,0,0,114,114,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,113,113,113,0,0,113,113,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,40,40,40,0,0,40,40,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,0.006666666667,0.006666666667,0.006666666667,0,0,0.006666666667,0.006666666667,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,24,24,24,0,0,24,24,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,14,14,14,0,0,14,14,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,13,13,13,0,0,13,13,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,rel_excess,10,10,,1,phase-2 trajectory,0.006666666667,0.006666666667,0.006666666667,0,0,0.006666666667,0.006666666667,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,24,24,24,0,0,24,24,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,14,14,14,0,0,14,14,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,13,13,13,0,0,13,13,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,rel_excess,10,10,,1,phase-2 trajectory,0.006666666667,0.006666666667,0.006666666667,0,0,0.006666666667,0.006666666667,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,24,24,24,0,0,24,24,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,60,60,60,0,0,60,60,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,14,14,14,0,0,14,14,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,13,13,13,0,0,13,13,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,11,11,11,0,0,11,11,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
@@ -239,6 +599,126 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase2.succe
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),4848,4848,4848,0,0,4848,4848,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),8498,8498,8498,0,0,8498,8498,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),882,882,882,0,0,882,882,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),4068,4068,4068,0,0,4068,4068,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1820,1820,1820,0,0,1820,1820,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),4484,4484,4484,0,0,4484,4484,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),364,364,364,0,0,364,364,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),3604,3604,3604,0,0,3604,3604,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,rel_excess,10,10,,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,1200,1200,1200,0,0,1200,1200,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,18,18,18,0,0,18,18,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),360,360,360,0,0,360,360,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),3600,3600,3600,0,0,3600,3600,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,rel_excess,10,10,,10,phase-2 trajectory,0.53728125,0.5265386879,0.5480238121,0.01074256212,0.01501810973,0.5090625,0.554375,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,1719.3,1684.923801,1753.676199,34.37619878,48.05795113,1629,1774,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,904.1,902.958991,905.241009,1.141009045,1.595131482,902,906,
@@ -299,6 +779,126 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase2.s
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,557,557,557,0,0,557,557,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3041,3041,3041,0,0,3041,3041,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),7350,7350,7350,0,0,7350,7350,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,0.155,0.155,0.155,0,0,0.155,0.155,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,496,496,496,0,0,496,496,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,348,348,348,0,0,348,348,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,348,348,348,0,0,348,348,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,579,579,579,0,0,579,579,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,578,578,578,0,0,578,578,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,576,576,576,0,0,576,576,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),672,672,672,0,0,672,672,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),4610,4610,4610,0,0,4610,4610,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,0.0875,0.0875,0.0875,0,0,0.0875,0.0875,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,280,280,280,0,0,280,280,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1490,1490,1490,0,0,1490,1490,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),4988,4988,4988,0,0,4988,4988,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,0.013125,0.013125,0.013125,0,0,0.013125,0.013125,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,42,42,42,0,0,42,42,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,4,4,4,0,0,4,4,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,125,125,125,0,0,125,125,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,124,124,124,0,0,124,124,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,122,122,122,0,0,122,122,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),486,486,486,0,0,486,486,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),4424,4424,4424,0,0,4424,4424,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,0.004375,0.004375,0.004375,0,0,0.004375,0.004375,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,14,14,14,0,0,14,14,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,2,2,2,0,0,2,2,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,55,55,55,0,0,55,55,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,38,38,38,0,0,38,38,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,36,36,36,0,0,36,36,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),486,486,486,0,0,486,486,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),4424,4424,4424,0,0,4424,4424,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,rel_excess,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,32,32,32,0,0,32,32,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_episodes.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_episodes.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_episodes.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_steps.0.05,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_steps.0.10,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,recovery_steps.0.20,10,10,0,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,rel_excess,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,phase2.excess_cost_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,first_phase2_episode.cost,10,10,,10,phase-2 trajectory,32,32,32,0,0,32,32,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,first_phase2_episode.steps,10,10,,10,phase-2 trajectory,32,32,32,0,0,32,32,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,first_phase2_episode.success,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_episodes.0.05,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_episodes.0.10,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_episodes.0.20,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_steps.0.05,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_steps.0.10,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,recovery_steps.0.20,10,10,0,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,phase2.success_rate,10,10,,10,phase-2 trajectory,1,1,1,0,0,1,1,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,phase2.blocked_total,10,10,,10,phase-2 trajectory,0,0,0,0,0,0,0,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
@@ -359,3 +959,123 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase2.suc
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase1.steps_to_level,10,10,,1,values (phase 1),3041,3041,3041,0,0,3041,3041,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,phase1.total_cost,10,10,,1,values (phase 1),7350,7350,7350,0,0,7350,7350,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,phase1.steps_to_level,10,10,,1,values (phase 1),672,672,672,0,0,672,672,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,phase1.total_cost,10,10,,1,values (phase 1),4610,4610,4610,0,0,4610,4610,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,phase1.steps_to_level,10,10,,1,values (phase 1),1490,1490,1490,0,0,1490,1490,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,phase1.total_cost,10,10,,1,values (phase 1),4988,4988,4988,0,0,4988,4988,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,phase1.steps_to_level,10,10,,1,values (phase 1),486,486,486,0,0,486,486,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,phase1.total_cost,10,10,,1,values (phase 1),4424,4424,4424,0,0,4424,4424,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,phase1.steps_to_level,10,10,,1,values (phase 1),486,486,486,0,0,486,486,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,phase1.total_cost,10,10,,1,values (phase 1),4424,4424,4424,0,0,4424,4424,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,rel_excess,10,10,,1,phase-2 trajectory,0.2222222222,0.2222222222,0.2222222222,0,0,0.2222222222,0.2222222222,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,phase2.excess_cost_total,10,10,,1,phase-2 trajectory,400,400,400,0,0,400,400,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,first_phase2_episode.cost,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,first_phase2_episode.steps,10,10,,1,phase-2 trajectory,22,22,22,0,0,22,22,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,first_phase2_episode.success,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_episodes.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_episodes.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_episodes.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_steps.0.05,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_steps.0.10,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,recovery_steps.0.20,10,0,10,0,phase-2 trajectory,,,,,,,,no recovered seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,phase2.success_rate,10,10,,1,phase-2 trajectory,1,1,1,0,0,1,1,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,phase2.blocked_total,10,10,,1,phase-2 trajectory,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,phase1.steps_to_level,10,10,,1,values (phase 1),440,440,440,0,0,440,440,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,phase1.total_cost,10,10,,1,values (phase 1),4400,4400,4400,0,0,4400,4400,"CI not informative: 10 seeds, 1 distinct run"

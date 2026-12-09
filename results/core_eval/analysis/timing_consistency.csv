@@ -1,7 +1,10 @@
 file,items_compared,columns_compared,n_differences
-summary.csv,240,65,0
-segments.csv,240,30,0
-episodes.csv (rows of all runs),74808,11,0
-settings.json,240,"all keys except detailed_logging, experiment, git",0
-git commit (detailed),,d43e717,
-git commit (timing),,43e3157,
+summary.csv,720,105,0
+segments.csv,720,30,0
+episodes.csv (rows of all runs),224424,11,0
+settings.json,720,"all keys except detailed_logging, environment, experiment, git",0
+"settings.json environment (where the run was made; reported, not a behaviour difference)",720,environment,100 (not an error)
+git commit (detailed),,4ec4370;a186a8d (dirty);c9f16e4;d43e717,
+platform (detailed),,Windows-11-10.0.26200-SP0;macOS-27.2.1-arm64-arm-64bit-Mach-O,
+git commit (timing),,15d8737;43e3157;4ec4370;c9f16e4,
+platform (timing),,Windows-11-10.0.26200-SP0,

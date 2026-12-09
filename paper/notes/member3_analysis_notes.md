@@ -7,16 +7,115 @@ Matplotlib are used (no SciPy). No result or config file is changed by the analy
 the command give byte-identical output files.
 
 ## Contents
+- [Storyline for the presentation and paper](#storyline-for-the-presentation-and-paper)
 - [Outputs](#outputs)
 - [Key results (core_eval, p = 0)](#key-results-core_eval-p--0)
 - [Honesty statement](#honesty-statement-first-written-before-the-analysis-code-was-run-updated-after-step-4)
 - [Statistics](#statistics-analysisstatspy) · [Reading the runs](#reading-the-runs-analysisloadpy) ·
   [Tables](#tables-analysistablespy-analysismake_figurespy) ·
   [Paired comparisons](#paired-comparisons-against-plain-adp-results) ·
+  [Families](#families-each-method-against-its-own-base-analysisfamiliespy) ·
   [Hypotheses](#hypotheses-h3-and-h4-analysishypothesespy) ·
+  [H1](#hypothesis-h1-analysishypothesespy) ·
   [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
 - [Timing runs: consistency check](#timing-runs-consistency-check-analysistimingpy)
 - [Limitations and open items](#limitations-and-open-items)
+
+## Storyline for the presentation and paper
+Core message (`core_eval`, all 12 agents, p = 0; rewritten 2026-12-09 for the 12-agent results).
+Every number is from `table_stats.csv`, `table_family_summary.csv`,
+`table_paired_vs_family_base.csv` (each method − its base), `table_paired_vs_plain.csv`,
+`door_visibility.csv` or `fig6_latency.csv`. Maps are listed in the order 1 / 2 / 3.
+
+**With the map, replanning recovers within about one episode; without it, a learned model helps, but only if it can forget.**
+- **Who knows what** (`experiments/registry.py`, team plan section 3).
+  - **Given the map:** A\* replanning, LRTA\*, LSS-LRTA\*, MCTS and pure Monte Carlo are given the
+    building's layout and the Phase-1 door states before the run, never a later change.
+  - **Learn it:** ADP and Q-learning get no map; they learn the layout from their own moves.
+  - Every agent sees only the doors next to the robot.
+  - The comparison is therefore between agents with different information, not only different
+    algorithms.
+- **With the map, replanning recovers within about one episode.** After a blocked route, A\* replanning, LSS-LRTA\*
+  k = 100, MCTS and pure Monte Carlo recover in 1 / 1 / 0 episodes.
+  - Their first episode after the change costs 28 / 60 / 32 against the oracle's 18 / 36 / 32.
+  - Their Phase-2 relative excess is at most 0.007.
+  - All four have the same values for recovery (a) and (b), first-episode cost, Phase-2 excess and
+    relative excess on all three blocked-route maps.
+- **Learning the cost-to-go on top of the map is slower** (Member 1, `table_family_summary.csv`).
+  - No LRTA\* or LSS-LRTA\* variant beats A\* replanning, its base, in any scenario: every paired
+    difference on the five paired metrics is ≥ 0.
+  - LRTA\* (grid start) needs 3 / 11 / 4 episodes. LSS-LRTA\* gets closer to A\* replanning as k
+    grows (map 2: 5 / 3 / 1 episodes for k = 10 / 30 / 100; H1).
+- **Without the map, the model helps.** After a blocked route, every ADP version recovers 13–27
+  episodes faster than Q-learning, its model-free base (recovery (b) at 10%: ADP 1–5 episodes,
+  Q-learning 17 / 26 / 30).
+  - Even the fastest learner pays far more for its first episode than the map-based agents:
+    recency ADP 123 / 193 / 112 against 28 / 60 / 32.
+- **Without forgetting, it pays for the change.** Plain ADP keeps counting old and new
+  experience together. Its first episode after the change costs more than Q-learning's on all
+  three maps (+779 / +407 / +790; it times out at 900 steps in every run). Its total Phase-2
+  excess cost is higher than Q-learning's on maps 1 and 2 (relative excess +0.69 / +0.26), but
+  lower on map 3 (−0.15). Plain ADP's costs are lower bounds (timeouts), so the true gaps on maps 1
+  and 2 are at least this large.
+- **Door memory and recency weighting fix the total cost.** Both beat Q-learning on every map in
+  Phase-2 excess cost, in episodes to recover and in steps to recover. The weakest case is
+  door-memory ADP on map 1: relative excess −0.036, from 2 distinct run pairs.
+- **The first episode is only partly fixed.**
+  - Door-memory ADP's first episode costs far less than plain ADP's (−635 / −258 / −404), but still
+    more than Q-learning's on every map (+144 / +149 / +386).
+  - Recency ADP's first episode is about equal to Q-learning's on maps 1 and 3 (−3 / −2) and
+    cheaper on map 2 (−305).
+- **Why "forgetting" is the likely cause.** Recency ADP differs from plain ADP only by decaying old
+  counts, and its Phase-1 learning cost is identical (on average 814 steps to level off over the six scenarios, figure 5). It recovers faster
+  on every map (1 / 1 / 3 episodes against 3 / 5 / 4). This is consistent with count mixing as the
+  cause, but no experiment isolates it.
+- **No agent finds a new shortcut** (`door_visibility.csv`, all 12 agents, 360 new-shortcut runs).
+  - The robot sees a door only from its own cell or a neighbouring one. In every run, the closest
+    the robot comes to the opened door after the change is 2 cells (grid distance), so no agent
+    ever sees it open. None recovers (NR 10/10 everywhere).
+  - All 12 agents keep the same old route, with the same excess in every new-shortcut scenario
+    (relative excess 0.5 / 2.0 / 0.22).
+  - **The map-based planners never even stood next to the closed door in Phase 1** (0 of 30 runs
+    each for A\* replanning, LSS-LRTA\*, MCTS and pure Monte Carlo): their map said it was closed,
+    so they planned around it from the start.
+  - **LRTA\*, the ADP versions and Q-learning met it closed in Phase 1** (30 of 30 runs each) and
+    then learned to avoid it.
+  - Either way, the change happens where no agent looks. Local observation plus a confident belief
+    hides an improvement from every method in this study, model-based, model-free and
+    planning-based alike.
+
+**Caveats (say these with the message):**
+- **Equal episodes, not equal computation.** Every agent gets the same number of episodes, but a
+  step costs very different time (figure 6, timing runs; ranges are over the 6 scenarios).
+  - **MCTS and pure Monte Carlo:** median 16–40 ms per step (1000 simulations per move).
+  - **ADP:** median 12–15 µs, but its mean is 220–3000× larger (2.8–40 ms) because value iteration
+    reruns.
+  - **The rest:** A\* replanning, LRTA\*, LSS-LRTA\* and Q-learning stay below 17 µs on average.
+  - The plan's equal-computation comparison is not made.
+- **The map is an information advantage, not a better learner.** The map-based agents' fast
+  recovery comes from being given the layout; A\* replanning learns nothing but door states.
+- **The tree search adds nothing measurable here.** MCTS and pure Monte Carlo (its base, same
+  simulations without a tree) are identical on the five paired metrics in every scenario (all
+  paired differences 0). Only their time per step differs a little.
+  - These are p = 0 scenarios, where the slip model the tree search plans with never comes into
+    play.
+  - The hypotheses that would test it (H2 with slips, H5 with repeated changes) have no runs yet.
+- **H1 is mixed** (Member 1's hypothesis; section "Hypothesis H1").
+  - LSS-LRTA\* needs fewer trips than LRTA\* in 8 of 9 testable comparisons (not k = 10 on map 3:
+    4 vs 4).
+  - Fewer trips with larger k holds on all 3 blocked-route maps. More time per decision with larger
+    k holds in only 1 of 6 scenarios.
+  - The grid-distance start beats the zero start on maps 1 and 2 but not on map 3, where the zero
+    start recovers in 0 episodes and the grid start in 4.
+- **H3 holds on map 2 only, in episodes** (door-memory 2 vs plain 5; map 1: 4 vs 3; map 3: 4 vs 4).
+  In steps to recover (a), door-memory ADP beats plain ADP on all three maps (−1431 / −3934 / −1358
+  steps), because plain ADP's few bad episodes are very long.
+- **H4 is untested.** No agent came next to the opened door (see above). The recovery comparisons
+  are about blocked routes only.
+- **Few distinct runs.** At p = 0 the seeds differ only through τ.
+  - The ADP comparisons rest on 2–4 distinct run pairs (map 3: up to 10).
+  - Member 1's agents are deterministic and give one distinct run per cell (d = 1).
+  - The CIs are far narrower than the real uncertainty.
 
 ## Outputs
 All in `results/core_eval/analysis/`; every figure has the CSV of the numbers drawn in it.
@@ -25,8 +124,12 @@ All in `results/core_eval/analysis/`; every figure has the CSV of the numbers dr
 |---|---|
 | `table_stats.csv` | mean, 95% t-CI, std, min, max and n_distinct per agent × scenario × metric |
 | `table_paired_vs_plain.csv` | per-seed differences against plain ADP, t and bootstrap CIs |
-| `hypotheses_h3.csv`, `hypotheses_h4.csv`, `hypotheses.md` | H3 and H4, tested as written |
-| `door_visibility.csv` | why no agent finds the new shortcut (door seen / bumped / closest approach) |
+| `families.csv` | each algorithm family (`analysis/families.py`): its agents, its base, status (ok / partial / skipped) |
+| `table_paired_vs_family_base.csv` | the same paired statistics, each method against its own base (LRTA\*/LSS-LRTA\* − A\* replanning, MCTS − pure MC, ADP versions − Q-learning) |
+| `table_family_summary.csv` | per family, scenario and agent: own mean, CI, d, NR next to the paired difference to the base |
+| `hypotheses_h1.csv`, `hypotheses_h1_k.csv` | H1 (Member 1): LSS-LRTA\* vs LRTA\*, grid vs zero start; trips and time against k |
+| `hypotheses_h3.csv`, `hypotheses_h4.csv`, `hypotheses.md` | H3 and H4 (ADP versions and Q-learning), tested as written; `hypotheses.md` also has H1 |
+| `door_visibility.csv` | why no agent finds the new shortcut (door seen / bumped / closest approach), all 12 agents |
 | `fig1_change_window_main.png`, `fig1_change_window_all.png` + `.csv` | episode cost around the change |
 | `fig2_relative_excess.png` + `.csv` | Phase-2 relative excess cost |
 | `fig3_first_episode_cost.png` + `.csv` | first Phase-2 episode cost, with the oracle |
@@ -35,10 +138,26 @@ All in `results/core_eval/analysis/`; every figure has the CSV of the numbers dr
 | `fig6_latency.png` + `.csv` | computation time per step, from the `--timing` runs (`results/core_eval_timing`) |
 | `fig6_latency_detailed.png` + `.csv` | the same from the detailed-logging runs (box plots), for comparison |
 | `table_latency_timing_vs_detailed.csv` | the same latency statistics from both experiments, with ratios |
-| `timing_consistency.csv`, `timing_differences.csv` | timing runs vs detailed runs: what was compared, every difference (none) |
+| `timing_consistency.csv`, `timing_differences.csv` | timing runs vs detailed runs: what was compared, every difference (none; the platform field is counted separately) |
 
 ## Key results (core_eval, p = 0)
-Logged results from the 240 evaluation runs; details and caveats in the sections below.
+Logged results from the 720 evaluation runs (12 agents × 6 scenarios × 10 seeds); details and
+caveats in the sections below. The 12-agent results first, then the ADP / Q-learning results,
+which are unchanged by the rebuild (every one of their rows is byte-identical).
+- **Agents given the map recover from a blocked route within about one episode.** A\* replanning, LSS-LRTA\*
+  k = 100, MCTS and pure Monte Carlo need 1 / 1 / 0 episodes, with relative excess ≤ 0.007.
+  The learners need 1–30 (recency ADP 1 / 1 / 3, Q-learning 17 / 26 / 30).
+- **H1 is mixed** (section "Hypothesis H1").
+  - LSS-LRTA\* beats LRTA\* in 8 of 9 testable comparisons.
+  - Larger k means fewer trips on all 3 maps, but more time per decision in only 1 of 6
+    scenarios.
+  - Grid-distance start beats zero start on maps 1 and 2, not on map 3.
+- **Each method vs its base:**
+  - no LRTA\*/LSS-LRTA\* variant beats A\* replanning (all differences ≥ 0; LSS-LRTA\* k = 100
+    equals it);
+  - MCTS equals pure Monte Carlo on all five paired metrics in all 6 scenarios.
+- **No agent of the 12 finds the new shortcut:** closest approach 2 cells in all 360 runs, so the
+  opened door is never seen.
 - **H3 holds on 1 of 3 blocked-route maps** (map 2: door-memory ADP recovers in 2 episodes vs
   plain ADP's 5, in 10/10 seeds; map 1: 4 vs 3; map 3: 4 vs 4).
 - **H4 is untested:** no agent ever comes next to the opened door, so no agent finds the
@@ -52,8 +171,10 @@ Logged results from the 240 evaluation runs; details and caveats in the sections
   `--timing` runs an ADP step's median time is 12–15 µs, but its mean is 220–3000× larger,
   because value iteration reruns. A Q-learning step takes 4–10 µs at the median, mean and 95th
   percentile alike.
-- **The timing runs behaved exactly like the detailed runs.** All 240 runs, 74,808 episodes:
-  0 differences outside the timing columns (see the consistency check).
+- **The timing runs behaved exactly like the detailed runs.** All 720 runs, 224,424 episode rows:
+  0 differences outside the timing columns (see the consistency check). The 100 MCTS / pure MC
+  runs whose detailed and timing versions ran on different platforms (macOS / Windows) are counted
+  separately; the platform is not a behaviour field.
 - **Most CIs rest on few distinct runs** (often 1–4 of 10 seeds), because runs at p = 0 are
   deterministic and differ only through τ.
 
@@ -236,6 +357,142 @@ How to read it:
   stands as tested. The difference arises because plain ADP's few bad episodes are very long
   (timeouts), which an episode count does not see.
 
+## Families: each method against its own base (analysis/families.py)
+The team plan (section 5) compares "each algorithm vs its base version". The table above compares
+every agent with plain ADP only. `analysis/families.py` defines one family per member, and the
+analysis and the dashboard both use it:
+
+| Family | Member | Methods (registry names) | Base | Own hypotheses |
+|---|---|---|---|---|
+| member1 | Jimil Patel | `lrta`, `lss_lrta` (every search-space size) | `astar_replan` | H1 |
+| member2 | Shrishail Patil | `mcts` | `pure_mc` | none (H2, H5 are cross-member) |
+| member3 | Vaenkatakrishnan Srinivasan | `adp_plain`, `adp_door_memory`, `adp_recency` | `qlearning_plain` | H3, H4 |
+
+- **Registry names, not labels.** A family takes every config entry whose `agent` is one of its
+  methods, so all LSS-LRTA* sizes (one label each) belong to member 1's family.
+  - The base must be exactly one configuration; two labels for the base is an error.
+- **Status per experiment** (`families.csv`):
+  - *ok*: the base and every method ran;
+  - *partial*: the base and some methods ran, and the note names the missing ones;
+  - *skipped*: the base or all methods are missing ("not run yet"), so no comparison is made and
+    the command prints the family.
+  - Agents in no family (e.g. `qlearning_door_memory`) are listed as *outside*, never dropped.
+  - In `core_eval`, all three families are *ok* since all 12 agents ran (2026-12-09); before
+    that, members 1 and 2 were *skipped*.
+- **Statistics:** exactly those of `table_paired_vs_plain.csv`, from the same function
+  (`tables.paired_rows` with `base` = the family's base). The per-seed difference is method − base.
+  Recovery differences use only seeds where both recovered. The table has two extra columns,
+  `family` and `member`; a test checks the rest is identical to calling `paired_rows` directly.
+- Adding the two new files left every earlier output byte-identical (checked with `git status`
+  after the rebuild; the timing check still gives 0 differences).
+
+**Member 3 results, blocked routes** (`table_paired_vs_family_base.csv`; ADP version −
+Q-learning; negative = better than Q-learning). These show the mean difference and the 95% t-CI.
+Where no interval is given, the CI has zero width.
+
+| Map | Agent | Relative excess | Recovery (b) episodes at 10% | Recovery (a) steps at 10% | Distinct pairs |
+|---|---|---|---|---|---|
+| map 1 | plain ADP | **+0.693** (0.692, 0.693) | −14 | **+1143** | 4 |
+| | door-memory ADP | −0.036 (−0.037, −0.034) | −13 | −288 (−289, −287) | 2 |
+| | recency ADP | −0.234 (−0.235, −0.233) | −16 | −560 (−561, −559) | 4 |
+| map 2 | plain ADP | **+0.255** (0.255, 0.256) | −21 | **+908** | 4 |
+| | door-memory ADP | −0.766 (−0.767, −0.766) | −24 | −3026 (−3027, −3025) | 4 |
+| | recency ADP | −0.903 (−0.903, −0.902) | −25 | −3454 (−3454, −3453) | 4 |
+| map 3 | plain ADP | −0.151 (−0.162, −0.140) | −26 | −735 (−769, −700) | 10 |
+| | door-memory ADP | −0.537 (−0.538, −0.536) | −26 | −2093 (−2095, −2091) | 4 |
+| | recency ADP | −0.659 (−0.660, −0.659) | −27 | −2394 (−2395, −2393) | 4 |
+
+New shortcut: every difference is exactly 0 (all agents keep their old route), and recovery has no
+seed where both recovered (none does).
+
+What it shows (facts of the logged runs):
+- **Every ADP version recovers in fewer episodes than Q-learning on every map**, 13–27 fewer
+  (recovery (b): Q-learning needs 17 / 26 / 30).
+- **Door-memory and recency ADP beat Q-learning on every map in excess cost and in steps (a).**
+  On map 1 door-memory's lead in relative excess is small (−0.036), on 2 distinct pairs.
+- **Plain ADP is worse than Q-learning on maps 1 and 2** in relative excess and steps, and better on
+  map 3, although it recovers in fewer episodes on all three. Its few bad episodes are long (the
+  first one times out at 900 steps on every map), which an episode count does not see. Why map 3
+  differs was not analysed.
+- **First episode after the change:** door-memory ADP costs more than Q-learning on every map
+  (+144 / +149 / +386); recency ADP is about equal on maps 1 and 3 (−2.8, −1.8) and cheaper on map 2
+  (−305).
+
+How to read it:
+- **The lower-bound direction flips compared with the vs-plain table.** Plain ADP is now the
+  method, not the base. Its logged costs are lower bounds (its first Phase-2 episode timed out in
+  all 30 blocked-route runs), so the true plain − Q difference is at least the logged one.
+  - Positive differences (maps 1, 2) understate how much worse plain ADP is.
+  - The negative one (map 3) may overstate its advantage.
+  - Recovery (b) is exact either way.
+  - No other agent timed out in Phase 2, so the other rows are not affected.
+- **Q-learning has 1 distinct run per scenario**, so the distinct pairs equal the ADP version's
+  distinct runs (2–10). The intervals of maps 1 and 2 and most of map 3 are far too narrow to stand
+  for real uncertainty (flagged in the CSV).
+- **Equal environment experience, not equal computation.** Both agents get the same episodes, but
+  ADP's mean computation per step is 220–3000× its median because of value-iteration reruns (figure 6),
+  while Q-learning stays below 10 µs. The plan's equal-computation comparison is not made here.
+
+**Member 1 results, blocked routes** (`table_paired_vs_family_base.csv`; method − A\* replanning;
+positive = worse than A\* replanning). Every seed gives the same difference (d = 1: Member 1's
+agents are deterministic), so there are no intervals.
+
+| Map | Agent | Relative excess | Recovery (b) episodes | Recovery (a) steps | First-episode cost |
+|---|---|---|---|---|---|
+| map 1 | LRTA\* (grid) | +0.014 | +2 | +62 | 0 |
+| | LRTA\* (zero) | +0.038 | +16 | +356 | 0 |
+| | LSS-LRTA\* k = 10 / 30 / 100 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| map 2 | LRTA\* (grid) | +0.139 | +10 | +868 | +52 |
+| | LRTA\* (zero) | +0.152 | +20 | +1274 | +18 |
+| | LSS-LRTA\* k = 10 | +0.024 | +4 | +238 | +32 |
+| | LSS-LRTA\* k = 30 | +0.006 | +2 | +100 | +16 |
+| | LSS-LRTA\* k = 100 | 0 | 0 | 0 | 0 |
+| map 3 | LRTA\* (grid) | +0.155 | +4 | +578 | +316 |
+| | LRTA\* (zero) | +0.088 | 0 | 0 | 0 |
+| | LSS-LRTA\* k = 10 | +0.013 | +4 | +124 | 0 |
+| | LSS-LRTA\* k = 30 | +0.004 | +2 | +38 | 0 |
+| | LSS-LRTA\* k = 100 | 0 | 0 | 0 | 0 |
+
+- **No variant beats A\* replanning** on any of these metrics; LSS-LRTA\* k = 100 equals it
+  everywhere. A larger search space moves LSS-LRTA\* towards A\* replanning on maps 2 and 3; on
+  map 1 every size already equals it.
+- **Map 3 reverses the start estimates:** LRTA\* with the zero start recovers at once (0 episodes,
+  first episode at the oracle cost), and the grid-distance start pays +316 in its first episode.
+  This is consistent with `member1_notes.md`'s observation that "the dead ends on map 3 make
+  Manhattan distance a poor guide" (A\* with it expands 41 cells there, against 48 with h = 0).
+  No experiment here isolates the cause.
+- New shortcut: every difference is exactly 0. All six agents keep the same route and none
+  recovers.
+
+**Member 2 results** (MCTS − pure Monte Carlo). Every paired difference on all five paired
+metrics is exactly 0, in all 6 scenarios. That holds on maps 1 and 3 too, where the 10 seeds give
+10 distinct run pairs (their trajectories differ, their costs do not).
+- With p = 0 and 1000 simulations per move, the tree adds nothing measurable over the same
+  simulations without one. Both behave like A\* replanning on blocked routes (1 / 1 / 0
+  episodes).
+- The plan's MCTS hypotheses need slips (H2) or repeated changes (H5), and neither has runs yet.
+
+Tests: `tests/test_analysis_families.py` covers resolution (ok, partial, skipped, several LSS-LRTA*
+sizes in one family, a two-label base as an error, agents outside every family) and the paired rows
+(method − family base by hand: 3 − 2 = +1; −1, 0, +1 → mean 0, s = 1). It also checks that the
+rows equal `paired_rows` plus the two family columns.
+
+`table_family_summary.csv` puts each agent's own statistics (mean, CI, d, NR, first episodes that
+timed out) next to these differences. The Per-member dashboard page shows it.
+
+### Summary for the paper (families)
+Each method is compared with its own base version, paired by seed.
+- **Member 1:** no LRTA\* or LSS-LRTA\* variant improved on A\* replanning after a blocked route.
+  LSS-LRTA\* with k = 100 matched it exactly; smaller search spaces and LRTA\* needed up to 20 more
+  episodes to recover.
+- **Member 2:** MCTS and pure Monte Carlo gave identical costs and recovery in every scenario.
+- **Member 3:** after a blocked route, all three
+ADP versions recovered in 13–27 fewer episodes than Q-learning, their model-free base, on every map.
+Door-memory and recency-weighted ADP also paid less excess cost and needed fewer steps to recover
+on every map. Plain ADP paid more than Q-learning on two of three maps (relative excess +0.69 and
++0.26). Those are lower bounds, because its first episode after the change timed out. The
+comparison is at equal environment experience; per step, ADP computes far more than Q-learning.
+
 ## Hypotheses H3 and H4 (analysis/hypotheses.py)
 Output: `hypotheses_h3.csv`, `hypotheses_h4.csv` and `hypotheses.md`. The markdown is generated
 from the two CSVs; nothing in it is typed by hand.
@@ -334,40 +591,148 @@ routes passed 2–6 moves from the door, while the robot sees only doors next to
 observations and N_e = 1, a door learned to be closed is never re-checked. The change is therefore
 invisible to all four agents, including door-memory ADP, whose memory of the door stays "closed".
 
+## Hypothesis H1 (analysis/hypotheses.py)
+H1 is Member 1's hypothesis (Jimil Patel). The analysis code was written by Vaenkatakrishnan
+Srinivasan (analysis owner) on 2026-12-09, from Member 1's `core_eval` entries
+(`lrta_manhattan`, `lrta_zero`, `lss_lrta_k10/k30/k100`; k = 1 is identical to `lrta_manhattan`,
+see `member1_notes.md`). For Jimil to confirm.
+
+**Statement (team plan, section 5, word for word):** "After a change, LSS-LRTA\* returns within 10%
+of oracle cost in fewer trips than LRTA\*; larger search spaces need fewer trips but more time per
+decision; grid-distance start beats zero."
+
+**How it is tested.** "Trips to return within 10% of oracle cost" = recovery (b) at θ = 10%
+(episodes until 5 consecutive episodes within 10% of the oracle), the same measure as H3. "After a
+change" = all 6 scenarios. Three parts, each reported separately:
+- **H1a, LSS-LRTA\* vs LRTA\*:** each LSS-LRTA\* size against LRTA\* with the same grid-distance
+  start (`lrta_manhattan`). Per seed: *pass* if LSS-LRTA\* needs strictly fewer episodes. A tie is
+  not "fewer". If LSS-LRTA\* recovered and LRTA\* did not, the seed passes; if LSS-LRTA\* did not
+  recover, it fails. If neither recovered, the seed is counted as "condition does not arise".
+  A comparison **holds** on a scenario if ≥ 8 of the 10 seeds pass. It is **untested** if no seed
+  has the condition.
+- **H1b, larger search spaces:** k = 1 (`lrta_manhattan`), 10, 30, 100, per scenario.
+  - **Fewer trips:** the recovery-(b) mean over recovered seeds must not increase with k. More
+    not-recovered seeds counts as more trips; equal means do not break the order.
+  - **More time per decision:** the **pooled mean** seconds per decision from the `--timing` runs
+    must increase with k. Median and 95th percentile are shown next to it.
+  - Every place where the order breaks is named (e.g. "k = 100 vs k = 30").
+- **H1c, grid-distance vs zero start:** `lrta_manhattan` vs `lrta_zero`, using the same seed rule as
+  H1a. Phase-1 learning cost of both is reported as context, not as part of the verdict.
+
+**Rules fixed after a first look at the logged data (honesty record).** H1 states no threshold
+and does not say which latency statistic is "time per decision". Both rules were fixed on
+2026-12-09, **after a first look at the logged data**, as the H3 edge-case rules were:
+1. **≥ 8 of 10 seeds.** H1 states no threshold, so we reuse the ≥ 8 of 10 bar of H3/H4 for
+   consistency.
+2. **Pooled mean latency** for "time per decision". The mean includes the planning steps; the
+   median of A\* replanning and LSS-LRTA\* is about 1 µs because most steps only follow a planned
+   path.
+
+What had been seen when the rules were fixed:
+- `member1_notes.md`'s latency table: means 4.7 / 11.1 / 12.2 / 11.1 µs for k = 1 / 10 / 30 / 100,
+  so k = 100 was already known not to be slower than k = 30;
+- its single-seed recovery episodes on map 2 (11 / 5 / 3 / 1);
+- the earlier observation (honesty statement above) that recovery (b) is the same in all 10 seeds
+  of every agent × scenario cell.
+
+The per-seed H1 outcomes had not been computed. The rules were not changed after the H1 code ran.
+
+**Consequence of identical seeds.** Member 1's agents are deterministic and there are no slips, so
+recovery (b) has one value per cell (d = 1). The ≥ 8 of 10 rule is therefore effectively
+all-or-nothing here: every comparison is 10/10 or 0/10.
+
+Output:
+- `hypotheses_h1.csv`: H1a and H1c, one row per scenario and comparison, with the per-seed
+  outcomes;
+- `hypotheses_h1_k.csv`: H1b, one row per scenario;
+- the "## H1" section of `hypotheses.md`, generated from the two CSVs.
+
+Tests: `tests/test_analysis_h1.py` (every edge case, the k ordering with a named break, latency
+rows, the markdown).
+
+**Results** (`hypotheses_h1.csv`, `hypotheses_h1_k.csv`, `hypotheses.md`; rebuilt 2026-12-09).
+Recovery (b) at 10%, episodes, maps 1 / 2 / 3, blocked route (identical in all 10 seeds):
+
+| Agent | k | Map 1 | Map 2 | Map 3 | Mean µs per decision (map 1 / 2 / 3, blocked route) |
+|---|---|---|---|---|---|
+| LRTA\* (grid distance) | 1 | 3 | 11 | 4 | 5.5 / 4.6 / 4.6 |
+| LSS-LRTA\* | 10 | 1 | 5 | 4 | 12.5 / 11.2 / 9.5 |
+| LSS-LRTA\* | 30 | 1 | 3 | 2 | 16.4 / 9.5 / 8.7 |
+| LSS-LRTA\* | 100 | 1 | 1 | 0 | 16.1 / 9.6 / 7.7 |
+| LRTA\* (zero) | 1 | 17 | 21 | 0 | |
+
+- **H1a (LSS-LRTA\* needs fewer trips than LRTA\*): holds in 8 of 9 testable comparisons.**
+  - Holds for every size on maps 1 and 2, and for k = 30 and 100 on map 3.
+  - Does not hold for k = 10 on map 3, a tie: 4 vs 4 episodes in all 10 seeds.
+- **H1b, trips: holds on all 3 blocked-route maps.** Trips never increase with k (map 3:
+  4, 4, 2, 0 has a tie between k = 1 and k = 10).
+- **H1b, time per decision: holds in 1 of 6 scenarios** (map 1 new shortcut).
+  - The step from k = 1 to k = 10 increases the pooled mean time per decision in every scenario.
+  - Beyond k = 10 it does not keep rising: it falls at least once in 5 of 6 scenarios (e.g. map 2
+    blocked route: 11.2 µs at k = 10, 9.5 at k = 30).
+  - The median stays at about 1 µs for every size (most steps only follow a planned path).
+  - A likely reason is that a larger search plans further ahead and so plans less often. How
+    often each agent planned is not logged, so this is not measured.
+- **H1c (grid-distance start beats zero): holds in 2 of 3 testable comparisons.**
+  - Map 1: 3 vs 17 episodes; map 2: 11 vs 21.
+  - **Map 3 goes the other way:** the zero start recovers in 0 episodes, the grid start in 4.
+- **Untested in every new-shortcut scenario** (9 H1a and 3 H1c comparisons): no agent recovered,
+  because no agent ever sees the opened door.
+
+**Summary for the paper (H1).** A larger local search space helped LRTA\*-style learning recover
+from a blocked route: LSS-LRTA\* needed fewer episodes than LRTA\* in 8 of 9 comparisons, and fewer
+with no increase of k ever needing more. On the time side, mean time per decision rose from k = 1
+to k = 10 in every scenario, but not consistently beyond (it fell at least once in 5 of 6). The
+grid-distance start was better than the zero start on two maps and worse on the dead-end map.
+Both H1 rules were fixed after a first look at the data (above). Member 1's agents are
+deterministic, so every verdict rests on one distinct run per cell.
+
 ## Figures 1–3 (analysis/plots.py)
 Each figure is written as a PNG next to the CSV of exactly the numbers drawn in it (its table
 view). Reruns give byte-identical PNGs and CSVs.
 
-**Conventions, the same in every figure:**
-- One fixed colour per agent, in config order: plain ADP blue, door-memory ADP orange, recency
-  ADP aqua, Q-learning yellow. The palette is the dataviz reference palette; its validator passes
-  colour-vision separation (worst adjacent pair ΔE 11.8).
-- Aqua and yellow are below 3:1 contrast on white, so every figure has a legend and a CSV.
-- Means carry 95% t-CIs. The bar charts print **d = n_distinct** on every bar. Values cut off by
-  the 900-step limit are marked as lower bounds (hatched bars; an × on a line).
+**Conventions, the same in every figure** (12 agents since 2026-12-09):
+- **Colour:** one hue per family, a shade per agent (Member 1 blues, Member 2 oranges, Member 3
+  magentas). The base is darkest and dashed (details and measured separation in "Limitations and
+  open items").
+- **Other cues:** every agent has its own marker. Every figure has a legend or names on the axis,
+  and a CSV.
+- **Statistics:** means carry 95% t-CIs. Values cut off by the 900-step limit are marked as lower
+  bounds (hatched bars; an × on a line).
+- **Bar charts (figures 2–4):** horizontal. Agents run down the y-axis in config order, grouped by
+  family. **d = n_distinct**, and NR k/n where it applies, are printed in a column to the right of
+  each panel, one line per agent, so the labels can never overlap.
 
 **Figure 1, `fig1_change_window_main.png` (map 2, blocked route) and `fig1_change_window_all.png`
 (all six scenarios).**
 - What it shows: episode cost from 20 episodes before the change to Phase-2 episode 29, one line
   per agent (mean over the 10 seeds with the CI band), and the oracle as a dashed step.
+- The main figure has one panel per family (ADP versions vs Q-learning; LRTA\*/LSS-LRTA\* vs A\*
+  replanning; MCTS vs pure Monte Carlo) on a shared y-axis, so 12 lines never share one panel.
+  The all-scenarios version keeps all 12 lines per panel (appendix).
 - Log y-axis only when the drawn costs span more than 10× (the blocked routes, about 12 to 900).
   The new-shortcut panels are linear from 0.
 - A panel where all agents' means coincide says "all agents identical: lines overlap" (the three
   new-shortcut panels), so a single visible line is not mistaken for missing agents.
 - The CI bands are mostly invisible because the seeds give near-identical runs (n_distinct in
   the CSV).
-- Main figure, as drawn: after the change plain ADP times out in Phase-2 episodes 0–4, then
-  follows the new route at oracle cost. Door-memory and recency ADP spike in episode 0 and are at
-  oracle cost by episodes 2 and 1. Q-learning stays well above the oracle for about 25 episodes.
+- Main figure, as drawn:
+  - **ADP panel:** after the change plain ADP times out in Phase-2 episodes 0–4, then follows the
+    new route at oracle cost. Door-memory and recency ADP spike in episode 0 and are at oracle
+    cost by episodes 2 and 1. Q-learning stays well above the oracle for about 25 episodes.
+  - **Member 1 panel:** A\* replanning and LSS-LRTA\* k = 100 are at the oracle from episode 1.
+    LRTA\* (both starts) takes 11 and 21 episodes.
+  - **Member 2 panel:** MCTS and pure Monte Carlo coincide ("all agents identical").
 
 **Figure 2, `fig2_relative_excess.png`.** Phase-2 relative excess (excess / (oracle cost after
-the change × 100 episodes)), grouped by map, one panel per test, shared y-axis. Plain ADP's
-blocked-route bars are hatched: some of its Phase-2 episodes timed out, so these are lower bounds.
+the change × 100 episodes)), one panel per scenario (rows = test, columns = map), the same x-axis
+in every panel. Plain ADP's blocked-route bars are hatched: some of its Phase-2 episodes timed
+out, so these are lower bounds.
 
 **Figure 3, `fig3_first_episode_cost.png`.** Cost of the first episode after the change, with the
-oracle cost after the change as a dashed line per map. The two panels have their own y-axes: the
-blocked-route costs reach about 900, while the new-shortcut costs are 18–22. Plain ADP's
-blocked-route bars are hatched, because that episode timed out in all 30 runs.
+oracle cost after the change as a dashed line, one panel per scenario. Each panel has its own
+x-axis: the blocked-route costs reach about 900, while the new-shortcut costs are 18–22. Plain
+ADP's blocked-route bars are hatched, because that episode timed out in all 30 runs.
 
 Change made while building the figures:
 - **`mean_ci`: the mean of identical values is now that value itself** (step 3's version set
@@ -377,7 +742,9 @@ Change made while building the figures:
 - **The loader keeps per-episode success in the change window** (`window_success`), so figure 1
   can mark timeouts.
 
-Tests: `tests/test_analysis_plots.py`. They check the fixed colours, the 8-agent cap, the change
+Tests: `tests/test_analysis_plots.py` and `tests/test_analysis_palette.py`. They check the family
+shades and the caps (no invented colour), the measured colour separation, that no two d-labels
+overlap, the change
 window means and timeout counts, the refusal of differing oracle costs across seeds, the bar
 data's lower-bound and distinct counts, and that every figure file is written.
 
@@ -385,18 +752,21 @@ data's lower-bound and distinct counts, and that every figure file is written.
 
 **Figure 4, `fig4_recovery.png` + `table_recovery.csv`.** Recovery at θ = 10%:
 (b) episodes until 5 consecutive episodes are within 10% of the oracle (top row), and (a) steps
-until the final near-optimal stretch (bottom row). Columns are the tests; the y-axis is shared
-within a row.
-- Bars are the mean over the **recovered** seeds, with t-CI and d = distinct runs.
+until the final near-optimal stretch (bottom two rows), each for both tests. Columns are the
+maps; the x-axis is shared within a measure.
+- Bars are the mean over the **recovered** seeds, with t-CI. The column on the right gives the
+  mean, d = distinct runs and NR k/n.
 - **"Not recovered" is never drawn as a number.** A seed that never recovered within the 100
-  Phase-2 episodes gets a grey hatched bar up to the top of the axis, labelled "NR k/n ↑"; the
-  legend says the bar height is not a value.
+  Phase-2 episodes gets a grey hatched bar to the end of the axis, labelled "NR k/n →"; the
+  legend says the bar length is not a value.
   - For (b), not recovered means the true value is above 95: recovery k needs episodes k … k+4
     inside the 100 episodes, so k ≤ 95. The table writes this in `censored_above`.
   - `table_recovery.csv` has all three thresholds (5, 10, 20%) for both measures.
 - As drawn: on the blocked route, recency ADP needs the fewest steps on every map (116 / 138 /
   178), then door-memory ADP (388 / 566 / 479). Plain ADP needs 1819 / 4500 / 1837 and
-  Q-learning 676 / 3592 / 2572. Every new-shortcut cell is NR 10/10.
+  Q-learning 676 / 3592 / 2572. Every new-shortcut cell is NR 10/10, for all 12 agents.
+- The map-based agents need the fewest steps: A\* replanning, LSS-LRTA\* k = 100, MCTS and pure
+  Monte Carlo 4 / 13 / 0. LRTA\* with the grid start needs 66 / 881 / 578.
 - **Recovery (a) ranks plain ADP differently from (b).** On map 1, plain ADP's (b) of 3
   episodes beats door-memory's 4, yet its (a) of 1819 steps is about 4.7× door-memory's 388.
   Plain ADP's few bad episodes are very long (timeouts at 900 steps).
@@ -419,7 +789,23 @@ within a row.
 | door-memory ADP | 1237 (1098–1376) | 0.55 (−0.20–1.31) |
 | recency ADP | 814 (678–951) | 0.48 (−0.33–1.28) |
 | Q-learning | 3600 (2562–4638) | 0.77 (0.09–1.46) |
+| A\* replanning | 367 (290–444) | 0.46 (−0.36–1.28) |
+| LRTA\* (grid distance) | 633 (370–896) | 0.51 (−0.28–1.29) |
+| LRTA\* (zero start) | 1590 (1340–1840) | 0.50 (−0.29–1.29) |
+| LSS-LRTA\* k = 10 | 383 (286–481) | 0.46 (−0.35–1.28) |
+| LSS-LRTA\* k = 30 | 382 (284–480) | 0.46 (−0.36–1.28) |
+| LSS-LRTA\* k = 100 | 367 (290–444) | 0.46 (−0.36–1.28) |
+| MCTS | 367 (290–444) | 0.46 (−0.36–1.28) |
+| pure Monte Carlo | 367 (290–444) | 0.46 (−0.36–1.28) |
 
+- **With 12 agents** (2026-12-09):
+  - The agents given the map level off in Phase 1 after the fewest steps: 367 for A\* replanning,
+    LSS-LRTA\* k = 100, MCTS and pure Monte Carlo, the same value for all four.
+  - LRTA\* with the zero start needs the most among them (1590).
+  - Several agents sit on the same point, so the figure has no labels next to the markers; the
+    legend names each marker.
+  - The Phase-2 axis cannot rank them: every agent's interval over the scenarios spans about
+    −0.36 to 1.3.
 - **What it supports:** the model-based agents (ADP) level off after fewer environment steps
   than model-free Q-learning: 4.4× fewer for plain and recency ADP, 2.9× for door-memory ADP.
   That gap is clear, and the intervals do not overlap.
@@ -434,8 +820,9 @@ within a row.
 computation time per step (`total_step_time` = time in the agent's `act()` + `observe()`; MCTS
 plans in `act()`, ADP in `observe()`, so both are counted). Log scale, one panel per scenario.
 - **Why the timing runs:** detailed logging writes every step to disk during the run and adds
-  about 15% wall time. `results/core_eval_timing` holds the same 240 runs with per-step logging
+  about 15% wall time. `results/core_eval_timing` holds the same 720 runs with per-step logging
   off, and they behaved identically (see the consistency check below).
+- The tick labels name the agents (short names); the legend explains only the four statistics.
 - **What a timing run keeps** is not every step's time, only per run the number of Phase-2 steps
   nᵢ and that run's mean, median, 95th percentile and max. Over the 10 seeds of one agent and
   scenario:
@@ -454,7 +841,21 @@ plans in `act()`, ADP in `observe()`, so both are counted). Log scale, one panel
 | door-memory ADP | 13–15 µs (12–17) | 7.8–31 ms | 37–155 ms | 1.99 s |
 | recency ADP | 13–15 µs (12–18) | 3.3–18 ms | 16–83 ms | 0.98 s |
 | Q-learning | 4.4–6.3 µs (3.4–27) | 5.1–9.8 µs | 5.4–9.7 µs | 15 ms |
+| A\* replanning | 1.0–1.2 µs (0.9–1.6) | 5.5–7.6 µs | 1.9–83 µs | 0.82 ms |
+| LRTA\* (grid distance) | 4.0–4.9 µs (3.5–5.5) | 4.2–5.5 µs | 5.1–7.9 µs | 0.53 ms |
+| LRTA\* (zero start) | 3.2–3.9 µs (3.0–5.6) | 3.5–4.4 µs | 4.3–5.5 µs | 0.56 ms |
+| LSS-LRTA\* k = 10 | 1.1–1.3 µs (0.9–1.9) | 9.1–14 µs | 72–88 µs | 0.43 ms |
+| LSS-LRTA\* k = 30 | 1.0–1.3 µs (0.9–4.7) | 8.7–16 µs | 2.9–200 µs | 1.4 ms |
+| LSS-LRTA\* k = 100 | 0.95–1.2 µs (0.9–1.8) | 7.7–16 µs | 1.4–240 µs | 1.2 ms |
+| MCTS | 16–36 ms (13–37) | 17–41 ms | 38–96 ms | 1.01 s |
+| pure Monte Carlo | 17–40 ms (14–42) | 17–42 ms | 32–95 ms | 0.72 s |
 
+(The first four rows are from the 4-agent build and unchanged: their rows are byte-identical.
+Rows 5–12 added 2026-12-09 from the 12-agent rebuild; same timing machine for every agent, see
+`member2_notes.md` and `member1_notes.md`.)
+- **MCTS and pure Monte Carlo are the slowest per step,** with median and mean close together:
+  every step runs 1000 simulations. A\* replanning and LSS-LRTA\* have a median of about 1 µs
+  (most steps follow a planned path) and a mean 5–15× higher (the planning steps).
 - **For ADP the mean is 220–3000× the median** (per scenario: plain 241–3000, door-memory
   571–2107, recency 224–1339; Q-learning 1–2). Most steps only look up the policy (about
   13 µs); a few steps rerun value iteration on the learned model, and those dominate the total.
@@ -501,16 +902,29 @@ can never be built from runs that behaved differently.
   - each run's `episodes.csv`, row by row: all columns except `step_time_sum` and
     `step_time_max` (costs, steps, success, doors, oracle, excess, blocked moves);
   - each run's `settings.json`: all keys except `experiment`, `git` and `detailed_logging`, which
-    name the run rather than describe its behaviour. The seeds, τ, agent parameters and
-    environment are therefore compared.
-- **Result** (`timing_consistency.csv`, `timing_differences.csv`):
+    name the run rather than describe its behaviour, and (since 2026-12-09) `environment`. The
+    seeds, τ and agent parameters are therefore compared.
+- **`environment` (where the run was made) is counted, not treated as an error** (2026-12-09).
+  - It holds the OS, Python and NumPy versions. The 12-agent rebuild stopped on 100 differences,
+    all in this one field: the MCTS / pure MC detailed runs were made on macOS, their timing runs
+    on Windows (same Python 3.14.7 and NumPy 2.5.4; `member2_notes.md` had already recorded
+    this).
+  - The machine cannot change a run without also changing the compared summary, segment and
+    episode values, and those match exactly.
+  - So the check now counts these differences in their own row of `timing_consistency.csv`
+    ("100 (not an error)") and lists the platforms of each side, instead of stopping.
+  - Any other `settings.json` difference still stops the build (test:
+    `test_any_other_settings_difference_still_stops_the_build`).
+- **Result** (`timing_consistency.csv`, `timing_differences.csv`). Before 2026-12-09 the check
+  covered 240 runs (the 4 ADP / Q-learning agents) and found 0 differences; the 12-agent rebuild:
 
 | File | Compared | Columns | Differences |
 |---|---|---|---|
-| summary.csv | 240 runs | 65 | 0 |
-| segments.csv | 240 segments | 30 | 0 |
-| episodes.csv | 74,808 episodes | 11 | 0 |
-| settings.json | 240 runs | all but 3 metadata keys | 0 |
+| summary.csv | 720 runs | 105 | 0 |
+| segments.csv | 720 segments | 30 | 0 |
+| episodes.csv | 224,424 episodes | 11 | 0 |
+| settings.json | 720 runs | all but 3 metadata keys and `environment` | 0 |
+| settings.json `environment` | 720 runs | platform, Python, NumPy | 100 (not an error: macOS vs Windows) |
 
   So episode costs, steps, success, recovery metrics (both kinds at 5/10/20%), blocked moves,
   first-episode values and Phase-1 levelling are identical in every run. Only measured times
@@ -528,6 +942,15 @@ can never be built from runs that behaved differently.
   `core_eval` results, then analysis steps 1–7 and the merge of PR #9) touch only `analysis/`,
   `tests/`, `paper/` and `results/` (`git diff --name-only d43e717 43e3157`). The identical results are therefore the
   expected outcome, not a coincidence.
+- **The 12-agent runs come from more commits** (`timing_consistency.csv`, 2026-12-09):
+  - detailed runs at 4ec4370, a186a8d (dirty), c9f16e4 and d43e717;
+  - timing runs at 15d8737, 43e3157, 4ec4370 and c9f16e4.
+
+  The paragraph above covers the ADP / Q-learning runs only. The teammates' runs are documented
+  in their notes: `member1_notes.md` (A\*, LRTA\*, LSS-LRTA\*) and `member2_notes.md`, "Provenance
+  of the MCTS / pure MC runs", which includes the a186a8d (dirty) detailed runs and their exact
+  reproduction from committed code. For every run, the exact match of all compared values is
+  itself the evidence that detailed and timing runs behaved the same.
 
 Tests: `tests/test_analysis_timing.py`, on small fake experiment folders. Folders that differ
 only in timing columns and metadata give 0 differences. A changed episode cost is reported with
@@ -535,32 +958,42 @@ its run, row and column, a changed recovery value in both runs, and a missing ru
 run.
 
 ### Figure captions (draft, for the paper)
-- **Figure 1.** Episode cost around a blocked route on map 2 (mean of 10 evaluation seeds, 95%
-  t-interval band; log scale). The dashed line is the oracle, the best route on the true map.
-  × marks episodes that hit the 900-step limit, whose cost is therefore a lower bound. Plain ADP
-  needs five timed-out episodes before it abandons the blocked route; door-memory and
-  recency-weighted ADP adapt within one or two episodes; Q-learning approaches the oracle only
-  after about 25 episodes.
-- **Figure 2.** Phase-2 excess cost relative to the oracle (mean, 95% t-interval; d = number of
-  distinct runs among the 10 seeds). Hatched: includes timed-out episodes (lower bound). In the
-  new-shortcut tests all agents are identical: none of them finds the shortcut.
-- **Figure 3.** Cost of the first episode after the change, with the oracle cost after the
-  change (dashed). Hatched: the episode hit the 900-step limit (lower bound).
+- **Figure 1.** Episode cost around a blocked route on map 2, one panel per algorithm family
+  (mean of 10 evaluation seeds, 95% t-interval band; log scale; dashed line = the family's base).
+  - The black dashed step is the oracle, the best route on the true map. × marks episodes that
+    hit the 900-step limit, whose cost is therefore a lower bound.
+  - A\* replanning, LSS-LRTA\* (k = 100), MCTS and pure Monte Carlo, which are given the map, are at
+    the oracle from the second episode.
+  - LRTA\* takes 11 (grid-distance start) and 21 (zero start) episodes.
+  - Among the learners, plain ADP needs five timed-out episodes before it abandons the blocked
+    route, door-memory and recency-weighted ADP adapt within one or two episodes, and Q-learning
+    approaches the oracle only after about 25.
+- **Figure 2.** Phase-2 excess cost relative to the oracle, per agent and scenario (mean, 95%
+  t-interval; d = number of distinct runs among the 10 seeds, right column). Hatched: includes
+  timed-out episodes (lower bound). In the new-shortcut tests all 12 agents are identical: none of
+  them finds the shortcut.
+- **Figure 3.** Cost of the first episode after the change, per agent and scenario, with the
+  oracle cost after the change (dashed). Hatched: the episode hit the 900-step limit (lower
+  bound).
 - **Figure 4.** Recovery at θ = 10%: (b) episodes until five consecutive episodes are within 10%
   of the oracle, and (a) environment steps until the final near-optimal stretch (mean over
-  recovered seeds, 95% t-interval). Grey hatched bars (NR): not recovered within 100 episodes in
-  all seeds; their height is not a value. No agent recovers after a new shortcut.
+  recovered seeds, 95% t-interval; right column: mean, d, NR k/n). Grey hatched bars (NR): not
+  recovered within 100 episodes; their length is not a value. No agent recovers after a new
+  shortcut.
 - **Figure 5.** Phase-1 learning cost against Phase-2 excess cost, one large marker per agent
-  (mean of six scenario means); small markers are single scenarios. The error bars are a 95%
-  t-interval over the six scenario means: they show how much the agent varies across the six
-  scenarios, not uncertainty from the seeds. The ADP versions level off after 2.9–4.4× fewer
-  environment steps than Q-learning. Their Phase-2 excess cannot be ranked at this level of
-  pooling (see the paired comparisons).
+  (mean of six scenario means); small markers are single scenarios.
+  - The error bars are a 95% t-interval over the six scenario means: they show how much the agent
+    varies across the six scenarios, not uncertainty from the seeds.
+  - The agents given the map level off after the fewest steps (367 for four of them), and the ADP
+    versions after 2.9–4.4× fewer steps than Q-learning.
+  - Phase-2 excess cannot be ranked at this level of pooling (see the paired comparisons).
 - **Figure 6.** Computation time per step after the change (time in the agent's act() and
-  observe(); log scale), measured in runs without per-step logging. ○ median and △ 95th
-  percentile: median over the 10 seeds of each run's value, bar = range across seeds; ◇ mean and
-  ▽ maximum over all steps of the 10 seeds. ADP's median step takes 12–15 µs, but value-iteration
-  reruns make its mean 220–3000× larger. Q-learning stays below 10 µs at the 95th percentile.
+  observe(); log scale), measured in runs without per-step logging.
+  - ○ median and △ 95th percentile: median over the 10 seeds of each run's value, bar = range
+    across seeds. ◇ mean and ▽ maximum: over all steps of the 10 seeds.
+  - MCTS and pure Monte Carlo take 16–42 ms per step (1000 simulations each).
+  - ADP's median step takes 12–15 µs, but value-iteration reruns make its mean 220–3000× larger.
+  - A\* replanning, LRTA\*, LSS-LRTA\* and Q-learning stay below 17 µs on average.
 - **Figure 6 (detailed runs, for comparison; appendix).** The same measurement in the runs with
   per-step logging, all steps of the 10 seeds pooled (box 25–75%, whiskers 5–95%, ◇ mean,
   • max). ADP's median and 95th-percentile step times were mostly 5–30% higher than in the
@@ -591,12 +1024,36 @@ bootstrap (10,000 resamples) intervals.
   the max and Q-learning's microsecond steps differ more. Read the latency to about one
   significant figure.
 - **Rules fixed after a first look:** the H3 edge-case rules and the H4 definition (see the
-  honesty statement). None of them affected a verdict.
+  honesty statement). None of them affected a verdict. The two H1 rules (≥ 8 of 10 seeds; the
+  pooled mean as "time per decision") were also fixed after a first look at the logged data
+  (section "Hypothesis H1").
 - **Figure 5 deviates from the plan:** its CI is over the 6 scenario means instead of the 60 runs
   (see figure 5).
-- **The oracle is the breadth-first-search stand-in** until `agents/astar.py` exists. It gives
-  the same optimal costs on these maps.
-- **Only the ADP versions and Q-learning are in `core_eval`.** LRTA\*, LSS-LRTA\*, A\* replanning
-  and MCTS are added by their owners. The analysis takes any agent in the config's agent list
-  (colours for up to 8). Two exceptions: `BASE_AGENT` for the paired comparisons, and H3/H4,
-  which name the ADP versions.
+- **The oracle is Jimil Patel's A\*** (`experiments/oracle.py` imports `agents/astar.py`); the
+  earlier breadth-first-search stand-in is gone. (Updated 2026-12-09.)
+- **All 12 agents are in `core_eval`** (since 2026-12-09). The analysis takes any agent in the
+  config's agent list (12 colours, see below). There are four exceptions:
+  - `BASE_AGENT` for the paired comparisons against plain ADP: `table_paired_vs_plain.csv` now
+    also lists the teammates' agents against plain ADP, which is a cross-method comparison, not a
+    base comparison;
+  - H3/H4, which name the ADP versions and use only the ADP family and Q-learning;
+  - H1, which names Member 1's labels (`lrta_manhattan`, `lrta_zero`, the `lss_lrta` entries);
+  - the label check (`check_registry_names`), since colours and families are read from the labels.
+- **Members 1 and 2 still need to confirm** their family definitions, display names and the H1
+  analysis (written by the analysis owner from their config entries).
+- **Equal computation is not compared.** MCTS takes milliseconds per step, LSS-LRTA\* microseconds,
+  and every agent gets the same episodes. The plan's equal-time comparison would need new runs.
+- **Done (2026-12-09): agent colours for 12 agents.** One hue per family (`analysis/plots.py`
+  `FAMILY_SHADES`): Member 1 blues, Member 2 oranges, Member 3 magentas. The family's base gets the
+  darkest shade and a dashed line, and the members get lighter shades in config order.
+  - Every agent has its own marker (12), every marker has a thin dark edge, and the lightest shades
+    get a thicker line and an outlined bar for printing.
+  - Measured with `analysis/palette_check.py` (OKLab ΔE, Machado 2009 colour-vision simulation):
+    closest pair inside a family ΔE 12.5 (Member 1), 29.9 (Member 2), 15.1 (Member 3); ≥ 11.0
+    under simulated protan/deutan/tritan.
+  - **Member 1's six shades stay below the usual ΔE 15**, so identity never rests on colour alone:
+    a marker per agent, a legend or axis names in every figure, and the CSV.
+  - Agents of no family use the old 8-slot `PALETTE`; more than 8 of them, or more than 12 agents,
+    is refused rather than given an invented colour.
+  - The dashboard uses neutral dark ink as its accent colour, so no slot is taken by the
+    interface.

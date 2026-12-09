@@ -33,20 +33,50 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import FuncFormatter, NullFormatter  # noqa: E402
 
+from analysis.families import FAMILIES  # noqa: E402
 from analysis.load import WINDOW_BEFORE  # noqa: E402
+from analysis.palette_check import grey_lightness  # noqa: E402
 from analysis.stats import ci_note, count_distinct, mean_ci  # noqa: E402
 from analysis.tables import group_runs, write_csv  # noqa: E402
 from analysis.timing import latency_rows  # noqa: E402
 
-# Categorical slots in fixed order (dataviz reference palette, light mode).
+# ---------- agent colours, markers, line styles and names ----------
+#
+# One hue per algorithm family (analysis/families.py), one shade per agent in it: the family's
+# base is the darkest shade, its members follow in config order, lighter each time. Shades step
+# in lightness (greyscale steps 23/38/52/65/78/90 for the 6 Member-1 agents), so they survive
+# greyscale printing and colour-vision deficiency. Measured (analysis/palette_check.py,
+# tests/test_analysis_palette.py): the closest pair inside a family is Delta E 12.5 for Member 1,
+# 29.9 for Member 2 and 15.1 for Member 3 (normal vision; >= 11 under simulated protan/deutan/
+# tritan). Member 1 is below the usual 15, so colour is never the only cue: every agent has its
+# own marker, each base is drawn dashed, and every figure has a legend and a CSV.
+FAMILY_SHADES = {
+    "member1": ["#061a40", "#123f8c", "#2266c8", "#4f8fe3", "#8bbaf0", "#c8e0fa"],   # blues
+    "member2": ["#7a3300", "#f07c1e"],                                              # oranges
+    "member3": ["#6e1a63", "#b2308c", "#e467b0", "#f7b6d9"],                        # magentas
+}
+# Agents outside every family (e.g. tuning runs): the categorical slots in fixed order
+# (dataviz reference palette, light mode). A 9th one is an error, never an invented colour.
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
+MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "h", "p", "<", ">"]   # one per agent (max 12)
+BASE_LINESTYLE, MEMBER_LINESTYLE = "--", "-"
 TEXT, TEXT_2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 DPI = 200
 
 AGENT_NAMES = {"adp_plain": "plain ADP", "adp_door_memory": "door-memory ADP",
                "adp_recency_0.95": "recency ADP (λ = 0.95)",
-               "qlearning_plain": "Q-learning (α = 1.0)"}
+               "qlearning_plain": "Q-learning (α = 1.0)",
+               "astar_replan": "A* replanning",
+               "lrta_manhattan": "LRTA* (grid distance)", "lrta_zero": "LRTA* (zero start)",
+               "lss_lrta_k10": "LSS-LRTA* (k = 10)", "lss_lrta_k30": "LSS-LRTA* (k = 30)",
+               "lss_lrta_k100": "LSS-LRTA* (k = 100)",
+               "mcts": "MCTS (UCT)", "pure_mc": "pure Monte Carlo"}
+# Short forms for crowded axes (tick labels); the legend always has the full name.
+SHORT_NAMES = {"adp_plain": "plain ADP", "adp_door_memory": "door-mem. ADP",
+               "adp_recency_0.95": "recency ADP", "qlearning_plain": "Q-learning",
+               "astar_replan": "A* replan", "lrta_manhattan": "LRTA* grid",
+               "lrta_zero": "LRTA* zero", "lss_lrta_k10": "LSS k=10", "lss_lrta_k30": "LSS k=30",
+               "lss_lrta_k100": "LSS k=100", "mcts": "MCTS", "pure_mc": "pure MC"}
 MAP_NAMES = {"map1_corridors": "Map 1 (corridors)", "map2_offices": "Map 2 (offices)",
              "map3_deadends": "Map 3 (dead ends)"}
 TEST_NAMES = {"blocked_route": "blocked route", "new_shortcut": "new shortcut"}
@@ -68,12 +98,137 @@ def _style():
     })
 
 
+def registry_name(label):
+    """The registry agent behind a config label, read from the label: the longest family agent or
+    base name that equals the label or starts it followed by "_" ("lss_lrta_k30" -> "lss_lrta",
+    "adp_recency_0.95" -> "adp_recency"). None for a label of no family. Every core_eval label
+    follows this pattern; make_figures checks it against the config (check_registry_names)."""
+    names = {n for f in FAMILIES for n in (*f.agents, f.base)}
+    found = [n for n in names if label == n or label.startswith(n + "_")]
+    return max(found, key=len) if found else None
+
+
+def family_of(label):
+    """(family key, is_base) of a label, or (None, False) if it is in no family."""
+    name = registry_name(label)
+    for f in FAMILIES:
+        if name == f.base:
+            return f.key, True
+        if name in f.agents:
+            return f.key, False
+    return None, False
+
+
+def check_registry_names(config):
+    """Raise if a config label would be coloured as the wrong registry agent."""
+    for a in config["agents"]:
+        label = a.get("label", a["agent"])
+        name = registry_name(label)
+        if name is not None and name != a["agent"]:
+            raise ValueError(f"label {label!r} reads as {name!r} but runs {a['agent']!r}: rename it "
+                             "or add its colour by hand")
+
+
 def agent_styles(agents):
-    """{label: (colour, marker, display name)} in config order. More than 8 agents: fold or
-    facet instead of inventing a ninth colour."""
-    if len(agents) > len(PALETTE):
-        raise ValueError(f"{len(agents)} agents, palette has {len(PALETTE)} slots")
-    return {a: (PALETTE[i], MARKERS[i], AGENT_NAMES.get(a, a)) for i, a in enumerate(agents)}
+    """{label: (colour, marker, display name)}, fixed by the full agent list in config order.
+
+    Colour: the family's shade (base darkest, then the members in config order); agents in no
+    family take the categorical PALETTE slots in order. Marker: by position in `agents`, unique.
+    Raises (never invents a colour) when there are more agents than markers, more agents of a family
+    than its shades, or more agents outside families than PALETTE slots; the dashboard then
+    colours only the selected agents."""
+    if len(agents) > len(MARKERS):
+        raise ValueError(f"{len(agents)} agents; at most {len(MARKERS)} can be shown "
+                         "with distinct markers")
+    # Shade 0 (darkest) is reserved for the base, even when the base is not in the list, so a
+    # member's shade does not depend on whether its base was run.
+    bases, members, outside = {}, {}, []
+    for a in agents:
+        key, is_base = family_of(a)
+        if key is None:
+            outside.append(a)
+        elif is_base:
+            bases.setdefault(key, []).append(a)
+        else:
+            members.setdefault(key, []).append(a)
+    colour = {}
+    for key in set(bases) | set(members):
+        shades = FAMILY_SHADES[key]
+        mine = members.get(key, [])
+        if len(bases.get(key, [])) > 1 or len(mine) > len(shades) - 1:
+            raise ValueError(f"family {key}: {len(mine)} members, {len(shades) - 1} shades")
+        colour.update(zip(bases.get(key, []), shades[:1]))
+        colour.update(zip(mine, shades[1:]))
+    if len(outside) > len(PALETTE):
+        raise ValueError(f"{len(outside)} agents outside the families; palette has "
+                         f"{len(PALETTE)} slots")
+    colour.update(zip(outside, PALETTE))
+    return {a: (colour[a], MARKERS[i], AGENT_NAMES.get(a, a)) for i, a in enumerate(agents)}
+
+
+def agent_linestyle(label):
+    """Dashed for a family's base version, solid otherwise (a second cue besides colour)."""
+    return BASE_LINESTYLE if family_of(label)[1] else MEMBER_LINESTYLE
+
+
+MARK_EVERY = 5     # line plots: the agent's marker on every 5th point (all points get cluttered)
+
+
+# Print safety without changing any colour: shades lighter than this (greyscale lightness, 0-100;
+# e.g. LSS-LRTA* k=100, recency ADP) get a thicker line and a thin dark outline on bars; every
+# marker has a thin dark edge so it stays visible on white paper or a washed-out projector.
+LIGHT_SHADE = 70
+LINE_WIDTH, LIGHT_LINE_WIDTH = 1.5, 2.3
+EDGE_COLOR, EDGE_WIDTH = TEXT, 0.6
+
+
+def is_light(color):
+    return grey_lightness(color) > LIGHT_SHADE
+
+
+def line_kw(label, marker, legend=False, color=None):
+    """Matplotlib keywords for an agent's line: its line style, width (thicker for a light shade
+    when `color` is given) and a sparse marker with a dark edge."""
+    kw = {"linestyle": agent_linestyle(label), "marker": marker, "markersize": 4.5,
+          "markeredgecolor": EDGE_COLOR, "markeredgewidth": EDGE_WIDTH}
+    if color is not None:
+        kw["linewidth"] = LIGHT_LINE_WIDTH if is_light(color) else LINE_WIDTH
+    if not legend:
+        kw["markevery"] = MARK_EVERY
+    return kw
+
+
+def bar_edge(color, hatch=False):
+    """(edgecolor, linewidth) of a bar: hatched or light shades get a thin dark outline."""
+    if hatch:
+        return TEXT, 0.4
+    return (EDGE_COLOR, EDGE_WIDTH) if is_light(color) else (SURFACE, 0)
+
+
+FAMILY_PANEL_TITLES = {"member1": "LRTA*, LSS-LRTA* vs A* replanning",
+                       "member2": "MCTS vs pure Monte Carlo",
+                       "member3": "ADP versions vs Q-learning"}
+
+
+def family_groups(agents):
+    """[(panel title, labels)] in order of first appearance; the base comes last in its panel.
+    Agents in no family share one last panel, "other agents"."""
+    groups, outside = {}, []
+    for a in agents:
+        key, is_base = family_of(a)
+        if key is None:
+            outside.append(a)
+        else:
+            groups.setdefault(key, [[], []])[1 if is_base else 0].append(a)
+    out = [(FAMILY_PANEL_TITLES.get(k, k), members + bases)
+           for k, (members, bases) in groups.items()]
+    if outside:
+        out.append(("other agents", outside))
+    return out
+
+
+def short_name(label):
+    return SHORT_NAMES.get(label, AGENT_NAMES.get(label, label))
 
 
 def scenario_title(scenario, runs_by_scenario):
@@ -128,14 +283,16 @@ def change_window_data(runs, agents, scenarios):
     return out
 
 
-def _draw_window(ax, rows, agents, styles, title):
+def _draw_window(ax, rows, agents, styles, title, use_log=None, ymax=None):
+    """One panel of figure 1. use_log / ymax: fixed by the caller when panels share the y-axis
+    (None: decided from this panel's own values)."""
     x = None
     means = {}
     for label in agents:
         mine = [r for r in rows if r["agent"] == label]
         if not mine:
             continue
-        color, _, name = styles[label]
+        color, marker, name = styles[label]
         x = np.array([r["episode_from_change"] for r in mine])
         mean = np.array([r["mean"] for r in mine], dtype=float)
         lo = np.array([r["ci_lo"] if r["ci_lo"] is not None else r["mean"] for r in mine],
@@ -144,7 +301,7 @@ def _draw_window(ax, rows, agents, styles, title):
                       dtype=float)
         means[label] = mean
         ax.fill_between(x, np.maximum(lo, 1e-3), hi, color=color, alpha=0.18, linewidth=0)
-        ax.plot(x, mean, color=color, label=name)
+        ax.plot(x, mean, color=color, label=name, **line_kw(label, marker, color=color))
         timed_out = np.array([r["n_timed_out"] > 0 for r in mine])
         if timed_out.any():
             ax.plot(x[timed_out], mean[timed_out], linestyle="none", marker="x",
@@ -155,13 +312,14 @@ def _draw_window(ax, rows, agents, styles, title):
     # Log scale only when the costs span more than LOG_SPAN x (blocked routes: 12 to ~900);
     # otherwise linear from 0. Ticks are plain numbers either way.
     values_all = np.concatenate([oracle] + list(means.values()))
-    use_log = np.nanmax(values_all) / np.nanmin(values_all) > LOG_SPAN
+    if use_log is None:
+        use_log = window_log_scale(values_all)
     if use_log:
         ax.set_yscale("log")
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         ax.yaxis.set_minor_formatter(NullFormatter())
     else:
-        ax.set_ylim(0, np.nanmax(values_all) * 1.15)
+        ax.set_ylim(0, (ymax or np.nanmax(values_all)) * 1.15)
     ax.set_xlim(x[0] - 0.5, x[-1] + 0.5)
     ax.set_title(title, loc="left")
     values = list(means.values())
@@ -171,12 +329,19 @@ def _draw_window(ax, rows, agents, styles, title):
     return use_log
 
 
+def window_log_scale(values):
+    """Log y-axis only when the costs span more than LOG_SPAN x (blocked routes: 12 to ~900)."""
+    values = np.asarray(values, dtype=float)
+    return bool(np.nanmax(values) / np.nanmin(values) > LOG_SPAN)
+
+
 def _cost_label(use_log):
     return "episode cost (log scale)" if use_log else "episode cost"
 
 
 def _window_legend(fig, agents, styles, any_timeout, **kw):
-    handles = [Line2D([], [], color=styles[a][0], label=styles[a][2]) for a in agents]
+    handles = [Line2D([], [], color=styles[a][0], label=styles[a][2],
+                      **line_kw(a, styles[a][1], legend=True, color=styles[a][0])) for a in agents]
     handles.append(Line2D([], [], color=TEXT, linestyle="--", linewidth=1.0,
                           label="oracle (best route on the true map)"))
     if any_timeout:
@@ -200,18 +365,38 @@ def fig1_change_window(runs, agents, scenarios, out):
     xlabel = "episodes from the door change (0 = first episode after it)"
 
     if MAIN_SCENARIO in scenarios:
+        # Small multiples: one panel per family (its members and its base), same y-axis, so 12
+        # lines never share one panel. Agents of no family get their own last panel.
         main = [r for r in rows if r["scenario"] == MAIN_SCENARIO]
-        fig, ax = plt.subplots(figsize=(7.0, 4.0))
-        use_log = _draw_window(ax, main, agents, styles, scenario_title(MAIN_SCENARIO, by_scen))
-        ax.text(-0.3, 0.02, " door change", transform=ax.get_xaxis_transform(), fontsize=8,
-                color=TEXT_2)
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel(_cost_label(use_log))
-        _window_legend(fig, agents, styles, any(r["n_timed_out"] for r in main),
-                       loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
-        fig.text(0.0, -0.17, "Mean over 10 evaluation seeds with 95% t-CI band. "
-                 "Distinct Phase-2 runs per agent: see fig1_change_window.csv.",
-                 fontsize=7, color=TEXT_2)
+        groups = family_groups(agents)
+        fig, axes = plt.subplots(1, len(groups), figsize=(3.4 * len(groups) + 0.6, 3.9),
+                                 sharey=True, squeeze=False, layout="constrained")
+        shared = [r["mean"] for r in main] + [r["oracle"] for r in main]
+        use_log = window_log_scale(shared)
+        for ax, (title, members) in zip(axes[0], groups):
+            _draw_window(ax, [r for r in main if r["agent"] in members], members, styles, title,
+                         use_log=use_log, ymax=float(np.nanmax(shared)))
+            ax.text(-0.3, 0.02, " change", transform=ax.get_xaxis_transform(), fontsize=7,
+                    color=TEXT_2)
+            ax.set_xlabel("episodes from the change")
+            ax.legend(handles=[Line2D([], [], color=styles[a][0], label=short_name(a),
+                                      **line_kw(a, styles[a][1], legend=True,
+                                                color=styles[a][0]))
+                               for a in members], loc="upper right", fontsize=7)
+        axes[0][0].set_ylabel(_cost_label(use_log))
+        fig.suptitle(f"{scenario_title(MAIN_SCENARIO, by_scen)}: episode cost around the door "
+                     "change (mean over 10 evaluation seeds, 95% t-CI band; 0 = first episode "
+                     "after it)", x=0.01, ha="left", fontsize=9)
+        extra = [Line2D([], [], color=TEXT, linestyle="--", linewidth=1.0,
+                        label="oracle (best route on the true map)"),
+                 Line2D([], [], color=TEXT_2, linestyle="--", label="family base (dashed)")]
+        if any(r["n_timed_out"] for r in main):
+            extra.append(Line2D([], [], color=TEXT, marker="x", linestyle="none", markersize=8,
+                                markeredgewidth=1.8,
+                                label="episode timed out (900 steps): cost is a lower bound"))
+        fig.legend(handles=extra, loc="outside lower left", ncol=3, fontsize=7,
+                   title="Distinct Phase-2 runs per agent: fig1_change_window.csv",
+                   title_fontsize=7)
         written.append(_save(fig, out / "fig1_change_window_main.png"))
 
     tests = list(dict.fromkeys(by_scen[s][0].test for s in scenarios))
@@ -256,58 +441,152 @@ def bar_data(runs, agents, scenarios, value, lower_bound):
     return rows
 
 
-def _draw_bars(ax, rows, agents, styles, maps, ref=None):
-    """Grouped bars: one group per map, one bar per agent; error bars = 95% t-CI."""
-    width = 0.8 / len(agents)
-    for j, label in enumerate(agents):
-        color, _, name = styles[label]
-        for i, m in enumerate(maps):
-            r = next((r for r in rows if r["map"] == m and r["agent"] == label), None)
-            if r is None:
+# ---------- horizontal bars (figures 2-4 and the dashboard's bar chart) ----------
+#
+# Agents run down the y-axis (config order, which keeps each family together, with a gap and a
+# thin line between families). The numbers that used to sit above vertical bars -- d = distinct
+# runs, the value, NR k/n -- are in a text column right of the panel, one line per agent row, so
+# they can never overlap each other or the bars.
+
+ROW_GAP = 0.6        # extra space between two families, in bar rows
+
+
+def hbar_positions(labels):
+    """y of each agent (0 at the top), with ROW_GAP extra rows where the family changes."""
+    ys, y, prev = [], 0.0, None
+    for i, a in enumerate(labels):
+        fam = family_of(a)[0]
+        if i and fam != prev:
+            y += ROW_GAP
+        ys.append(y)
+        y += 1.0
+        prev = fam
+    return ys
+
+
+def hbar_limit(items, log=False):
+    """Right end of the value axis: room past the largest interval end."""
+    ends = [it["hi"] if it.get("hi") is not None else it["mean"] for it in items
+            if it.get("mean") is not None]
+    if not ends:
+        return 1.0
+    return max(ends) * (3.0 if log else 1.08) or 1.0
+
+
+def draw_hbars(ax, items, xmax=None, log=False, show_names=True):
+    """One horizontal bar per item, top to bottom. Each item is a dict:
+        agent, name, color        who (the name goes on the y-axis if show_names)
+        mean                      the value, or None if no seed has one (NR only)
+        lo, hi                    the interval (None: no interval drawn)
+        lower_bound               True: hatched, the value is cut off by the step limit
+        nr                        True: some seeds never recovered -> grey hatched extension to
+                                  the axis end ("beyond the axis", not a value)
+        text                      the right-hand column, e.g. "d=3" or "12 · d=2 · NR 3/10"
+    On a log axis a bar's length depends on where the axis starts, so a dot is drawn instead.
+    Returns the y positions."""
+    ys = hbar_positions([it["agent"] for it in items])
+    xmax = xmax or hbar_limit(items, log)
+    floor = None
+    if log:
+        lows = [it["lo"] if it.get("lo") is not None else it["mean"] for it in items
+                if it.get("mean") is not None]
+        floor = min(lows) / 3 if lows else 1e-9
+    for y, it in zip(ys, items):
+        mean, color = it.get("mean"), it["color"]
+        if mean is not None:
+            if log:
+                ax.plot(mean, y, marker="o", markersize=7, color=color, markeredgecolor=TEXT,
+                        markeredgewidth=0.5, linestyle="none", zorder=3)
+            else:
+                hatch = LOWER_BOUND_HATCH if it.get("lower_bound") else None
+                edge, width = bar_edge(color, hatch is not None)
+                ax.barh(y, mean, 0.72, color=color, hatch=hatch, edgecolor=edge, linewidth=width)
+            if it.get("lo") is not None and it.get("hi") is not None:
+                ax.errorbar(mean, y, xerr=[[mean - it["lo"]], [it["hi"] - mean]],
+                            color=TEXT_2, linewidth=1.0, capsize=2, zorder=4)
+        if it.get("nr"):
+            start = mean if mean is not None else (floor if log else 0.0)
+            ax.barh(y, xmax - start, 0.72, left=start, color=NR_COLOR, hatch="xx",
+                    edgecolor=color, linewidth=1.0)
+        ax.annotate(it.get("text", ""), xy=(1.0, y), xycoords=("axes fraction", "data"),
+                    xytext=(4, 0), textcoords="offset points", ha="left", va="center",
+                    fontsize=6.5, color=TEXT_2, annotation_clip=False)
+    for prev, y, a, b in zip(ys, ys[1:], items, items[1:]):
+        if family_of(a["agent"])[0] != family_of(b["agent"])[0]:
+            ax.axhline((prev + y) / 2, color=GRID, linewidth=0.8)
+    ax.set_yticks(ys, [it["name"] for it in items] if show_names else [])
+    if not show_names:
+        ax.tick_params(axis="y", length=0)
+    ax.set_ylim(ys[-1] + 0.6 if ys else 0.6, -0.6)
+    ax.grid(axis="y", visible=False)
+    if log:
+        ax.set_xscale("log")
+        ax.set_xlim(floor, xmax)
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    else:
+        ax.set_xlim(0, xmax)
+    return ys
+
+
+def _bar_items(rows, agents, styles, text=lambda r: f"d={r['n_distinct']}"):
+    """draw_hbars items from bar_data rows (one scenario), in agent order."""
+    items = []
+    for label in agents:
+        r = next((r for r in rows if r["agent"] == label), None)
+        if r is None:
+            continue
+        items.append({"agent": label, "name": short_name(label), "color": styles[label][0],
+                      "mean": r["mean"], "lo": r["ci_lo"], "hi": r["ci_hi"],
+                      "lower_bound": bool(r.get("n_lower_bound")), "text": text(r)})
+    return items
+
+
+def _scenario_grid(rows, rows_per_panel):
+    """(fig, axes, tests, maps): rows = test, columns = map; height grows with the agents."""
+    tests = list(dict.fromkeys(r["test"] for r in rows))
+    maps = list(dict.fromkeys(r["map"] for r in rows))
+    fig, axes = plt.subplots(len(tests), len(maps),
+                             figsize=(3.3 * len(maps) + 1.2, (0.24 * rows_per_panel + 0.9) * len(tests)),
+                             squeeze=False, layout="constrained")
+    return fig, axes, tests, maps
+
+
+def _bar_figure(rows, agents, styles, xlabel, title, shared, ref=None, lower_label=""):
+    """Figures 2 and 3: one panel per scenario (rows = test, columns = map), horizontal bars.
+    shared: the same value axis in every panel. ref: {scenario: oracle cost} drawn dashed."""
+    fig, axes, tests, maps = _scenario_grid(rows, len(agents))
+    # Shared axis: the limit over EVERY scenario's rows (not one row per agent).
+    xmax = hbar_limit([{"mean": r["mean"], "hi": r["ci_hi"]} for r in rows]) if shared else None
+    if ref:
+        xmax = max(xmax or 0, *(v * 1.08 for v in ref.values())) if shared else None
+    for i, test in enumerate(tests):
+        for j, m in enumerate(maps):
+            ax = axes[i][j]
+            mine = [r for r in rows if r["test"] == test and r["map"] == m]
+            if not mine:
+                ax.set_visible(False)
                 continue
-            xpos = i - 0.4 + width * (j + 0.5)
-            hatch = LOWER_BOUND_HATCH if r["n_lower_bound"] else None
-            ax.bar(xpos, r["mean"], width * 0.9, color=color, hatch=hatch,
-                   edgecolor=SURFACE if hatch is None else TEXT, linewidth=0 if hatch is None else 0.4)
-            if r["ci_lo"] is not None:
-                ax.errorbar(xpos, r["mean"], yerr=[[r["mean"] - r["ci_lo"]], [r["ci_hi"] - r["mean"]]],
-                            color=TEXT_2, linewidth=1.0, capsize=2)
-            ax.annotate(f"d={r['n_distinct']}", (xpos, r["ci_hi"] if r["ci_hi"] is not None else r["mean"]),
-                        xytext=(0, 2), textcoords="offset points", ha="center", va="bottom",
-                        fontsize=6, color=TEXT_2)
-    if ref is not None:
-        for i, m in enumerate(maps):
-            if m in ref:
-                ax.hlines(ref[m], i - 0.42, i + 0.42, color=TEXT, linestyle="--", linewidth=1.0)
-    ax.set_xticks(range(len(maps)), [MAP_NAMES.get(m, m) for m in maps])
-    ax.grid(axis="x", visible=False)
-    ax.margins(y=0.12)
-
-
-def _bar_legend(fig, agents, styles, any_lower, lower_label, extra=(), **kw):
-    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
-    handles += list(extra)
-    if any_lower:
+            items = _bar_items(mine, agents, styles)
+            limit = xmax
+            if ref and mine[0]["scenario"] in ref and not shared:
+                limit = max(hbar_limit(items), ref[mine[0]["scenario"]] * 1.08)
+            draw_hbars(ax, items, xmax=limit, show_names=(j == 0))
+            if ref and mine[0]["scenario"] in ref:
+                ax.axvline(ref[mine[0]["scenario"]], color=TEXT, linestyle="--", linewidth=1.0)
+            ax.set_title(f"{MAP_NAMES.get(m, m)}, {TEST_NAMES.get(test, test)}", loc="left",
+                         fontsize=9)
+            if i == len(tests) - 1:
+                ax.set_xlabel(xlabel)
+    fig.suptitle(title, x=0.01, ha="left", fontsize=10)
+    handles = []
+    if ref:
+        handles.append(Line2D([], [], color=TEXT, linestyle="--", linewidth=1.0,
+                              label="oracle cost after the change"))
+    if any(r["n_lower_bound"] for r in rows):
         handles.append(Patch(facecolor=SURFACE, edgecolor=TEXT, hatch=LOWER_BOUND_HATCH,
                              label=lower_label))
-    fig.legend(handles=handles, **kw)
-
-
-def _bar_figure(rows, agents, styles, ylabel, title, sharey, ref_by_test=None):
-    tests = list(dict.fromkeys(r["test"] for r in rows))
-    fig, axes = plt.subplots(1, len(tests), figsize=(4.6 * len(tests), 3.6), sharey=sharey,
-                             squeeze=False)
-    for k, test in enumerate(tests):
-        mine = [r for r in rows if r["test"] == test]
-        maps = list(dict.fromkeys(r["map"] for r in mine))
-        ax = axes[0][k]
-        _draw_bars(ax, mine, agents, styles, maps,
-                   ref=(ref_by_test or {}).get(test))
-        ax.set_title(TEST_NAMES.get(test, test), loc="left")
-        if k == 0 or not sharey:
-            ax.set_ylabel(ylabel)
-    fig.suptitle(title, x=0.01, ha="left", fontsize=10)
-    fig.tight_layout()
+    if handles:
+        fig.legend(handles=handles, loc="outside lower left", ncol=2, fontsize=8)
     return fig
 
 
@@ -319,12 +598,10 @@ def fig2_relative_excess(runs, agents, scenarios, out):
                     lower_bound=lambda r: r.summary["phase2.success_rate"] < 1)
     csv_path = out / "fig2_relative_excess.csv"
     write_csv(csv_path, rows)
-    fig = _bar_figure(rows, agents, styles, "relative excess cost\n(Phase-2 excess / oracle cost)",
+    fig = _bar_figure(rows, agents, styles, "relative excess cost (Phase-2 excess / oracle cost)",
                       "Phase-2 relative excess cost (mean, 95% t-CI; d = distinct runs of 10)",
-                      sharey=True)
-    _bar_legend(fig, agents, styles, any(r["n_lower_bound"] for r in rows),
-                "some Phase-2 episodes timed out (900 steps): a lower bound",
-                loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3)
+                      shared=True,
+                      lower_label="some Phase-2 episodes timed out (900 steps): a lower bound")
     return [csv_path, _save(fig, out / "fig2_relative_excess.png")]
 
 
@@ -336,22 +613,18 @@ def fig3_first_episode_cost(runs, agents, scenarios, out):
                     value=lambda r: r.summary["first_phase2_episode.cost"],
                     lower_bound=lambda r: r.summary["first_phase2_episode.success"] is False)
     groups = group_runs(runs)
-    ref_by_test = {}
+    ref = {}
     for row in rows:
         r0 = groups[(row["scenario"], row["agent"])][0]
         oracle = r0.summary["first_phase2_episode.cost"] - r0.summary["first_phase2_episode.excess_cost"]
         row["oracle_after_change"] = oracle
-        ref_by_test.setdefault(row["test"], {})[row["map"]] = oracle
+        ref[row["scenario"]] = oracle
     csv_path = out / "fig3_first_episode_cost.csv"
     write_csv(csv_path, rows)
     fig = _bar_figure(rows, agents, styles, "cost of the first episode after the change",
                       "First Phase-2 episode cost (mean, 95% t-CI; d = distinct runs of 10)",
-                      sharey=False, ref_by_test=ref_by_test)
-    oracle_handle = Line2D([], [], color=TEXT, linestyle="--", linewidth=1.0,
-                           label="oracle cost after the change")
-    _bar_legend(fig, agents, styles, any(r["n_lower_bound"] for r in rows),
-                "first episode timed out (900 steps): a lower bound", extra=[oracle_handle],
-                loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3)
+                      shared=False, ref=ref,
+                      lower_label="first episode timed out (900 steps): a lower bound")
     return [csv_path, _save(fig, out / "fig3_first_episode_cost.png")]
 
 
@@ -393,39 +666,27 @@ def recovery_data(runs, agents, scenarios, thetas=("0.05", "0.10", "0.20")):
     return rows
 
 
-def _draw_recovery(ax, rows, agents, styles, maps):
-    """Bars of recovered seeds' means; seeds that never recovered get a grey hatched bar up to the
-    top of the axis, labelled "NR k/n" -- it is not a value, only "more than the segment"."""
-    width = 0.8 / len(agents)
-    top = ax.get_ylim()[1]
-    for j, label in enumerate(agents):
-        color = styles[label][0]
-        for i, m in enumerate(maps):
-            r = next((r for r in rows if r["map"] == m and r["agent"] == label), None)
-            if r is None:
-                continue
-            xpos = i - 0.4 + width * (j + 0.5)
-            if r["n_recovered"]:
-                ax.bar(xpos, r["mean"], width * 0.9, color=color, edgecolor=SURFACE, linewidth=0)
-                if r["ci_lo"] is not None:
-                    ax.errorbar(xpos, r["mean"], yerr=[[r["mean"] - r["ci_lo"]],
-                                                       [r["ci_hi"] - r["mean"]]],
-                                color=TEXT_2, linewidth=1.0, capsize=2)
-                ax.annotate(f"{r['mean']:.0f}\nd={r['n_distinct']}",
-                            (xpos, r["ci_hi"] if r["ci_hi"] is not None else r["mean"]),
-                            xytext=(0, 2), textcoords="offset points", ha="center",
-                            va="bottom", fontsize=6, color=TEXT_2)
-            if r["n_not_recovered"]:
-                base = r["mean"] if r["n_recovered"] else 0.0
-                ax.bar(xpos, top - base, width * 0.9, bottom=base, color=NR_COLOR,
-                       hatch="xx", edgecolor=color, linewidth=1.2)
-                ax.text(xpos, top * 0.5, f"NR {r['n_not_recovered']}/{r['n_seeds']} ↑",
-                        rotation=90, ha="center", va="center", fontsize=7, color=TEXT,
-                        bbox={"boxstyle": "round,pad=0.15", "facecolor": SURFACE,
-                              "edgecolor": "none"})
-    ax.set_xticks(range(len(maps)), [MAP_NAMES.get(m, m) for m in maps])
-    ax.grid(axis="x", visible=False)
-    ax.set_ylim(0, top)
+def recovery_text(r):
+    """Right-hand column of figure 4: mean over recovered seeds, d, and NR k/n if any."""
+    parts = []
+    if r["n_recovered"]:
+        parts += [f"{r['mean']:.0f}", f"d={r['n_distinct']}"]
+    if r["n_not_recovered"]:
+        parts.append(f"NR {r['n_not_recovered']}/{r['n_seeds']} →")
+    return " · ".join(parts)
+
+
+def _recovery_items(rows, agents, styles):
+    items = []
+    for label in agents:
+        r = next((r for r in rows if r["agent"] == label), None)
+        if r is None:
+            continue
+        items.append({"agent": label, "name": short_name(label), "color": styles[label][0],
+                      "mean": r["mean"] if r["n_recovered"] else None,
+                      "lo": r["ci_lo"], "hi": r["ci_hi"], "nr": r["n_not_recovered"] > 0,
+                      "text": recovery_text(r)})
+    return items
 
 
 def fig4_recovery(runs, agents, scenarios, out):
@@ -437,32 +698,34 @@ def fig4_recovery(runs, agents, scenarios, out):
     write_csv(csv_path, rows)
     main = [r for r in rows if r["theta"] == RECOVERY_THETA]
     tests = list(dict.fromkeys(r["test"] for r in main))
-    measures = [("episodes", "(b) episodes until 5 in a row\nwithin 10% of the oracle"),
-                ("steps", "(a) steps until the final\nnear-optimal stretch")]
-    fig, axes = plt.subplots(len(measures), len(tests), figsize=(4.6 * len(tests), 6.4),
-                             squeeze=False)
-    for i, (kind, ylabel) in enumerate(measures):
+    maps = list(dict.fromkeys(r["map"] for r in main))
+    measures = [("episodes", "(b) episodes until 5 in a row within 10% of the oracle"),
+                ("steps", "(a) steps until the final near-optimal stretch")]
+    panel_rows = [(kind, label, test) for kind, label in measures for test in tests]
+    fig, axes = plt.subplots(len(panel_rows), len(maps),
+                             figsize=(3.3 * len(maps) + 1.2, (0.24 * len(agents) + 0.9) * len(panel_rows)),
+                             squeeze=False, layout="constrained")
+    for i, (kind, xlabel, test) in enumerate(panel_rows):
         mine = [r for r in main if r["measure"] == kind]
-        recovered = [r["ci_hi"] if r["ci_hi"] is not None else r["mean"]
-                     for r in mine if r["n_recovered"]]
-        top = (max(recovered) if recovered else 1.0) * 1.25
-        for k, test in enumerate(tests):
-            cell = [r for r in mine if r["test"] == test]
-            maps = list(dict.fromkeys(r["map"] for r in cell))
-            ax = axes[i][k]
-            ax.set_ylim(0, top)                         # same scale across tests within a row
-            _draw_recovery(ax, cell, agents, styles, maps)
-            ax.set_ylabel(ylabel)
-            if i == 0:
-                ax.set_title(TEST_NAMES.get(test, test), loc="left")
+        # One axis per measure, over EVERY scenario's recovered rows.
+        xmax = hbar_limit([{"mean": r["mean"], "hi": r["ci_hi"]} for r in mine if r["n_recovered"]])
+        for j, m in enumerate(maps):
+            cell = [r for r in mine if r["test"] == test and r["map"] == m]
+            ax = axes[i][j]
+            if not cell:
+                ax.set_visible(False)
+                continue
+            draw_hbars(ax, _recovery_items(cell, agents, styles), xmax=xmax, show_names=(j == 0))
+            ax.set_title(f"{MAP_NAMES.get(m, m)}, {TEST_NAMES.get(test, test)}", loc="left",
+                         fontsize=9)
+            ax.set_xlabel(xlabel, fontsize=8)
     fig.suptitle("Recovery after the change at θ = 10% (mean over recovered seeds, 95% t-CI; "
                  "d = distinct runs)", x=0.01, ha="left", fontsize=10)
-    fig.tight_layout()
-    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
-    handles.append(Patch(facecolor=NR_COLOR, hatch="xx", edgecolor=TEXT,
-                         label="NR k/n ↑: not recovered within the 100 Phase-2 episodes in k of n "
-                               "seeds; true value is beyond the axis (bar height is not a value)"))
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
+    fig.legend(handles=[Patch(facecolor=NR_COLOR, hatch="xx", edgecolor=TEXT,
+                              label="NR k/n →: not recovered within the 100 Phase-2 episodes in "
+                                    "k of n seeds; the value is beyond the axis (bar length is "
+                                    "not a value)")],
+               loc="outside lower left", fontsize=8)
     return [csv_path, _save(fig, out / "fig4_recovery.png")]
 
 
@@ -520,9 +783,6 @@ def fig5_tradeoff(runs, agents, scenarios, out):
     csv_path = out / "fig5_tradeoff.csv"
     write_csv(csv_path, rows)
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    pooled_x = {r["agent"]: r["phase1_steps_to_level_mean"] for r in rows if r["scope"] == "all"}
-    x_span = max(pooled_x.values()) or 1.0
-    labelled_right = []      # x positions whose label is already on the right
     for label in agents:
         color, marker, name = styles[label]
         mine = [r for r in rows if r["agent"] == label]
@@ -531,33 +791,28 @@ def fig5_tradeoff(runs, agents, scenarios, out):
         pooled = mine[0]
         for r in mine[1:]:
             ax.plot(r["phase1_steps_to_level_mean"], r["rel_excess_mean"], marker=marker,
-                    markersize=5, color=color, alpha=0.35, linestyle="none")
+                    markersize=5, color=color, alpha=0.35, linestyle="none",
+                    markeredgecolor=EDGE_COLOR, markeredgewidth=0.4)
         xerr = ([[pooled["phase1_steps_to_level_mean"] - pooled["phase1_ci_lo"]],
                  [pooled["phase1_ci_hi"] - pooled["phase1_steps_to_level_mean"]]])
         yerr = ([[pooled["rel_excess_mean"] - pooled["rel_excess_ci_lo"]],
                  [pooled["rel_excess_ci_hi"] - pooled["rel_excess_mean"]]])
         ax.errorbar(pooled["phase1_steps_to_level_mean"], pooled["rel_excess_mean"],
                     xerr=xerr, yerr=yerr, marker=marker, markersize=9, color=color,
-                    markeredgecolor=SURFACE, markeredgewidth=1.5, linestyle="none",
+                    markeredgecolor=EDGE_COLOR, markeredgewidth=0.8, linestyle="none",
                     elinewidth=1.0, capsize=2, label=name, zorder=3)
-        suffix = " (≥: lower bound)" if pooled["rel_excess_lower_bound"] else ""
-        px = pooled["phase1_steps_to_level_mean"]
-        # Two agents at (almost) the same x: the second one's label goes below-right of its
-        # marker instead of above-right, so the two labels do not overlap.
-        clash = any(abs(px - x) < 0.05 * x_span for x in labelled_right)
-        ax.annotate(name + suffix, (px, pooled["rel_excess_mean"]),
-                    xytext=(8, -6) if clash else (8, 6), textcoords="offset points",
-                    ha="left", va="top" if clash else "bottom", fontsize=8, color=TEXT)
-        if not clash:
-            labelled_right.append(px)
     ax.set_xlabel("Phase-1 learning cost: environment steps until levelled off")
     ax.set_ylabel("Phase-2 relative excess cost")
     ax.set_title("Learning cost before the change vs excess cost after it", loc="left")
     ax.set_xlim(left=0)
     ax.axhline(0, color=TEXT_2, linewidth=0.8)   # no clamp at 0: a CI may reach below it
+    # 12 agents: no per-point labels (several sit at the same x); the legend names each marker,
+    # outside the plot so it never covers a point. "≥" marks a lower bound (timed-out episodes).
+    lower = {r["agent"] for r in rows if r["scope"] == "all" and r["rel_excess_lower_bound"]}
     handles = [Line2D([], [], marker=styles[a][1], color=styles[a][0], linestyle="none",
-                      markersize=8, label=styles[a][2]) for a in agents]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.55, 0.97), ncol=2)
+                      markeredgecolor=EDGE_COLOR, markeredgewidth=0.8, markersize=8, label=styles[a][2] + (" (≥: lower bound)" if a in lower else ""))
+               for a in agents]
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7)
     fig.text(0.0, -0.04, "Large markers: mean of the 6 scenario means (= mean of all 60 runs), "
              "with a 95% t-CI over the 6 scenario means (df = 5): variation across scenarios, "
              "not seed uncertainty.\nSmall faint markers: per-scenario means over 10 seeds. Plain "
@@ -640,22 +895,24 @@ def fig6_latency(timing_runs, agents, scenarios, out):
                         markeredgecolor=TEXT, markeredgewidth=0.5, linestyle="none")
         ax.set_yscale("log")
         ax.set_xticks(range(1, len(present) + 1),
-                      [styles[r["agent"]][2].split(" (")[0] for r in present],
+                      [short_name(r["agent"]) for r in present],
                       rotation=30, ha="right")
         ax.set_xlim(0.5, len(present) + 0.5)
         ax.grid(axis="x", visible=False)
         ax.set_title(scenario_title(s, by_scen), loc="left", fontsize=9)
     fig.tight_layout()
-    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
-    handles += [Line2D([], [], marker=m, color=TEXT_2, markeredgecolor=TEXT, linestyle="none",
-                       label=text) for _, m, text, _ in LATENCY_MARKERS]
+    # The tick labels name the agents (colour = family shade), so the legend explains only the
+    # statistics; the note is the legend's title, so the two can never overlap.
+    handles = [Line2D([], [], marker=m, color=TEXT_2, markeredgecolor=TEXT, linestyle="none",
+                      label=text) for _, m, text, _ in LATENCY_MARKERS]
     handles.append(Line2D([], [], color=TEXT_2, label="vertical bar: range over the 10 seeds"))
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2)
-    fig.text(0.0, -0.20, "Phase-2 time in the agent's act() + observe() per step, from the "
-             "--timing runs (results/core_eval_timing: same runs, no per-step logging). Timing runs "
-             "keep per-run statistics only,\nso the median and 95th percentile are medians over "
-             "the seeds of each run's value, not percentiles of all steps pooled; mean and max are "
-             "exact over all steps.", fontsize=7, color=TEXT_2, va="top")
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2,
+               title_fontsize=7,
+               title="Phase-2 time in the agent's act() + observe() per step, from the --timing "
+                     "runs (results/core_eval_timing: same runs, no per-step logging).\nTiming runs "
+                     "keep per-run statistics only, so the median and 95th percentile are medians "
+                     "over the seeds of each run's value,\nnot percentiles of all steps pooled; "
+                     "mean and max are exact over all steps.")
     return [csv_path, _save(fig, out / "fig6_latency.png")]
 
 
@@ -686,28 +943,27 @@ def fig6_latency_detailed(runs, agents, scenarios, out):
                         whiskerprops={"color": TEXT_2}, capprops={"color": TEXT_2})
         for patch, a in zip(bp["boxes"], present):
             patch.set_facecolor(styles[a][0])
-            patch.set_edgecolor(styles[a][0])
+            patch.set_edgecolor(EDGE_COLOR if is_light(styles[a][0]) else styles[a][0])
         for i, (d, a) in enumerate(zip(data, present), start=1):
             ax.plot(i, d.mean(), marker="D", markersize=5, color=TEXT, markerfacecolor=SURFACE,
                     linestyle="none")
             ax.plot(i, d.max(), marker="o", markersize=3, color=TEXT_2, linestyle="none")
         ax.set_yscale("log")
-        ax.set_xticks(range(1, len(present) + 1), [styles[a][2].split(" (")[0] for a in present],
+        ax.set_xticks(range(1, len(present) + 1), [short_name(a) for a in present],
                       rotation=30, ha="right")
         ax.grid(axis="x", visible=False)
         ax.set_title(scenario_title(s, by_scen), loc="left", fontsize=9)
     for row in axes:
         row[0].set_ylabel("seconds per step (log scale)")
     fig.tight_layout()
-    handles = [Patch(color=styles[a][0], label=styles[a][2]) for a in agents]
-    handles += [Line2D([], [], marker="D", color=TEXT, markerfacecolor=SURFACE, linestyle="none",
-                       label="mean"),
-                Line2D([], [], marker="o", markersize=3, color=TEXT_2, linestyle="none",
-                       label="max"),
-                Line2D([], [], color=TEXT_2, label="box 25–75%, line median, whiskers 5–95%")]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4)
-    fig.text(0.0, -0.09, "Phase-2 time in the agent's act() + observe() per step, all seeds "
-             "pooled. Measured in the detailed-logging runs (step logs written during the run), "
-             "for comparison with figure 6, which uses the --timing runs.",
-             fontsize=7, color=TEXT_2)
+    handles = [Line2D([], [], marker="D", color=TEXT, markerfacecolor=SURFACE, linestyle="none",
+                      label="mean"),
+               Line2D([], [], marker="o", markersize=3, color=TEXT_2, linestyle="none",
+                      label="max"),
+               Line2D([], [], color=TEXT_2, label="box 25–75%, line median, whiskers 5–95%")]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3,
+               title_fontsize=7,
+               title="Phase-2 time in the agent's act() + observe() per step, all seeds pooled. "
+                     "Measured in the detailed-logging runs (step logs written during the run),\n"
+                     "for comparison with figure 6, which uses the --timing runs.")
     return [csv_path, _save(fig, out / "fig6_latency_detailed.png")]

@@ -3,23 +3,71 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,adp_plain,10,4,0.98477
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_door_memory,10,2,0.2564444444,0.255104,0.2577848889,0.001873942317,0.2555555556,0.26,0,only 2 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,adp_recency_0.95,10,4,0.05844444444,0.05724785844,0.05964103045,0.001672828117,0.05666666667,0.06111111111,0,only 4 distinct runs of 10: CI likely too narrow
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,10,1,0.2922222222,0.2922222222,0.2922222222,0,0.2922222222,0.2922222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,10,1,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,10,1,0.02,0.02,0.02,0,0.02,0.02,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,10,1,0.04333333333,0.04333333333,0.04333333333,0,0.04333333333,0.04333333333,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,10,1,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,10,1,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,10,1,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,10,10,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,10,10,0.005555555556,0.005555555556,0.005555555556,0,0.005555555556,0.005555555556,0,
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_door_memory,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_recency_0.95,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,10,1,0.5,0.5,0.5,0,0.5,0.5,0,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,10,10,0.5,0.5,0.5,0,0.5,0.5,0,
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,10,10,0.5,0.5,0.5,0,0.5,0.5,0,
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,10,4,1.2015,1.201266773,1.201733227,0.0003260521641,1.201111111,1.201944444,10,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_door_memory,10,4,0.1798333333,0.1791830429,0.1804836238,0.0009091064969,0.1788888889,0.1811111111,0,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_recency_0.95,10,4,0.04355555556,0.04308910063,0.04402201048,0.0006521043282,0.04277777778,0.04444444444,0,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,10,1,0.9461111111,0.9461111111,0.9461111111,0,0.9461111111,0.9461111111,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,10,1,0.006666666667,0.006666666667,0.006666666667,0,0.006666666667,0.006666666667,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,10,1,0.1455555556,0.1455555556,0.1455555556,0,0.1455555556,0.1455555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,10,1,0.1583333333,0.1583333333,0.1583333333,0,0.1583333333,0.1583333333,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,10,1,0.03055555556,0.03055555556,0.03055555556,0,0.03055555556,0.03055555556,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,10,1,0.01222222222,0.01222222222,0.01222222222,0,0.01222222222,0.01222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,10,1,0.006666666667,0.006666666667,0.006666666667,0,0.006666666667,0.006666666667,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,10,1,0.006666666667,0.006666666667,0.006666666667,0,0.006666666667,0.006666666667,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,10,1,0.006666666667,0.006666666667,0.006666666667,0,0.006666666667,0.006666666667,0,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_door_memory,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_recency_0.95,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,10,1,2,2,2,0,2,2,0,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,10,10,0.53728125,0.5265386879,0.5480238121,0.01501810973,0.5090625,0.554375,10,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_door_memory,10,4,0.1506875,0.1497114321,0.1516635679,0.001364543574,0.149375,0.153125,0,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_recency_0.95,10,4,0.0288125,0.02809936935,0.02952563065,0.0009969571762,0.0275,0.03,0,only 4 distinct runs of 10: CI likely too narrow
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,10,1,0.688125,0.688125,0.688125,0,0.688125,0.688125,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,10,1,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,10,1,0.155,0.155,0.155,0,0.155,0.155,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,10,1,0.0875,0.0875,0.0875,0,0.0875,0.0875,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,10,1,0.013125,0.013125,0.013125,0,0.013125,0.013125,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,10,1,0.004375,0.004375,0.004375,0,0.004375,0.004375,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,10,1,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,10,1,0,0,0,0,0,0,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,10,10,0,0,0,0,0,0,0,
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_door_memory,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_recency_0.95,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,10,1,0.2222222222,0.2222222222,0.2222222222,0,0.2222222222,0.2222222222,0,"CI not informative: 10 seeds, 1 distinct run"

@@ -23,6 +23,54 @@ map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.10,e
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,676,676,676,0,676,676,,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
 map1_corridors_blocked_route,map1_corridors,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,675,675,675,0,675,675,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.05,steps,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.10,steps,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,astar_replan,0.20,steps,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.05,episodes,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.05,steps,10,10,0,1,67,67,67,0,67,67,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.10,episodes,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.10,steps,10,10,0,1,66,66,66,0,66,66,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.20,episodes,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_manhattan,0.20,steps,10,10,0,1,65,65,65,0,65,65,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.05,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.05,steps,10,10,0,1,361,361,361,0,361,361,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.10,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.10,steps,10,10,0,1,360,360,360,0,360,360,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.20,episodes,10,10,0,1,17,17,17,0,17,17,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lrta_zero,0.20,steps,10,10,0,1,359,359,359,0,359,359,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.05,steps,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.10,steps,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k10,0.20,steps,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.05,steps,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.10,steps,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k30,0.20,steps,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.05,steps,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.10,steps,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,lss_lrta_k100,0.20,steps,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.05,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.05,steps,10,10,0,10,5,5,5,0,5,5,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.10,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.10,steps,10,10,0,10,4,4,4,0,4,4,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.20,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,mcts,0.20,steps,10,10,0,10,3,3,3,0,3,3,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.05,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.05,steps,10,10,0,10,5,5,5,0,5,5,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.10,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.10,steps,10,10,0,10,4,4,4,0,4,4,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.20,episodes,10,10,0,10,1,1,1,0,1,1,,
+map1_corridors_blocked_route,map1_corridors,blocked_route,pure_mc,0.20,steps,10,10,0,10,3,3,3,0,3,3,,
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
@@ -47,6 +95,54 @@ map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.10,epi
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map1_corridors_new_shortcut,map1_corridors,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,astar_replan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_manhattan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lrta_zero,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k10,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k30,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,lss_lrta_k100,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,mcts,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map1_corridors_new_shortcut,map1_corridors,new_shortcut,pure_mc,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.05,episodes,10,10,0,4,5,5,5,0,5,5,,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.05,steps,10,10,0,4,4500,4500,4500,0,4500,4500,,only 4 distinct runs of 10: CI likely too narrow
 map2_offices_blocked_route,map2_offices,blocked_route,adp_plain,0.10,episodes,10,10,0,4,5,5,5,0,5,5,,only 4 distinct runs of 10: CI likely too narrow
@@ -71,6 +167,54 @@ map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.10,episo
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,3592,3592,3592,0,3592,3592,,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_blocked_route,map2_offices,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,3589,3589,3589,0,3589,3589,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.05,steps,10,10,0,1,14,14,14,0,14,14,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.10,steps,10,10,0,1,13,13,13,0,13,13,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,astar_replan,0.20,steps,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.05,episodes,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.05,steps,10,10,0,1,882,882,882,0,882,882,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.10,episodes,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.10,steps,10,10,0,1,881,881,881,0,881,881,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.20,episodes,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_manhattan,0.20,steps,10,10,0,1,876,876,876,0,876,876,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.05,episodes,10,10,0,1,21,21,21,0,21,21,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.05,steps,10,10,0,1,1288,1288,1288,0,1288,1288,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.10,episodes,10,10,0,1,21,21,21,0,21,21,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.10,steps,10,10,0,1,1287,1287,1287,0,1287,1287,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.20,episodes,10,10,0,1,21,21,21,0,21,21,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lrta_zero,0.20,steps,10,10,0,1,1282,1282,1282,0,1282,1282,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.05,episodes,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.05,steps,10,10,0,1,252,252,252,0,252,252,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.10,episodes,10,10,0,1,5,5,5,0,5,5,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.10,steps,10,10,0,1,251,251,251,0,251,251,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.20,episodes,10,10,0,1,2,2,2,0,2,2,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k10,0.20,steps,10,10,0,1,157,157,157,0,157,157,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.05,episodes,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.05,steps,10,10,0,1,114,114,114,0,114,114,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.10,episodes,10,10,0,1,3,3,3,0,3,3,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.10,steps,10,10,0,1,113,113,113,0,113,113,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k30,0.20,steps,10,10,0,1,40,40,40,0,40,40,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.05,steps,10,10,0,1,14,14,14,0,14,14,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.10,steps,10,10,0,1,13,13,13,0,13,13,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,lss_lrta_k100,0.20,steps,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.05,steps,10,10,0,1,14,14,14,0,14,14,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.10,steps,10,10,0,1,13,13,13,0,13,13,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,mcts,0.20,steps,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.05,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.05,steps,10,10,0,1,14,14,14,0,14,14,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.10,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.10,steps,10,10,0,1,13,13,13,0,13,13,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.20,episodes,10,10,0,1,1,1,1,0,1,1,,"CI not informative: 10 seeds, 1 distinct run"
+map2_offices_blocked_route,map2_offices,blocked_route,pure_mc,0.20,steps,10,10,0,1,11,11,11,0,11,11,,"CI not informative: 10 seeds, 1 distinct run"
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
@@ -95,6 +239,54 @@ map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.10,episode
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map2_offices_new_shortcut,map2_offices,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,astar_replan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_manhattan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lrta_zero,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k10,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k30,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,lss_lrta_k100,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,mcts,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map2_offices_new_shortcut,map2_offices,new_shortcut,pure_mc,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.05,episodes,10,10,0,10,4,4,4,0,4,4,,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.05,steps,10,10,0,10,1837.2,1802.639482,1871.760518,48.31562894,1746,1894,,
 map3_deadends_blocked_route,map3_deadends,blocked_route,adp_plain,0.10,episodes,10,10,0,10,4,4,4,0,4,4,,
@@ -119,6 +311,54 @@ map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.10,epi
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.10,steps,10,10,0,1,2572,2572,2572,0,2572,2572,,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.20,episodes,10,10,0,1,26,26,26,0,26,26,,"CI not informative: 10 seeds, 1 distinct run"
 map3_deadends_blocked_route,map3_deadends,blocked_route,qlearning_plain,0.20,steps,10,10,0,1,2434,2434,2434,0,2434,2434,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.05,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.05,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.10,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.10,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.20,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,astar_replan,0.20,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.05,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.05,steps,10,10,0,1,579,579,579,0,579,579,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.10,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.10,steps,10,10,0,1,578,578,578,0,578,578,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.20,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_manhattan,0.20,steps,10,10,0,1,576,576,576,0,576,576,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.05,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.05,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.10,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.10,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.20,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lrta_zero,0.20,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.05,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.05,steps,10,10,0,1,125,125,125,0,125,125,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.10,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.10,steps,10,10,0,1,124,124,124,0,124,124,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.20,episodes,10,10,0,1,4,4,4,0,4,4,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k10,0.20,steps,10,10,0,1,122,122,122,0,122,122,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.05,episodes,10,10,0,1,2,2,2,0,2,2,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.05,steps,10,10,0,1,55,55,55,0,55,55,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.10,episodes,10,10,0,1,2,2,2,0,2,2,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.10,steps,10,10,0,1,38,38,38,0,38,38,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.20,episodes,10,10,0,1,2,2,2,0,2,2,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k30,0.20,steps,10,10,0,1,36,36,36,0,36,36,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.05,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.05,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.10,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.10,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.20,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,lss_lrta_k100,0.20,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.05,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.05,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.10,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.10,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.20,episodes,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,mcts,0.20,steps,10,10,0,1,0,0,0,0,0,0,,"CI not informative: 10 seeds, 1 distinct run"
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.05,episodes,10,10,0,10,0,0,0,0,0,0,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.05,steps,10,10,0,10,0,0,0,0,0,0,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.10,episodes,10,10,0,10,0,0,0,0,0,0,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.10,steps,10,10,0,10,0,0,0,0,0,0,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.20,episodes,10,10,0,10,0,0,0,0,0,0,,
+map3_deadends_blocked_route,map3_deadends,blocked_route,pure_mc,0.20,steps,10,10,0,10,0,0,0,0,0,0,,
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,adp_plain,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
@@ -143,3 +383,51 @@ map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.10,episo
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
 map3_deadends_new_shortcut,map3_deadends,new_shortcut,qlearning_plain,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,astar_replan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_manhattan,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lrta_zero,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k10,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k30,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,lss_lrta_k100,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,mcts,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.05,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.05,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.10,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.10,steps,10,0,10,0,,,,,,,,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.20,episodes,10,0,10,0,,,,,,,95,not recovered in any seed
+map3_deadends_new_shortcut,map3_deadends,new_shortcut,pure_mc,0.20,steps,10,0,10,0,,,,,,,,not recovered in any seed
