@@ -1,0 +1,23 @@
+{
+  "name": "tune_dev_mcts",
+  "description": "MCTS tuning sweep, development seeds ONLY (never reported as results). Same rule, seeds and phase settings as tune_dev (paper/notes/member3_experiments_notes.md, 'Tuning'); MCTS rule and grid in paper/notes/member2_notes.md, step 8. Tuned: exploration constant C in {1, 10, 100}; fixed: 1000 simulations per move, epsilon 0.2, playout cap 100, tree reuse on. Pure Monte Carlo has no tuned parameter (same playout, same 1000 simulations); it is run once for reference.",
+  "seeds": [103, 107, 109],
+  "slip_prob": 0.0,
+  "phase1": {"mode": "fixed", "episodes": 200},
+  "phase2_episodes": 100,
+  "max_extra": 20,
+  "schedules": [
+    "schedules/map1_corridors_blocked_route.json",
+    "schedules/map1_corridors_new_shortcut.json",
+    "schedules/map2_offices_blocked_route.json",
+    "schedules/map2_offices_new_shortcut.json",
+    "schedules/map3_deadends_blocked_route.json",
+    "schedules/map3_deadends_new_shortcut.json"
+  ],
+  "agents": [
+    {"label": "mcts_c1", "agent": "mcts", "params": {"n_simulations": 1000, "c": 1.0}},
+    {"label": "mcts_c10", "agent": "mcts", "params": {"n_simulations": 1000, "c": 10.0}},
+    {"label": "mcts_c100", "agent": "mcts", "params": {"n_simulations": 1000, "c": 100.0}},
+    {"label": "pure_mc", "agent": "pure_mc", "params": {"n_simulations": 1000}}
+  ]
+}

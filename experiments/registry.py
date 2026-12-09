@@ -27,6 +27,7 @@ from agents.adp import ADPAgent
 from agents.astar import AStarReplanAgent
 from agents.base import Agent
 from agents.lrta import LRTAStarAgent, LSSLRTAStarAgent
+from agents.mcts import MCTSAgent, PureMonteCarloAgent
 from agents.qlearning import QLearningAgent
 
 
@@ -34,6 +35,20 @@ def _adp_recency(seed, map_data, **p):
     if p.get("decay") is None:
         raise ValueError("adp_recency needs a 'decay' parameter (team plan range 0.95-0.99)")
     return ADPAgent(**p)
+
+
+def _search_agent(cls):
+    """Factory for MCTS / pure Monte Carlo (Member 2). They plan on a map of the building, so they
+    start from map_data's door states (the map file's; the same start as LRTA*, LSS-LRTA* and A*
+    replanning) and correct it from the doors they see. The move model they simulate with comes from
+    the params: slip_prob, cost and penalty (defaults 0.0, 1.0, 1.0 = the core runs); an experiment
+    with slips must give the same slip_prob here as in its config. Uses the agent seed."""
+    def factory(seed, map_data, slip_prob=0.0, cost=1.0, penalty=1.0, **p):
+        if map_data is None:
+            raise ValueError(f"{cls.name} needs the map (make_agent(..., map_data=...))")
+        doors = {d: map_data.doors[d].initially_open for d in sorted(map_data.doors)}
+        return cls(map_data, doors, slip_prob, cost, penalty, seed=seed, **p)
+    return factory
 
 
 AGENTS = {
@@ -47,7 +62,10 @@ AGENTS = {
     "lrta":                  lambda seed, map_data, **p: LRTAStarAgent(map_data, **p),
     "lss_lrta":              lambda seed, map_data, **p: LSSLRTAStarAgent(map_data, **p),
     "astar_replan":          lambda seed, map_data, **p: AStarReplanAgent(map_data, **p),
-    # Member 2 (Shrishail): "mcts", "pure_mc"               -- add here when agents/mcts.py is ready
+    # Member 2 (Shrishail). Params: n_simulations, epsilon, max_rollout_steps, (MCTS) c, reuse_tree,
+    # and the simulated move model slip_prob, cost, penalty.
+    "mcts":                  _search_agent(MCTSAgent),
+    "pure_mc":               _search_agent(PureMonteCarloAgent),
 }
 
 

@@ -225,9 +225,10 @@ differences in 240 runs and 74,808 episodes; checked by the analysis command, se
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1). The parameters were tuned with `tune_dev` |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1); MCTS (1,000 simulations per move, C = 10) and pure Monte Carlo (1,000 simulations). The parameters were tuned with `tune_dev` and `tune_dev_mcts` |
 | `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
 | `tune_dev.json` | the tuning sweep: 3 development seeds (103, 107, 109) × 6 scenarios; N_e ∈ {1, 3, 5} for the ADP versions, α ∈ {0.2, 0.5, 1.0} for Q-learning, plus λ = 0.99 at the chosen N_e. Select with `python -m analysis.select_tuning --experiment tune_dev` |
+| `tune_dev_mcts.json` | MCTS tuning: the same 3 development seeds × 6 scenarios; C ∈ {1, 10, 100} at 1,000 simulations per move, plus pure Monte Carlo for reference. Select with `python -m experiments.select_mcts_tuning` (chose C = 10; tables in `paper/notes/member2_notes.md`, step 8) |
 | `repeated_eval.json` | the repeated-changes extension |
 | `smoke.json` | a one-minute pipeline check |
 
