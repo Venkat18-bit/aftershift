@@ -36,6 +36,11 @@ TIMING_SUMMARY_COLUMNS = ({f"latency_{p}.{s}" for p in ("phase1", "phase2") for 
                           | {f"learning_cost.wall_time.{p}" for p in ("phase1", "prechange", "phase2")})
 TIMING_EPISODE_COLUMNS = {"step_time_sum", "step_time_max"}     # as TIMING_COLUMNS in test_cli.py
 SETTINGS_METADATA = {"experiment", "git", "detailed_logging"}   # name the run, not its behaviour
+# Where a run was made (OS, Python and NumPy versions). Not behaviour: any effect of the machine
+# would show in the compared summary, segment and episode values. Differences are still counted,
+# in their own row of timing_consistency.csv, but do not stop the build. (Needed since the MCTS /
+# pure MC detailed runs were made on macOS and their timing runs on Windows; member2_notes.md.)
+SETTINGS_ENVIRONMENT = {"environment"}
 SEGMENT_KEY = ("agent_label", "schedule", "seed", "segment")
 
 
@@ -97,6 +102,8 @@ def compare_experiments(detailed_dir, timing_dir):
     before, n_rows, ep_cols = len(diffs), 0, 0
     commits = {"detailed": set(), "timing": set()}
     settings_diffs = []          # kept apart so they are counted under settings.json
+    environments = {"detailed": set(), "timing": set()}
+    n_environment_diffs = 0
     for run_dir in common:
         da, db = run_path(detailed_dir, run_dir), run_path(timing_dir, run_dir)
         ea, eb = _read_rows(da / EPISODES_FILE), _read_rows(db / EPISODES_FILE)
@@ -113,7 +120,10 @@ def compare_experiments(detailed_dir, timing_dir):
         for side, t in (("detailed", ta), ("timing", tb)):
             git = t.get("git") or {}
             commits[side].add(f"{git.get('commit', '?')[:7]}{' (dirty)' if git.get('dirty') else ''}")
-        for k in sorted((set(ta) | set(tb)) - SETTINGS_METADATA):
+        for side, t in (("detailed", ta), ("timing", tb)):
+            environments[side].add((t.get("environment") or {}).get("platform", "?"))
+        n_environment_diffs += any(ta.get(k) != tb.get(k) for k in SETTINGS_ENVIRONMENT)
+        for k in sorted((set(ta) | set(tb)) - SETTINGS_METADATA - SETTINGS_ENVIRONMENT):
             if ta.get(k) != tb.get(k):
                 settings_diffs.append({"run_dir": run_dir, "file": SETTINGS_FILE, "row": "",
                                        "column": k, "detailed": json.dumps(ta.get(k)),
@@ -121,11 +131,18 @@ def compare_experiments(detailed_dir, timing_dir):
     check(f"{EPISODES_FILE} (rows of all runs)", n_rows, ep_cols, before)
     settings_before = len(diffs)
     diffs.extend(settings_diffs)
-    check(SETTINGS_FILE, len(common), "all keys except " + ", ".join(sorted(SETTINGS_METADATA)),
-          settings_before)
+    check(SETTINGS_FILE, len(common), "all keys except " + ", ".join(
+        sorted(SETTINGS_METADATA | SETTINGS_ENVIRONMENT)), settings_before)
+    checks.append({"file": f"{SETTINGS_FILE} environment (where the run was made; reported, "
+                           "not a behaviour difference)", "items_compared": len(common),
+                   "columns_compared": "environment",
+                   "n_differences": f"{n_environment_diffs} (not an error)"})
     for side in ("detailed", "timing"):
         checks.append({"file": f"git commit ({side})", "items_compared": "",
                        "columns_compared": ";".join(sorted(commits[side])), "n_differences": ""})
+        checks.append({"file": f"platform ({side})", "items_compared": "",
+                       "columns_compared": ";".join(sorted(environments[side])),
+                       "n_differences": ""})
     return checks, diffs
 
 

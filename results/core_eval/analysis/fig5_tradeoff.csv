@@ -27,3 +27,59 @@ qlearning_plain,map2_offices_blocked_route,10,10,seeds,1,4848,4848,4848,0.946111
 qlearning_plain,map2_offices_new_shortcut,10,10,seeds,1,4848,4848,4848,2,2,2,False
 qlearning_plain,map3_deadends_blocked_route,10,10,seeds,1,3041,3041,3041,0.688125,0.688125,0.688125,False
 qlearning_plain,map3_deadends_new_shortcut,10,10,seeds,1,3041,3041,3041,0.2222222222,0.2222222222,0.2222222222,False
+astar_replan,all,60,6,scenario means,6,366.6666667,289.6319477,443.7013856,0.4557407407,-0.3644660561,1.275947538,False
+astar_replan,map1_corridors_blocked_route,10,10,seeds,1,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+astar_replan,map1_corridors_new_shortcut,10,10,seeds,1,360,360,360,0.5,0.5,0.5,False
+astar_replan,map2_offices_blocked_route,10,10,seeds,1,360,360,360,0.006666666667,0.006666666667,0.006666666667,False
+astar_replan,map2_offices_new_shortcut,10,10,seeds,1,360,360,360,2,2,2,False
+astar_replan,map3_deadends_blocked_route,10,10,seeds,1,440,440,440,0,0,0,False
+astar_replan,map3_deadends_new_shortcut,10,10,seeds,1,440,440,440,0.2222222222,0.2222222222,0.2222222222,False
+lrta_manhattan,all,60,6,scenario means,6,633,369.558423,896.441577,0.5071296296,-0.2785918864,1.292851146,False
+lrta_manhattan,map1_corridors_blocked_route,10,10,seeds,1,240,240,240,0.02,0.02,0.02,False
+lrta_manhattan,map1_corridors_new_shortcut,10,10,seeds,1,450,450,450,0.5,0.5,0.5,False
+lrta_manhattan,map2_offices_blocked_route,10,10,seeds,1,882,882,882,0.1455555556,0.1455555556,0.1455555556,False
+lrta_manhattan,map2_offices_new_shortcut,10,10,seeds,1,882,882,882,2,2,2,False
+lrta_manhattan,map3_deadends_blocked_route,10,10,seeds,1,672,672,672,0.155,0.155,0.155,False
+lrta_manhattan,map3_deadends_new_shortcut,10,10,seeds,1,672,672,672,0.2222222222,0.2222222222,0.2222222222,False
+lrta_zero,all,60,6,scenario means,6,1588.666667,1336.451115,1840.882218,0.5018981481,-0.2867154239,1.29051172,False
+lrta_zero,map1_corridors_blocked_route,10,10,seeds,1,1204,1204,1204,0.04333333333,0.04333333333,0.04333333333,False
+lrta_zero,map1_corridors_new_shortcut,10,10,seeds,1,1708,1708,1708,0.5,0.5,0.5,False
+lrta_zero,map2_offices_blocked_route,10,10,seeds,1,1820,1820,1820,0.1583333333,0.1583333333,0.1583333333,False
+lrta_zero,map2_offices_new_shortcut,10,10,seeds,1,1820,1820,1820,2,2,2,False
+lrta_zero,map3_deadends_blocked_route,10,10,seeds,1,1490,1490,1490,0.0875,0.0875,0.0875,False
+lrta_zero,map3_deadends_new_shortcut,10,10,seeds,1,1490,1490,1490,0.2222222222,0.2222222222,0.2222222222,False
+lss_lrta_k10,all,60,6,scenario means,6,383.3333333,286.0904531,480.5762136,0.4619097222,-0.353865504,1.277684948,False
+lss_lrta_k10,map1_corridors_blocked_route,10,10,seeds,1,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+lss_lrta_k10,map1_corridors_new_shortcut,10,10,seeds,1,360,360,360,0.5,0.5,0.5,False
+lss_lrta_k10,map2_offices_blocked_route,10,10,seeds,1,364,364,364,0.03055555556,0.03055555556,0.03055555556,False
+lss_lrta_k10,map2_offices_new_shortcut,10,10,seeds,1,364,364,364,2,2,2,False
+lss_lrta_k10,map3_deadends_blocked_route,10,10,seeds,1,486,486,486,0.013125,0.013125,0.013125,False
+lss_lrta_k10,map3_deadends_new_shortcut,10,10,seeds,1,486,486,486,0.2222222222,0.2222222222,0.2222222222,False
+lss_lrta_k30,all,60,6,scenario means,6,382,284.3832232,479.6167768,0.4573958333,-0.3616087721,1.276400439,False
+lss_lrta_k30,map1_corridors_blocked_route,10,10,seeds,1,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+lss_lrta_k30,map1_corridors_new_shortcut,10,10,seeds,1,360,360,360,0.5,0.5,0.5,False
+lss_lrta_k30,map2_offices_blocked_route,10,10,seeds,1,360,360,360,0.01222222222,0.01222222222,0.01222222222,False
+lss_lrta_k30,map2_offices_new_shortcut,10,10,seeds,1,360,360,360,2,2,2,False
+lss_lrta_k30,map3_deadends_blocked_route,10,10,seeds,1,486,486,486,0.004375,0.004375,0.004375,False
+lss_lrta_k30,map3_deadends_new_shortcut,10,10,seeds,1,486,486,486,0.2222222222,0.2222222222,0.2222222222,False
+lss_lrta_k100,all,60,6,scenario means,6,366.6666667,289.6319477,443.7013856,0.4557407407,-0.3644660561,1.275947538,False
+lss_lrta_k100,map1_corridors_blocked_route,10,10,seeds,1,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+lss_lrta_k100,map1_corridors_new_shortcut,10,10,seeds,1,360,360,360,0.5,0.5,0.5,False
+lss_lrta_k100,map2_offices_blocked_route,10,10,seeds,1,360,360,360,0.006666666667,0.006666666667,0.006666666667,False
+lss_lrta_k100,map2_offices_new_shortcut,10,10,seeds,1,360,360,360,2,2,2,False
+lss_lrta_k100,map3_deadends_blocked_route,10,10,seeds,1,440,440,440,0,0,0,False
+lss_lrta_k100,map3_deadends_new_shortcut,10,10,seeds,1,440,440,440,0.2222222222,0.2222222222,0.2222222222,False
+mcts,all,60,6,scenario means,24,366.6666667,289.6319477,443.7013856,0.4557407407,-0.3644660561,1.275947538,False
+mcts,map1_corridors_blocked_route,10,10,seeds,10,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+mcts,map1_corridors_new_shortcut,10,10,seeds,10,360,360,360,0.5,0.5,0.5,False
+mcts,map2_offices_blocked_route,10,10,seeds,1,360,360,360,0.006666666667,0.006666666667,0.006666666667,False
+mcts,map2_offices_new_shortcut,10,10,seeds,1,360,360,360,2,2,2,False
+mcts,map3_deadends_blocked_route,10,10,seeds,1,440,440,440,0,0,0,False
+mcts,map3_deadends_new_shortcut,10,10,seeds,1,440,440,440,0.2222222222,0.2222222222,0.2222222222,False
+pure_mc,all,60,6,scenario means,33,366.6666667,289.6319477,443.7013856,0.4557407407,-0.3644660561,1.275947538,False
+pure_mc,map1_corridors_blocked_route,10,10,seeds,10,240,240,240,0.005555555556,0.005555555556,0.005555555556,False
+pure_mc,map1_corridors_new_shortcut,10,10,seeds,10,360,360,360,0.5,0.5,0.5,False
+pure_mc,map2_offices_blocked_route,10,10,seeds,1,360,360,360,0.006666666667,0.006666666667,0.006666666667,False
+pure_mc,map2_offices_new_shortcut,10,10,seeds,1,360,360,360,2,2,2,False
+pure_mc,map3_deadends_blocked_route,10,10,seeds,10,440,440,440,0,0,0,False
+pure_mc,map3_deadends_new_shortcut,10,10,seeds,1,440,440,440,0.2222222222,0.2222222222,0.2222222222,False

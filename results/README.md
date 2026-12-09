@@ -217,15 +217,17 @@ internals in `agent_log.npz` also contain the agents' own timing arrays, which d
 **Timing runs.** Add `--timing` to the command. Detailed logging (steps and internals) is switched
 off, so disk writes do not distort the measured computation time. Results go to
 `results/<experiment>_timing/`. Latency for the paper comes from timing runs.
-`results/core_eval_timing/` holds the timing runs of `core_eval`: the same 240 runs, seeds and
+`results/core_eval_timing/` holds the timing runs of `core_eval`: the same 720 runs, seeds and
 parameters. Apart from the measured times, their results match the detailed runs exactly (0
-differences in 240 runs and 74,808 episodes; checked by the analysis command, see below).
+differences in 720 runs and 224,424 episodes; checked by the analysis command, see below). The 100
+MCTS / pure MC runs whose detailed version was made on macOS and timing version on Windows differ
+only in `settings.json → environment`, which is counted separately.
 
 **Experiment configs** are in `experiments/configs/`:
 
 | Config | What it runs |
 |---|---|
-| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds; ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1); MCTS (1,000 simulations per move, C = 10) and pure Monte Carlo (1,000 simulations). The parameters were tuned with `tune_dev` and `tune_dev_mcts` |
+| `core_eval.json` | the core results: 3 maps × 2 tests × 10 evaluation seeds, 12 agents (720 runs); ADP plain, door-memory and recency-weighted (λ = 0.95), all with N_e = 1, and Q-learning (α = 1.0, N_e = 1); A\* replanning, LRTA\* (grid-distance and zero start), LSS-LRTA\* (k = 10, 30, 100; grid-distance start); MCTS (1,000 simulations per move, C = 10) and pure Monte Carlo (1,000 simulations). The parameters were tuned with `tune_dev` and `tune_dev_mcts`; Member 1's agents have none |
 | `core_dev.json` | the same on development seeds, plus recency-weighted ADP with λ = 0.99, for tuning |
 | `tune_dev.json` | the tuning sweep: 3 development seeds (103, 107, 109) × 6 scenarios; N_e ∈ {1, 3, 5} for the ADP versions, α ∈ {0.2, 0.5, 1.0} for Q-learning, plus λ = 0.99 at the chosen N_e. Select with `python -m analysis.select_tuning --experiment tune_dev` |
 | `tune_dev_mcts.json` | MCTS tuning: the same 3 development seeds × 6 scenarios; C ∈ {1, 10, 100} at 1,000 simulations per move, plus pure Monte Carlo for reference. Select with `python -m experiments.select_mcts_tuning` (chose C = 10; tables in `paper/notes/member2_notes.md`, step 8) |
@@ -270,7 +272,11 @@ python -m analysis.make_figures --experiment core_eval
 
   It also gives whether each family ran (`ok`, `partial`, or `skipped` = not run yet).
   `table_paired_vs_family_base.csv` holds the per-seed paired differences, method − base, with the
-  same statistics as `table_paired_vs_plain.csv`.
+  same statistics as `table_paired_vs_plain.csv`. `table_family_summary.csv` puts each agent's own
+  statistics next to its difference to the base.
+- **Hypotheses.** `hypotheses_h1.csv` and `hypotheses_h1_k.csv` (H1, Member 1),
+  `hypotheses_h3.csv` and `hypotheses_h4.csv` (H3, H4, the ADP versions), and `hypotheses.md`
+  with all verdicts in words.
 - Means are given with a 95% t-CI, the spread, and **n_distinct**, the number of different
   Phase-2 runs among the seeds. At p = 0 several seeds can produce the same run.
 - **Timing runs.** If `results/<experiment>_timing/` exists (another folder can be given with
@@ -279,6 +285,10 @@ python -m analysis.make_figures --experiment core_eval
   except the measured-time columns and the run's name, commit and logging flag.
   - The result is written to `timing_consistency.csv`, and every difference to
     `timing_differences.csv`. **Any difference stops the command.**
+  - One exception: `settings.json → environment`, where the run was made (OS, Python, NumPy). Its
+    differences are counted in their own row of `timing_consistency.csv` and do not stop the
+    command. They are not behaviour, and any effect of the machine would show in the compared
+    values.
   - If the runs match, figure 6 (`fig6_latency.png`) is built from the timing runs.
     `fig6_latency_detailed.png` shows the detailed runs for comparison, and
     `table_latency_timing_vs_detailed.csv` puts the two side by side.
@@ -308,15 +318,15 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
   (one run), so detailed logging adds roughly 15% wall time. Use `--timing` runs for latency.
   Over all of `core_eval`, the ADP versions' median and 95th-percentile step times were mostly
   5–30% higher with detailed logging (`table_latency_timing_vs_detailed.csv`).
-- **Not yet included:** LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo. Check their cost
-  with `smoke.json` first. MCTS at about 1,000 simulations per move is likely to be the most
-  expensive.
+- **The other 8 agents** (A\* replanning, LRTA\*, LSS-LRTA\*, MCTS and pure Monte Carlo) were added
+  after this measurement. Their run times are in `paper/notes/member1_notes.md` and
+  `paper/notes/member2_notes.md`.
 
 ## Open items and limitations
 
-- **The oracle is a stand-in.** It is a breadth-first search in `experiments/oracle.py`, used until
-  the A* oracle in `agents/astar.py` is available. Both give the same optimal costs on these maps,
-  because every move costs the same. The swap is one import.
+- **The oracle** is the A\* oracle of `agents/astar.py` (`experiments/oracle.py` imports it). Runs
+  made before the swap say "BFS stand-in" in `settings.json → oracle`; both give the same optimal
+  costs on these maps, because every move costs the same.
 - **Agent parameters were tuned at p = 0** on development seeds (`tune_dev`, rule and tables in the
   notes, section "Tuning"): N_e = 1 for all ADP versions, λ = 0.95, and α = 1.0 for Q-learning.
   α = 1.0 suits deterministic moves only, so runs with slips need their own tuning.
@@ -326,5 +336,5 @@ These are measurements, not estimates, taken on the lead's Windows laptop (32 lo
   what the `tune_dev` runs actually ran from.
 - **ADP with slips is very slow and was not yet investigated.** In one check run every episode timed
   out. Slips are an extension.
-- **LRTA\*, LSS-LRTA\*, A\* replanning, MCTS and pure Monte Carlo** are added to the configs by their
-  owners once implemented.
+- **All 12 agents are in `core_eval`** (since 2026-12-09). Runs with slips and repeated changes
+  (needed for H2 and H5) have not been made.

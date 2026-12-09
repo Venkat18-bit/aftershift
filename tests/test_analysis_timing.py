@@ -77,6 +77,35 @@ def test_changed_recovery_is_reported(tmp_path):
     assert len(diffs) == 2                                      # both runs
 
 
+def _edit_settings(exp, seed, **changes):
+    path = exp.joinpath(*RUN.format(seed).split("/")) / "settings.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
+
+
+def test_other_platform_is_counted_but_is_not_a_difference(tmp_path):
+    """MCTS/pure MC: detailed runs on macOS, timing runs on Windows; everything else identical."""
+    write_experiment(tmp_path / "a", "a")
+    write_experiment(tmp_path / "b", "b")
+    for seed in (0, 1):
+        _edit_settings(tmp_path / "a", seed, environment={"platform": "macOS-27"})
+        _edit_settings(tmp_path / "b", seed, environment={"platform": "Windows-11"})
+    checks, diffs = compare_experiments(tmp_path / "a", tmp_path / "b")
+    assert diffs == []
+    by_file = {c["file"]: c for c in checks}
+    env = next(c for f, c in by_file.items() if f.startswith("settings.json environment"))
+    assert env["n_differences"] == "2 (not an error)"
+    assert by_file["platform (detailed)"]["columns_compared"] == "macOS-27"
+    assert by_file["platform (timing)"]["columns_compared"] == "Windows-11"
+
+
+def test_any_other_settings_difference_still_stops_the_build(tmp_path):
+    write_experiment(tmp_path / "a", "a")
+    write_experiment(tmp_path / "b", "b")
+    _edit_settings(tmp_path / "b", 1, tau=201)
+    _, diffs = compare_experiments(tmp_path / "a", tmp_path / "b")
+    assert [(d["file"], d["column"]) for d in diffs] == [("settings.json", "tau")]
+
+
 def test_missing_run_is_reported(tmp_path):
     write_experiment(tmp_path / "a", "a")
     write_experiment(tmp_path / "b", "b", seeds=(0,))

@@ -112,13 +112,16 @@ def test_read_text_missing_file(tmp_path):
 @pytest.mark.skipif(not (TEAM_DOC.exists() and NOTES.exists()), reason="project documents missing")
 def test_real_documents_give_title_and_message():
     assert project_title(read_text(TEAM_DOC)).startswith("AfterShift: Comparing Real-Time Search")
-    assert storyline_message(read_text(NOTES)) == ("A learned model helps enormously, but only "
-                                                   "if it can forget.")
+    assert storyline_message(read_text(NOTES)) == (
+        "With the map, replanning recovers at once; without it, a learned model helps, but only "
+        "if it can forget.")
     assert research_question(read_text(TEAM_DOC)).startswith("When a previously reliable route")
     captions = figure_captions(read_text(NOTES))
     assert sorted(captions) == ["Figure 1", "Figure 2", "Figure 3", "Figure 4", "Figure 5",
                                 "Figure 6", "Figure 6 (detailed runs, for comparison; appendix)"]
     assert captions["Figure 4"].startswith("Recovery at θ = 10%")
     s = storyline(read_text(NOTES))
-    assert s["points"].startswith("- **The model helps.**")
+    assert s["points"].startswith("- **Who knows what**")
+    assert "- **Without the map, the model helps.**" in s["points"]
+    assert "- **No agent finds a new shortcut**" in s["points"]
     assert s["caveats"].startswith("- **Equal episodes, not equal computation.**")

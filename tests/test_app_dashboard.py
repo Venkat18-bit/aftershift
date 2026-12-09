@@ -42,7 +42,9 @@ def test_overview_is_the_landing_page_with_cards_from_the_csvs(overview):
     assert values == ["13–27", "1 of 3", "30 / 30", "2.9–4.4×"]
     text = " ".join(m.value for m in overview.markdown)
     assert "**Research question.** When a previously reliable route" in text
-    assert "**The model helps.**" in text and "Equal episodes, not equal computation" in text
+    assert "**With the map, replanning recovers at once.**" in text
+    assert "**Without the map, the model helps.**" in text
+    assert "Equal episodes, not equal computation" in text
 
 
 def test_default_view_is_map2_blocked_route_seed0_at_the_change(app):
@@ -178,6 +180,9 @@ def test_member_page_shows_every_family_complete_against_its_base(overview):
         if key == "member3":
             assert "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**" in text
             assert len(at.dataframe) >= 4                    # metrics, paired, H3, H4
+        if key == "member1":                 # H1 tested: its verdict lines and both tables
+            assert "not tested yet" not in text
+            assert "**H1a: LSS-LRTA* (each k) needs fewer trips than LRTA*: holds in 8 of 9" in text
         if key == "member2":
             assert any("no hypothesis of their own" in c.value for c in at.caption)
 
@@ -193,7 +198,7 @@ def test_results_page_shows_every_figure_with_its_caption(overview):
     by_key(at.segmented_control, "results_table").set_value("All statistics").run()
     by_key(at.multiselect, "stats_metric").set_value(["rel_excess"]).run()
     assert not at.exception
-    assert len(at.dataframe[0].value) == 24                           # 6 scenarios x 4 agents
+    assert len(at.dataframe[0].value) == 72                           # 6 scenarios x 12 agents
 
 
 def test_timing_experiment_explains_that_it_cannot_be_replayed(app):
