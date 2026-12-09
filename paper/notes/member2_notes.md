@@ -300,11 +300,23 @@ extension) it is still to be tested.
 
 **Decision time** (timing runs, `results/core_eval_timing`, `--timing --workers 4`, no other load; the team's consistency
 check found 0 differences between timing and detailed runs in 360 runs): median time per Phase-2 move, median over the
-60 runs: MCTS 9.0 ms, pure MC 10.5 ms (per scenario 7-16 ms and 9.5-19 ms), against 0.013-0.015 ms for the ADP versions
-and 0.005 ms for Q-learning, so MCTS spends about 600-700 times ADP's median step and about 1,700 times Q-learning's.
+60 runs: MCTS 20.4 ms, pure MC 20.0 ms (per-scenario medians 15.5-35.9 ms and 16.8-39.6 ms), against 0.013-0.015 ms for
+the ADP versions and 0.005 ms for Q-learning. So MCTS spends about 1,400-1,600 times ADP's median step and about
+3,900 times Q-learning's, all measured on the same Windows machine.
 ADP's mean is far above its median (occasional value-iteration bursts, Member 3's notes), so the median understates
-ADP's worst steps. Pure MC is slightly slower than MCTS at the same budget: MCTS's playouts start deeper in the tree,
-closer to G, so they are shorter.
+ADP's worst steps. Pure MC is slower than MCTS at the same budget in every scenario, by 5-17%: MCTS's playouts start
+deeper in the tree, closer to G, so they are shorter. (Pooled over all 60 runs the two medians come out the other way
+round, 20.0 against 20.4 ms, because of how the runs mix across scenarios.)
+
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09. The figures above replace earlier ones measured on a Mac (MCTS 9.0 ms,
+pure MC 10.5 ms, per scenario 7-16 and 9.5-19 ms, "600-700 times ADP's median step, 1,700 times Q-learning's"). Those
+compared MCTS timed on an M-series Mac with ADP and Q-learning timed on Windows, and the Mac is about 2 times faster for
+MCTS. All 120 MCTS / pure MC timing runs have now been made on the Windows machine that timed ADP and
+Q-learning: 20 at commit 4ec4370 (map 1 new shortcut, after the door fix) and 100 at 15d8737 (same code, only results
+and notes changed since 4ec4370), with `dirty = false`, one after another and with no other load. Consistency check
+after the reruns: 0 differences in summary, segments and 112,212 episode rows over 360 runs. The only settings.json
+differences are the `environment` field of these 100 runs (detailed runs on macOS, timing runs on Windows, same Python
+3.14.7 and NumPy 2.5.4), so the results also reproduce across platforms.)*
 
 **Provenance of the MCTS / pure MC runs** *(added by Vaenkatakrishnan Srinivasan, 2026-12-09)*:
 - The step-8 and step-9 runs (core_eval, core_eval_timing, tune_dev_mcts) were made on macOS from **uncommitted** code at
@@ -316,8 +328,9 @@ closer to G, so they are shorter.
   each run's Phase-1 cost is exactly 10 lower, and every Phase-2 metric is unchanged. The timing-vs-detailed check
   still gives 0 differences in 360 runs.
 - **Decision times are machine-dependent.** On the same scenario (map 1 blocked route, 10 seeds), MCTS's median
-  Phase-2 step is 7.5 ms on the Mac and 15.7 ms on the Windows machine (pure MC 9.6 against 17.5 ms). The ADP and
-  Q-learning timings were measured on Windows, so the ratios above compare two machines.
+  Phase-2 step is 7.5 ms on the Mac and 15.7 ms on the Windows machine (pure MC 9.6 against 17.5 ms). So the other 100
+  MCTS / pure MC timing runs were also redone on Windows (2026-12-09); the decision-time figures above are now all from
+  one machine.
 
 **After merging:** Member 3's figures and tables (`results/core_eval/analysis/`) include MCTS and pure MC after
 `python -m analysis.make_figures --experiment core_eval` is rerun (checked on a copy: it runs, 0 timing differences).
