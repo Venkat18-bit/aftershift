@@ -200,19 +200,24 @@ constant, UCT commits to the first path it finds and extra simulations do not he
 
 ## Step 7: registered in the shared runner
 **What:** `experiments/registry.py` gets `"mcts"` and `"pure_mc"` (the lines the plan reserves for Member 2), built
-by `_search_agent(cls)`: the registry calls `factory(seed, map_data, **params)` (merged with Jimil's PR #11), so
-the agent gets the map layout and the run's agent seed; the move model it simulates with (slip_prob, cost,
-penalty) comes from the params, default 0 / 1 / 1 = the core runs.
+by `_search_agent(cls)`: the registry calls `factory(seed, map_data, run_env, **params)`, so the agent gets the
+map layout, the run's agent seed and the run's `RunEnv`.
 
-**Which doors the agent starts from:** map_data's door states (the map file's), the same start as LRTA*, LSS-LRTA*
-and A* replanning (the registry docstring: map_data never holds the live door states). Only one scenario starts
-Phase 1 with a door different from the file: map 1 new shortcut (A closed). There Phase-1 trip 1 believes A open,
-walks 5 moves to A, sees it closed and goes around (28 instead of 18); the belief keeps A closed from then on, so
-every later Phase-1 trip and all of Phase 2 start from the true Phase-1 building ("MCTS gets the initial map",
-team plan). Tested through the real runner (`run_single`).
+**Which doors and which move model the agent starts from** *(rewritten by Vaenkatakrishnan Srinivasan, 2026-12-09,
+after the Phase-1 door fix; see `paper/notes/member3_experiments_notes.md`, "What map-based agents are told before
+the run")*: the BeliefMap starts from the Phase-1 doors, `RunEnv.phase1_doors = schedule.door_states(map_data, None)`,
+the building before the change ("MCTS gets the initial map", team plan). It never starts from the map file's
+`initially_open` values, as the step-1 design decision requires. It simulates moves with the run's own slip_prob,
+cost and penalty, the same values the simulator uses, so the model and the simulator cannot disagree.
+`slip_prob`, `cost` and `penalty` are not accepted as agent params. LRTA*, LSS-LRTA* and A* replanning start from
+the same Phase-1 doors. Tested through the real runner (`run_single`): on map 1 new shortcut (A closed in Phase 1,
+open in the map file) the agent believes A closed from the start, makes no belief correction in Phase 1, and its
+first Phase-1 trip is optimal (18).
 
-**Caution for experiments with slips:** the config's `slip_prob` (simulator) and the agent's `slip_prob` param
-(model) are separate; an experiment with slips must set both to the same value.
+*History:* the version first merged gave the agent the map file's doors and took the move model from params
+(default 0 / 1 / 1). On map 1 new shortcut, Phase-1 trip 1 then believed A open, walked 5 moves to A, saw it closed
+and went around (28 instead of 18). It contradicted the step-1 decision above. The affected runs were rerun after
+the fix (step 9, "Provenance").
 
 ## Step 8: tuning C on development seeds (rule written before the tuning runs)
 **Rule:** the team's rule (`paper/notes/member3_experiments_notes.md`, "Tuning"), unchanged: development seeds
@@ -263,14 +268,21 @@ Phase-1 cost 3668; pure MC: 3668.)*
   (excess 120-430 per seed).
 - C = 100 gives the same routes as C = 10 but about twice the decision time (median 24 against 10 ms per
   move on map 1), because a wider tree runs more playouts from distant cells.
-- Pure Monte Carlo gives the same costs as MCTS with C = 10 on every run: without slips the goal-directed
-  playout already finds the shortest route on the believed map, so the tree has nothing to add.
+- Pure Monte Carlo gives the same costs as MCTS with C = 10 on 17 of the 18 development runs: without slips the
+  goal-directed playout already finds the shortest route on the believed map, so the tree has nothing to add.
+  The exception is map 2 blocked route, seed 107: in one Phase-2 trip (Phase-2 episode 23) MCTS paid 38 against
+  an oracle of 36, a 2-move detour, while pure MC was optimal, so Phase-2 excess is 26 for MCTS and 24 for pure MC.
+  On the evaluation runs (core_eval) the two give identical costs on all 60 paired runs.
+  *(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: this said "on every run", which the integration review
+  found false for that one development run; checked again on the data after the Phase-1 door fix.)*
 
 ## Step 9: evaluation runs (core_eval, evaluation seeds 0-9) — RESULTS
 **Runs:** `python -m experiments.runner --config experiments/configs/core_eval.json --workers 5 --only agent=mcts`
 (then `agent=pure_mc`), 2026-12-07: 60 + 60 runs, all ok, all Phase-1 runs converged. Settings as tuned: 1,000
 simulations per move, epsilon 0.2, MCTS C = 10. Means over 10 seeds per scenario (the ADP / Q-learning numbers are from
 the same `results/core_eval/summary.csv`, run by Member 3; LRTA* / A* runs were not in the results folder yet).
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: the LRTA*, LSS-LRTA* and A* replanning runs (6 labels, 360 runs, and 360
+timing runs) are now in `results/core_eval` and `results/core_eval_timing`, at commit c9f16e4; see `paper/notes/member1_notes.md`.)*
 
 **Blocked route** (Phase-2 excess cost, total over 100 trips; recovery = trips until within 10% of the oracle for 5 trips):
 

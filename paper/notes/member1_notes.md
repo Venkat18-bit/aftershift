@@ -119,9 +119,29 @@ Run time, measured 2026-11-30 on Jimil's Windows laptop (8 logical cores):
   of that; each of our runs takes about 3 s, mostly process start-up and logging.
 - Full `core_eval` for one of our agents (60 runs): 2–3 s with detailed logging (`--workers 4`), and
   3–5 s with `--timing` (`--workers 1`). All six agents together: about 31 MB of logs.
-- Decision latency (act + observe, `--timing`, mean over the 60 runs of the per-run Phase-2 mean / 95th
-  percentile): A* replanning 3.1 / 19.7 µs; LRTA* (grid distance) 2.3 / 2.9 µs; LRTA* (zero) 2.0 /
-  2.6 µs; LSS-LRTA* k = 10: 5.9 / 41.0 µs, k = 30: 5.7 / 52.4 µs, k = 100: 5.8 / 49.0 µs. Single
-  maximum values (up to about 37 ms) are isolated operating-system pauses, not planning. A* replanning
-  and LSS-LRTA* plan only on some steps and follow their path on the others, which is why their mean
-  is low and their 95th percentile is much higher.
+- Decision latency, from the logged timing runs (`results/core_eval_timing`; act + observe per Phase-2
+  move; mean over the 60 runs of the per-run mean / 95th percentile, and the median over the 60 runs of
+  the per-run median, the statistic Member 2 reports for MCTS):
+
+  | Agent | mean / p95 | median |
+  |---|---|---|
+  | A* replanning | 6.3 / 40.9 µs | 1.1 µs |
+  | LRTA* (grid distance) | 4.7 / 6.3 µs | 4.2 µs |
+  | LRTA* (zero) | 4.0 / 5.3 µs | 3.6 µs |
+  | LSS-LRTA* k = 10 | 11.1 / 83.0 µs | 1.1 µs |
+  | LSS-LRTA* k = 30 | 12.2 / 106.4 µs | 1.1 µs |
+  | LSS-LRTA* k = 100 | 11.1 / 100.9 µs | 1.0 µs |
+
+  The longest single step in all 360 runs is 1.4 ms (LSS-LRTA* k = 30; per label 0.4–1.4 ms), so no
+  step comes near the earlier remark of pauses "up to about 37 ms". A* replanning and LSS-LRTA* plan
+  only on some steps and follow their path on the others. So their median step is about 1 µs (just
+  following the path) while their mean and 95th percentile are much higher (the planning steps).
+  LRTA* does the same small update on every step, so its mean, median and 95th percentile are close.
+
+  *(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09. The earlier latency figures (A* replanning 3.1 / 19.7 µs;
+  LRTA* 2.3 / 2.9 and 2.0 / 2.6 µs; LSS-LRTA* 5.9 / 41.0, 5.7 / 52.4, 5.8 / 49.0 µs; maxima up to about 37 ms)
+  had no logged runs behind them. They are replaced by the core_eval_timing runs of 2026-12-09: 360 runs from
+  the clean commit c9f16e4 (code unchanged since the Phase-1 door fix, 4ec4370), `--timing --workers 4`, on
+  Vaenkatakrishnan's Windows 11 machine, the one that timed every other agent. All 360 runs are ok and levelled
+  off in Phase 1, with Phase-2 success 1.0, and the timing-vs-detailed check gives 0 differences. The run times
+  above are Jimil's own measurements and are unchanged.)*
