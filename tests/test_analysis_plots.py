@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from analysis.load import WINDOW_AFTER, WINDOW_BEFORE, RunRecord
-from analysis.plots import (agent_styles, bar_data, change_window_data, fig1_change_window,
+from analysis.plots import (FAMILY_SHADES, agent_styles, bar_data, change_window_data, fig1_change_window,
                             fig2_relative_excess, fig3_first_episode_cost, fig4_recovery,
                             fig5_tradeoff, fig6_latency, fig6_latency_detailed, latency_data,
                             recovery_data, tradeoff_data)
@@ -30,12 +30,19 @@ def rec(label, seed, scenario="map2_offices_blocked_route", test="blocked_route"
                      signature=sig or f"{label}-{seed}", detailed=True, window_success=success)
 
 
-def test_agent_styles_fixed_order_and_cap():
+def test_agent_styles_family_shades_and_caps():
     s = agent_styles(AGENTS)
-    assert s["adp_plain"][0] == "#257de0" and s["adp_door_memory"][0] == "#f47230"
+    m3 = FAMILY_SHADES["member3"]
+    # Shade 0 is the base's (Q-learning) even when it is absent: members start at shade 1.
+    assert s["adp_plain"][0] == m3[1] and s["adp_door_memory"][0] == m3[2]
     assert s["adp_plain"][2] == "plain ADP"
-    with pytest.raises(ValueError):
-        agent_styles([f"a{i}" for i in range(9)])
+    assert agent_styles(AGENTS + ["qlearning_plain"])["adp_plain"][0] == m3[1]
+    with pytest.raises(ValueError, match="markers"):
+        agent_styles([f"a{i}" for i in range(13)])
+    with pytest.raises(ValueError, match="palette has 8"):
+        agent_styles([f"a{i}" for i in range(9)])      # 9 agents of no family: no 9th colour
+    with pytest.raises(ValueError, match="member3"):
+        agent_styles([f"adp_plain_ne{i}" for i in range(4)])   # 4 members, 3 member shades
 
 
 def test_change_window_data_mean_and_timeouts():

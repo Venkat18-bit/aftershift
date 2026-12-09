@@ -25,8 +25,8 @@ from matplotlib.patches import Circle, Patch, Rectangle
 from matplotlib.ticker import FuncFormatter, NullFormatter
 
 # analysis.plots selects the Agg backend (no window; the same on Windows and macOS).
-from analysis.plots import (GRID, LOG_SPAN, LOWER_BOUND_HATCH, NR_COLOR, PALETTE, SURFACE, TEXT,
-                            TEXT_2, _style, agent_styles)
+from analysis.plots import (GRID, LOG_SPAN, LOWER_BOUND_HATCH, NR_COLOR, SURFACE, TEXT, TEXT_2,
+                            _style, agent_styles, draw_hbars, line_kw)
 from app.replay import (DOOR_CLOSED, DOOR_OPEN, FLOOR, GOAL, ROBOT, ROUTE, START, WALL,
                         TIMED_OUT, REACHED_GOAL)
 
@@ -40,15 +40,15 @@ ROUTE_TINT = 0.35             # route = 35% agent colour on the white surface
 def styles_for(all_agents, selected):
     """{label: (colour, marker, display name)} for the selected agents.
 
-    Colours come from the position in the experiment's full agent list, so they match the
-    analysis figures and stay put when agents are (de)selected. An experiment with more than 8
-    agents (e.g. tune_dev) has no fixed colour per agent: then colours follow the selection, which
-    may hold at most 8 agents."""
-    pool = list(all_agents) if len(all_agents) <= len(PALETTE) else list(selected)
-    if len(pool) > len(PALETTE):
-        raise ValueError(f"{len(pool)} agents selected; at most {len(PALETTE)} can be shown "
-                         "with distinct colours")
-    styles = agent_styles(pool)
+    Colours come from the experiment's FULL agent list (family shade + marker, analysis.plots), so
+    they match the analysis figures and stay put when agents are (de)selected; core_eval's 12
+    agents all have one. An experiment the palette cannot colour as a whole (e.g. tune_dev: 13
+    variants of one family) falls back to colouring the selection; if even that is too many,
+    agent_styles raises and the page asks for fewer agents."""
+    try:
+        styles = agent_styles(list(all_agents))
+    except ValueError:
+        styles = agent_styles(list(selected))
     return {a: styles[a] for a in selected}
 
 
@@ -160,8 +160,10 @@ def draw_episode_costs(series, styles, k_current, size=(9.0, 2.8)):
     for label, (ks, costs, oracle, success) in series.items():
         if not len(ks):
             continue
-        color, _, name = styles[label]
-        handles += ax.plot(ks, costs, color=color, linewidth=1.5, label=name)
+        color, marker, name = styles[label]
+        ax.plot(ks, costs, color=color, linewidth=1.5, **line_kw(label, marker))
+        handles.append(Line2D([], [], color=color, linewidth=1.5, label=name,
+                              **line_kw(label, marker, legend=True)))
         failed = ~success
         if failed.any():
             any_timeout = True
@@ -286,59 +288,30 @@ def draw_ci_bars(rows, styles, ylabel, title="", log=False, interval_label="95% 
         agent, mean (None if no seed has a value), lo, hi (None: no interval),
         n_distinct, n_seeds, n_not_recovered (0 unless a recovery metric),
         lower_bound (True: some seed's value is cut off by the step limit -> hatched).
-    Seeds that never recovered are never drawn as a number: if no seed recovered, a grey hatched
-    bar to the top of the axis labelled "NR k/n"; otherwise the label is added above the bar."""
+    Horizontal bars (analysis.plots.draw_hbars): agents down the y-axis, grouped by family; the
+    value, d and NR k/n in a text column right of the bars, one line per agent, so the labels can
+    never overlap. Seeds that never recovered are never drawn as a number: a grey hatched
+    extension to the axis end, "NR k/n →" ("beyond the axis")."""
     _style()
-    # Width grows with the number of bars (about 1.3 in per bar + room for the legend), so the
-    # wrapped agent names below the bars never run into each other.
-    fig, ax = plt.subplots(figsize=(3.6 + 1.3 * len(rows), height), layout="constrained")
-    xs = np.arange(len(rows))
-    tops = [r["hi"] if r["hi"] is not None else r["mean"] for r in rows if r["mean"] is not None]
-    # Room above the tallest bar for its two-line label (a log axis needs a factor, not a margin)
-    top = max(tops, default=1.0) * (6.0 if log else 1.3) or 1.0
-    for x, r in zip(xs, rows):
-        color = styles[r["agent"]][0]
-        if r["mean"] is None:   # no value at all: every seed not recovered
-            bottom = 1e-9 if log else 0.0
-            ax.bar(x, top - bottom, 0.7, bottom=bottom, color=NR_COLOR, hatch="xx",
-                   edgecolor=color, linewidth=1.2)
-            ax.text(x, (top * bottom) ** 0.5 if log else top / 2,
-                    f"NR {r['n_not_recovered']}/{r['n_seeds']} ↑", rotation=90, ha="center",
-                    va="center", fontsize=7, color=TEXT,
-                    bbox={"boxstyle": "round,pad=0.15", "facecolor": SURFACE, "edgecolor": "none"})
-            continue
-        hatch = LOWER_BOUND_HATCH if r.get("lower_bound") else None
-        if log:
-            # On a log axis a bar's length depends on where the axis starts: draw a dot instead.
-            ax.plot(x, r["mean"], marker="o", markersize=10, color=color,
-                    markeredgecolor=SURFACE, markeredgewidth=2, linestyle="none", zorder=3)
-        else:
-            ax.bar(x, r["mean"], 0.7, color=color, hatch=hatch,
-                   edgecolor=TEXT if hatch else SURFACE, linewidth=0.4 if hatch else 0)
-        if r["lo"] is not None and r["hi"] is not None:
-            ax.errorbar(x, r["mean"], yerr=[[r["mean"] - r["lo"]], [r["hi"] - r["mean"]]],
-                        color=TEXT_2, linewidth=1.0, capsize=3)
-        # d = distinct runs; sources without it (latency) give their own count, e.g. "n=10 runs"
-        label = f"{r['mean']:.3g}\n" + r.get("count_text", f"d={r['n_distinct']}")
+    fig, ax = plt.subplots(figsize=(7.5, max(height, 0.32 * len(rows) + 1.3)),
+                           layout="constrained")
+    items = []
+    for r in rows:
+        parts = []
+        if r["mean"] is not None:
+            # d = distinct runs; sources without it (latency) give their own count, e.g. "n=10"
+            parts += [f"{r['mean']:.3g}", r.get("count_text", f"d={r['n_distinct']}")]
         if r.get("n_not_recovered"):
-            label += f"\nNR {r['n_not_recovered']}/{r['n_seeds']}"
-        ax.annotate(label, (x, r["hi"] if r["hi"] is not None else r["mean"]), xytext=(0, 2),
-                    textcoords="offset points", ha="center", va="bottom", fontsize=7,
-                    color=TEXT_2)
-    ax.set_xticks(xs, [wrap_name(styles[r["agent"]][2]) for r in rows])
-    ax.grid(axis="x", visible=False)
-    if log:
-        ax.set_yscale("log")
-        ax.set_xlim(-0.6, len(rows) - 0.4)
-        lows = [r["lo"] if r["lo"] is not None else r["mean"] for r in rows
-                if r["mean"] is not None]
-        if lows:                    # room below the smallest value and its range cap
-            ax.set_ylim(bottom=min(lows) / 2)
-    ax.set_ylim(top=top)
-    ax.set_ylabel(ylabel)
-    if not tops:                # no agent has a value: an axis scale would mean nothing
-        ax.set_yticks([])
-        ax.set_ylabel("no values: no seed recovered")
+            parts.append(f"NR {r['n_not_recovered']}/{r['n_seeds']} →")
+        items.append({"agent": r["agent"], "name": styles[r["agent"]][2],
+                      "color": styles[r["agent"]][0], "mean": r["mean"], "lo": r["lo"],
+                      "hi": r["hi"], "lower_bound": r.get("lower_bound"),
+                      "nr": bool(r.get("n_not_recovered")), "text": " · ".join(parts)})
+    draw_hbars(ax, items, log=log)
+    ax.set_xlabel(ylabel)
+    if all(r["mean"] is None for r in rows):   # no value at all: an axis scale would mean nothing
+        ax.set_xticks([])
+        ax.set_xlabel("no values: no seed recovered")
     if title:
         ax.set_title(title, loc="left")
     handles = [Line2D([], [], color=TEXT_2, marker="|", linestyle="none", markersize=10,
@@ -349,7 +322,7 @@ def draw_ci_bars(rows, styles, ylabel, title="", log=False, interval_label="95% 
     if any(r.get("n_not_recovered") for r in rows):
         handles.append(Patch(facecolor=NR_COLOR, hatch="xx", edgecolor=TEXT_2,
                              label="NR k/n: k of n seeds not recovered (no value)"))
-    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7)
+    fig.legend(handles=handles, loc="outside lower left", ncol=len(handles), fontsize=7)
     return fig
 
 

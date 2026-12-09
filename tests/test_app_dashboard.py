@@ -98,11 +98,27 @@ def test_race_view_finishing_order_and_counters_match_the_logs(app):
     # and MCTS 60 steps (a shared rank), LSS-LRTA* k=30 76, recency ADP 186, Q-learning 379,
     # plain ADP timed out at 900. Every selected agent is listed.
     assert finishing(app) == (
-        "**Finishing order:** 1. astar_replan — 60 steps · 1. mcts — 60 steps · "
-        "3. lss_lrta_k30 — 76 steps · 4. recency ADP (λ = 0.95) — 186 steps · "
+        "**Finishing order:** 1. A* replanning — 60 steps · 1. MCTS (UCT) — 60 steps · "
+        "3. LSS-LRTA* (k = 30) — 76 steps · 4. recency ADP (λ = 0.95) — 186 steps · "
         "5. Q-learning (α = 1.0) — 379 steps · timed out: plain ADP (900)")
     cost = sorted(m.value for m in app.metric if m.label == "Cost")
     assert cost == sorted(COSTS_AT_CHANGE)              # the logged episode totals
+
+
+def test_all_twelve_agents_race_together(app):
+    picker = by_key(app.multiselect, "replay_agents")
+    picker.set_value(list(picker.options)).run()
+    by_key(app.button, "replay_end").click().run()
+    assert not app.exception and not app.warning        # no "select fewer agents" any more
+    line = finishing(app)
+    # episodes.csv, run episode 214: A* replanning, LSS k=100, MCTS, pure MC 60 steps; LSS k=30
+    # 76; LRTA* zero 78; LSS k=10 92; LRTA* grid 112; recency 186; Q 379; door-memory 507;
+    # plain ADP timed out.
+    assert line.count(" — ") == 11 and line.endswith("timed out: plain ADP (900)")
+    assert line.startswith("**Finishing order:** 1. A* replanning — 60 steps · "
+                           "1. LSS-LRTA* (k = 100) — 60 steps · 1. MCTS (UCT) — 60 steps · "
+                           "1. pure Monte Carlo — 60 steps · 5. LSS-LRTA* (k = 30) — 76 steps")
+    assert len([m for m in app.metric if m.label == "Cost"]) == 12
 
 
 COSTS_AT_CHANGE = ["904", "190", "498", "60", "76", "60"]   # default agents, config order

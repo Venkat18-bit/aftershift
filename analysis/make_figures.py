@@ -37,7 +37,7 @@ from analysis.door_check import door_rows
 from analysis.families import (agents_outside_families, family_paired_rows, family_rows,
                                resolve_families)
 from analysis.hypotheses import h3_rows, h4_rows, summary_markdown
-from analysis.plots import (fig1_change_window, fig2_relative_excess, fig3_first_episode_cost,
+from analysis.plots import (check_registry_names, fig1_change_window, fig2_relative_excess, fig3_first_episode_cost,
                             fig4_recovery, fig5_tradeoff, fig6_latency, fig6_latency_detailed)
 from analysis.load import agent_order, load_experiment, scenario_order
 from analysis.tables import paired_rows, stats_rows, write_csv
@@ -76,6 +76,7 @@ def build(exp_dir, timing_dir=None):
     exp_dir = Path(exp_dir)
     config, runs, excluded = load_experiment(exp_dir)
     agents, scenarios = agent_order(config), scenario_order(config)
+    check_registry_names(config)      # colours/families are read from the labels: check them
     out = exp_dir / OUT_DIR
     written = []
 

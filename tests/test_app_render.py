@@ -43,11 +43,24 @@ def test_colour_follows_the_agent_not_the_selection():
 
 
 def test_more_than_eight_agents_never_get_an_invented_colour():
-    agents = [f"a{i}" for i in range(13)]              # like tune_dev
+    agents = [f"a{i}" for i in range(13)]              # like tune_dev: in no family
     s = styles_for(agents, ["a12", "a3"])              # no fixed colours: follow the selection
     assert [s["a12"][0], s["a3"][0]] == PALETTE[:2]
-    with pytest.raises(ValueError, match="at most 8"):
+    with pytest.raises(ValueError, match="palette has 8"):
         styles_for(agents, agents[:9])
+
+
+TWELVE = ["adp_plain", "adp_door_memory", "adp_recency_0.95", "qlearning_plain", "astar_replan",
+          "lrta_manhattan", "lrta_zero", "lss_lrta_k10", "lss_lrta_k30", "lss_lrta_k100", "mcts",
+          "pure_mc"]
+
+
+def test_all_twelve_agents_have_fixed_distinct_styles():
+    full = styles_for(TWELVE, TWELVE)
+    assert len({c for c, _, _ in full.values()}) == 12          # 12 colours
+    assert len({m for _, m, _ in full.values()}) == 12          # 12 markers
+    subset = styles_for(TWELVE, ["mcts", "adp_plain"])          # a filter never repaints
+    assert subset["mcts"] == full["mcts"] and subset["adp_plain"] == full["adp_plain"]
 
 
 def test_tint_and_image_colours(run):
@@ -101,8 +114,10 @@ def test_episode_costs_marks_timeouts_change_and_current_episode(run):
     ax = fig.axes[0]
     xs = [line for line in ax.lines if line.get_marker() == "x"]
     assert len(xs) == 1 and list(xs[0].get_xdata()) == [-2, -1, 1]   # the 3 timed-out episodes
-    current = [line for line in ax.lines if line.get_marker() == "o"]
-    assert list(current[0].get_xdata()) == [0]
+    # The current-episode dot: a lone large marker (the agent's line carries small sparse markers).
+    current = [line for line in ax.lines if line.get_marker() == "o"
+               and line.get_linestyle() == "None" and line.get_markersize() == 8]
+    assert len(current) == 1 and list(current[0].get_xdata()) == [0]
     labels = [t.get_text() for t in ax.get_legend().get_texts()]
     assert "timed out at the step limit: cost is a lower bound" in labels
     assert ax.get_yscale() == "linear"                 # costs 4-6 and oracle 6: small span
@@ -133,9 +148,11 @@ def test_ci_bars_lower_bound_distinct_and_not_recovered():
     fig = draw_ci_bars(rows, styles, "recovery (b) episodes")
     ax = fig.axes[0]
     t = texts(fig)
-    assert "5\nd=4" in t and "2\nd=2\nNR 3/10" in t and "NR 10/10 ↑" in t
+    # One text per agent row, in the column right of the bars: value, d, NR k/n.
+    assert t == ["5 · d=4", "2 · d=2 · NR 3/10 →", "NR 10/10 →"]
     assert ax.patches[0].get_hatch() == "////"          # plain ADP's lower bound
-    legend = [x.get_text() for x in ax.get_legend().get_texts()]
+    assert [tick.get_text() for tick in ax.get_yticklabels()] == ["p", "d", "q"]
+    legend = [x.get_text() for x in fig.legends[0].get_texts()]
     assert "interval: 95% t-CI" in legend
     assert any(x.startswith("NR k/n") for x in legend)
     close(fig)
@@ -185,9 +202,9 @@ def test_ci_bars_without_interval_and_log_scale():
              "n_seeds": 10, "n_not_recovered": 0, "lower_bound": False}]
     fig = draw_ci_bars(rows, styles, "seconds per step", log=True,
                        interval_label="range of the 10 seeds' medians")
-    assert fig.axes[0].get_yscale() == "log"
+    assert fig.axes[0].get_xscale() == "log"
     assert "interval: range of the 10 seeds' medians" in [
-        x.get_text() for x in fig.axes[0].get_legend().get_texts()]
+        x.get_text() for x in fig.legends[0].get_texts()]
     assert not fig.axes[0].patches                     # log scale: a dot, never a bar
     assert any(line.get_marker() == "o" for line in fig.axes[0].lines)
     close(fig)
@@ -199,5 +216,5 @@ def test_ci_bars_with_no_values_have_no_meaningless_axis():
              "n_not_recovered": 10, "lower_bound": False}]
     fig = draw_ci_bars(rows, styles, "episodes")
     ax = fig.axes[0]
-    assert list(ax.get_yticks()) == [] and ax.get_ylabel() == "no values: no seed recovered"
+    assert list(ax.get_xticks()) == [] and ax.get_xlabel() == "no values: no seed recovered"
     close(fig)
