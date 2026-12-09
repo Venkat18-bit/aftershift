@@ -55,19 +55,21 @@ class LRTAStarAgent(Agent):
     Parameters
         map_data -- MapData from the runner (layout only; experiments/registry.py)
         h0       -- initial estimates: "manhattan" (c * grid distance to G) or "zero"
-        cost     -- move cost c used in the update (the configs use 1.0, as GridWorld)
+        cost     -- move cost c used in the update (the runner passes the run's cost)
+        initial_doors -- Phase-1 door states from the runner (agents.astar.DoorBelief);
+                         None = the map file's
     """
 
     name = "lrta"
 
-    def __init__(self, map_data, h0="manhattan", cost=1.0):
+    def __init__(self, map_data, h0="manhattan", cost=1.0, initial_doors=None):
         if h0 not in H0_CHOICES:
             raise ValueError(f"h0 must be one of {H0_CHOICES}, got {h0!r}")
         if cost <= 0:
             raise ValueError(f"cost must be > 0, got {cost}")
         self.h0_name = h0
         self.cost = float(cost)
-        self.belief = DoorBelief(map_data)
+        self.belief = DoorBelief(map_data, initial_doors)
         self.goal = map_data.goal
         self.size = map_data.size
         self.H = {}                  # cell -> learned estimate; cells not in H still have h0
@@ -195,13 +197,13 @@ class LSSLRTAStarAgent(LRTAStarAgent):
     Parameters
         map_data  -- MapData from the runner (layout only)
         lookahead -- k, the maximum number of cells expanded per search (team plan: 1, 10, 30, 100)
-        h0, cost  -- as LRTAStarAgent
+        h0, cost, initial_doors -- as LRTAStarAgent
     """
 
     name = "lss_lrta"
 
-    def __init__(self, map_data, lookahead=10, h0="manhattan", cost=1.0):
-        super().__init__(map_data, h0=h0, cost=cost)
+    def __init__(self, map_data, lookahead=10, h0="manhattan", cost=1.0, initial_doors=None):
+        super().__init__(map_data, h0=h0, cost=cost, initial_doors=initial_doors)
         if int(lookahead) != lookahead or lookahead < 1:
             raise ValueError(f"lookahead must be an integer >= 1, got {lookahead}")
         self.k = int(lookahead)

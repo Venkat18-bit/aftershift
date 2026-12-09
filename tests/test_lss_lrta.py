@@ -14,7 +14,7 @@ from sim.schedules import DoorChange, Schedule, blocked_route, load_schedule
 
 MAPS = ("map1_corridors", "map2_offices", "map3_deadends")
 SCHEDULES = REPO_ROOT / "experiments" / "configs" / "schedules"
-REG = {"lss_lrta": lambda seed, map_data, **p: LSSLRTAStarAgent(map_data, **p)}
+REG = {"lss_lrta": lambda seed, map_data, run_env, **p: LSSLRTAStarAgent(map_data, **p)}
 P1 = {"mode": "fixed", "episodes": 60}
 
 # A straight corridor: S at (1,1), G at (1,5), 4 moves.

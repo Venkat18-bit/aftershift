@@ -64,13 +64,13 @@
   "doors_after_change": "A=0;B=0",
   "status": "complete",
   "git": {
-    "commit": "a186a8d197595d7678041541669504e009492417",
-    "dirty": true
+    "commit": "15d87375b4cdf8f8bc4fddd78e1588ad6f574ee7",
+    "dirty": false
   },
   "environment": {
     "python": "3.14.7",
     "numpy": "2.5.4",
-    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    "platform": "Windows-11-10.0.26200-SP0"
   },
   "detailed_logging": false
 }

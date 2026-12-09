@@ -200,19 +200,24 @@ constant, UCT commits to the first path it finds and extra simulations do not he
 
 ## Step 7: registered in the shared runner
 **What:** `experiments/registry.py` gets `"mcts"` and `"pure_mc"` (the lines the plan reserves for Member 2), built
-by `_search_agent(cls)`: the registry calls `factory(seed, map_data, **params)` (merged with Jimil's PR #11), so
-the agent gets the map layout and the run's agent seed; the move model it simulates with (slip_prob, cost,
-penalty) comes from the params, default 0 / 1 / 1 = the core runs.
+by `_search_agent(cls)`: the registry calls `factory(seed, map_data, run_env, **params)`, so the agent gets the
+map layout, the run's agent seed and the run's `RunEnv`.
 
-**Which doors the agent starts from:** map_data's door states (the map file's), the same start as LRTA*, LSS-LRTA*
-and A* replanning (the registry docstring: map_data never holds the live door states). Only one scenario starts
-Phase 1 with a door different from the file: map 1 new shortcut (A closed). There Phase-1 trip 1 believes A open,
-walks 5 moves to A, sees it closed and goes around (28 instead of 18); the belief keeps A closed from then on, so
-every later Phase-1 trip and all of Phase 2 start from the true Phase-1 building ("MCTS gets the initial map",
-team plan). Tested through the real runner (`run_single`).
+**Which doors and which move model the agent starts from** *(rewritten by Vaenkatakrishnan Srinivasan, 2026-12-09,
+after the Phase-1 door fix; see `paper/notes/member3_experiments_notes.md`, "What map-based agents are told before
+the run")*: the BeliefMap starts from the Phase-1 doors, `RunEnv.phase1_doors = schedule.door_states(map_data, None)`,
+the building before the change ("MCTS gets the initial map", team plan). It never starts from the map file's
+`initially_open` values, as the step-1 design decision requires. It simulates moves with the run's own slip_prob,
+cost and penalty, the same values the simulator uses, so the model and the simulator cannot disagree.
+`slip_prob`, `cost` and `penalty` are not accepted as agent params. LRTA*, LSS-LRTA* and A* replanning start from
+the same Phase-1 doors. Tested through the real runner (`run_single`): on map 1 new shortcut (A closed in Phase 1,
+open in the map file) the agent believes A closed from the start, makes no belief correction in Phase 1, and its
+first Phase-1 trip is optimal (18).
 
-**Caution for experiments with slips:** the config's `slip_prob` (simulator) and the agent's `slip_prob` param
-(model) are separate; an experiment with slips must set both to the same value.
+*History:* the version first merged gave the agent the map file's doors and took the move model from params
+(default 0 / 1 / 1). On map 1 new shortcut, Phase-1 trip 1 then believed A open, walked 5 moves to A, saw it closed
+and went around (28 instead of 18). It contradicted the step-1 decision above. The affected runs were rerun after
+the fix (step 9, "Provenance").
 
 ## Step 8: tuning C on development seeds (rule written before the tuning runs)
 **Rule:** the team's rule (`paper/notes/member3_experiments_notes.md`, "Tuning"), unchanged: development seeds
@@ -236,12 +241,21 @@ Try-out (development, not a result): one full run, map 1 blocked route, seed 100
 
 | C | runs | converged | mean rel. excess | std rel. excess | mean raw Phase-2 excess | mean Phase-1 cost | decision |
 |---|---|---|---|---|---|---|---|
-| 1 | 18/18 | 18/18 | 0.5718 | 0.7873 | 581.6 | 3965 | |
-| 10 | 18/18 | 18/18 | 0.4558 | 0.7340 | 372.4 | 3668 | **chosen** |
-| 100 | 18/18 | 18/18 | 0.4559 | 0.7340 | 372.8 | 3668 | |
+| 1 | 18/18 | 17/18 | 0.5728 | 0.7873 | 582.8 | 3964 | rejected: 1 not converged |
+| 10 | 18/18 | 18/18 | 0.4558 | 0.7340 | 372.4 | 3667 | **chosen** |
+| 100 | 18/18 | 18/18 | 0.4559 | 0.7340 | 372.8 | 3667 | |
 
-Pure Monte Carlo (1,000 simulations, reference): mean rel. excess 0.4557, raw 372.3, Phase-1 cost 3668.
+Pure Monte Carlo (1,000 simulations, reference): mean rel. excess 0.4557, raw 372.3, Phase-1 cost 3667.
 **Chosen: C = 10** (used in core_eval and core_dev).
+
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09. The table above is after the Phase-1 door fix
+(`paper/notes/member3_experiments_notes.md`, "What map-based agents are told before the run"): the 12 map 1
+new-shortcut runs were rerun at commit 4ec4370 and the selection was rerun with the same rule. **C = 10 still
+wins.** C = 10, C = 100 and pure MC: each map 1 new-shortcut run's Phase-1 cost fell by exactly 10 (the discovery
+trip) and every Phase-2 metric is unchanged. C = 1, whose UCT detours depend on the search history, changed in
+both phases; seed 103 no longer levels off by the end of Phase 1 (rule not met), so C = 1 is now rejected rather
+than just worse. Before the fix the table read: C = 1: 18/18 converged, 0.5718, 581.6, 3965; C = 10 and 100:
+Phase-1 cost 3668; pure MC: 3668.)*
 
 **What the development runs show (dev seeds; not results):**
 - Blocked route, C = 10: recovery (10%) after 1 episode on every seed; Phase-2 excess is only the discovery trip
@@ -254,14 +268,21 @@ Pure Monte Carlo (1,000 simulations, reference): mean rel. excess 0.4557, raw 37
   (excess 120-430 per seed).
 - C = 100 gives the same routes as C = 10 but about twice the decision time (median 24 against 10 ms per
   move on map 1), because a wider tree runs more playouts from distant cells.
-- Pure Monte Carlo gives the same costs as MCTS with C = 10 on every run: without slips the goal-directed
-  playout already finds the shortest route on the believed map, so the tree has nothing to add.
+- Pure Monte Carlo gives the same costs as MCTS with C = 10 on 17 of the 18 development runs: without slips the
+  goal-directed playout already finds the shortest route on the believed map, so the tree has nothing to add.
+  The exception is map 2 blocked route, seed 107: in one Phase-2 trip (Phase-2 episode 23) MCTS paid 38 against
+  an oracle of 36, a 2-move detour, while pure MC was optimal, so Phase-2 excess is 26 for MCTS and 24 for pure MC.
+  On the evaluation runs (core_eval) the two give identical costs on all 60 paired runs.
+  *(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: this said "on every run", which the integration review
+  found false for that one development run; checked again on the data after the Phase-1 door fix.)*
 
 ## Step 9: evaluation runs (core_eval, evaluation seeds 0-9) — RESULTS
 **Runs:** `python -m experiments.runner --config experiments/configs/core_eval.json --workers 5 --only agent=mcts`
 (then `agent=pure_mc`), 2026-12-07: 60 + 60 runs, all ok, all Phase-1 runs converged. Settings as tuned: 1,000
 simulations per move, epsilon 0.2, MCTS C = 10. Means over 10 seeds per scenario (the ADP / Q-learning numbers are from
 the same `results/core_eval/summary.csv`, run by Member 3; LRTA* / A* runs were not in the results folder yet).
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: the LRTA*, LSS-LRTA* and A* replanning runs (6 labels, 360 runs, and 360
+timing runs) are now in `results/core_eval` and `results/core_eval_timing`, at commit c9f16e4; see `paper/notes/member1_notes.md`.)*
 
 **Blocked route** (Phase-2 excess cost, total over 100 trips; recovery = trips until within 10% of the oracle for 5 trips):
 
@@ -280,8 +301,9 @@ the same `results/core_eval/summary.csv`, run by Member 3; LRTA* / A* runs were 
 on maps 1 / 2 / 3) and never recovers: none of them ever walks next to the door that opened. For MCTS the reason is
 structural: it plans on its belief (door closed), so its plans never pass the door, so it never sees it open.
 
-**Phase-1 cost (blocked-route runs, excess over the oracle):** MCTS and pure MC 0 on every run (they plan on a correct map;
-10 on map 1 new shortcut, the trip that discovers A closed). The learners pay 438-4898 while learning.
+**Phase-1 cost (blocked-route runs, excess over the oracle):** MCTS and pure MC 0 on every run (they plan on a correct map).
+The learners pay 438-4898 while learning. *(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09: after the Phase-1 door fix
+they are 0 on map 1 new shortcut too; before it they paid 10 there, the trip that discovered A closed.)*
 
 **MCTS vs pure MC:** identical Phase-1 and Phase-2 costs on all 60 paired runs (same scenario and seed). Without slips the
 goal-directed playout already follows a shortest route on the believed map, so the tree changes no decision. The tree
@@ -290,11 +312,37 @@ extension) it is still to be tested.
 
 **Decision time** (timing runs, `results/core_eval_timing`, `--timing --workers 4`, no other load; the team's consistency
 check found 0 differences between timing and detailed runs in 360 runs): median time per Phase-2 move, median over the
-60 runs: MCTS 9.0 ms, pure MC 10.5 ms (per scenario 7-16 ms and 9.5-19 ms), against 0.013-0.015 ms for the ADP versions
-and 0.005 ms for Q-learning, so MCTS spends about 600-700 times ADP's median step and about 1,700 times Q-learning's.
+60 runs: MCTS 20.4 ms, pure MC 20.0 ms (per-scenario medians 15.5-35.9 ms and 16.8-39.6 ms), against 0.013-0.015 ms for
+the ADP versions and 0.005 ms for Q-learning. So MCTS spends about 1,400-1,600 times ADP's median step and about
+3,900 times Q-learning's, all measured on the same Windows machine.
 ADP's mean is far above its median (occasional value-iteration bursts, Member 3's notes), so the median understates
-ADP's worst steps. Pure MC is slightly slower than MCTS at the same budget: MCTS's playouts start deeper in the tree,
-closer to G, so they are shorter.
+ADP's worst steps. Pure MC is slower than MCTS at the same budget in every scenario, by 5-17%: MCTS's playouts start
+deeper in the tree, closer to G, so they are shorter. (Pooled over all 60 runs the two medians come out the other way
+round, 20.0 against 20.4 ms, because of how the runs mix across scenarios.)
+
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-09. The figures above replace earlier ones measured on a Mac (MCTS 9.0 ms,
+pure MC 10.5 ms, per scenario 7-16 and 9.5-19 ms, "600-700 times ADP's median step, 1,700 times Q-learning's"). Those
+compared MCTS timed on an M-series Mac with ADP and Q-learning timed on Windows, and the Mac is about 2 times faster for
+MCTS. All 120 MCTS / pure MC timing runs have now been made on the Windows machine that timed ADP and
+Q-learning: 20 at commit 4ec4370 (map 1 new shortcut, after the door fix) and 100 at 15d8737 (same code, only results
+and notes changed since 4ec4370), with `dirty = false`, one after another and with no other load. Consistency check
+after the reruns: 0 differences in summary, segments and 112,212 episode rows over 360 runs. The only settings.json
+differences are the `environment` field of these 100 runs (detailed runs on macOS, timing runs on Windows, same Python
+3.14.7 and NumPy 2.5.4), so the results also reproduce across platforms.)*
+
+**Provenance of the MCTS / pure MC runs** *(added by Vaenkatakrishnan Srinivasan, 2026-12-09)*:
+- The step-8 and step-9 runs (core_eval, core_eval_timing, tune_dev_mcts) were made on macOS from **uncommitted** code at
+  commit a186a8d (settings.json: `dirty = true`; at a186a8d, `agents/mcts.py` was still "not started").
+- They reproduce exactly from the committed code on Windows: seed 0 on the 5 scenarios the door fix does not touch,
+  mcts and pure_mc, **10 runs, 0 differences** (only measured times ignored).
+- All map 1 new-shortcut runs (core_eval 20, core_eval_timing 20, tune_dev_mcts 12) were rerun after the Phase-1 door
+  fix from the clean commit 4ec4370 (`dirty = false`), on Windows. All 52 are ok. In core_eval all 20 levelled off,
+  each run's Phase-1 cost is exactly 10 lower, and every Phase-2 metric is unchanged. The timing-vs-detailed check
+  still gives 0 differences in 360 runs.
+- **Decision times are machine-dependent.** On the same scenario (map 1 blocked route, 10 seeds), MCTS's median
+  Phase-2 step is 7.5 ms on the Mac and 15.7 ms on the Windows machine (pure MC 9.6 against 17.5 ms). So the other 100
+  MCTS / pure MC timing runs were also redone on Windows (2026-12-09); the decision-time figures above are now all from
+  one machine.
 
 **After merging:** Member 3's figures and tables (`results/core_eval/analysis/`) include MCTS and pure MC after
 `python -m analysis.make_figures --experiment core_eval` is rerun (checked on a copy: it runs, 0 timing differences).

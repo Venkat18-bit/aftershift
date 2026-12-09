@@ -226,11 +226,16 @@ def oracle_cost_to_go(map_data, door_states, cost=1.0):
 class DoorBelief:
     """The map as an agent believes it to be (team plan section 3, "Who knows what").
 
-    An agent is given the fixed LAYOUT by the runner (map_data: walls, start, goal, door cells and
-    the map file's starting door states). It is NOT given the live door states. So its belief is:
+    An agent is given the fixed LAYOUT by the runner (map_data: walls, start, goal, door cells) and
+    the door states of PHASE 1 (initial_doors = schedule.door_states(map_data, None), the building
+    before the change; experiments/registry.py RunEnv). It is NOT given the live door states or any
+    later change. So its belief is:
 
         believed_open[d] = the state of door d the LAST time the agent saw it,
-                           or the map file's starting state if it has never seen d.
+                           or its Phase-1 state if it has never seen d.
+
+    initial_doors=None (direct use in unit tests) falls back to the map file's initially_open
+    values. They differ from Phase 1 only on map1 new_shortcut, where the schedule closes A.
 
     The robot sees only doors in its own cell or its 4 neighbouring cells (obs.adjacent_doors), so
     a door far away can be believed open while it is in fact closed, or the reverse. That stale
@@ -240,13 +245,17 @@ class DoorBelief:
     information.
     """
 
-    def __init__(self, map_data):
+    def __init__(self, map_data, initial_doors=None):
         self.grid = map_data.grid
         self.start = map_data.start
         self.goal = map_data.goal
         ids = sorted(map_data.doors)                       # canonical order, as in sim/grid.py
         self.door_cell = {d: map_data.doors[d].cell for d in ids}
-        self.believed_open = {d: map_data.doors[d].initially_open for d in ids}
+        if initial_doors is None:
+            initial_doors = {d: map_data.doors[d].initially_open for d in ids}
+        if set(initial_doors) != set(ids):
+            raise ValueError(f"initial_doors must name every door {ids}, got {sorted(initial_doors)}")
+        self.believed_open = {d: bool(initial_doors[d]) for d in ids}
         self.changes = 0                                   # how many times a belief was corrected
 
     def update(self, observation) -> bool:
@@ -292,17 +301,18 @@ class AStarReplanAgent(Agent):
     their H table.
 
     Parameters
-        map_data -- MapData from the runner (layout only)
-        cost     -- move cost c used for planning (the configs use 1.0, as GridWorld)
+        map_data      -- MapData from the runner (layout only)
+        cost          -- move cost c used for planning (the runner passes the run's cost)
+        initial_doors -- Phase-1 door states from the runner (DoorBelief); None = map file's
     """
 
     name = "astar_replan"
 
-    def __init__(self, map_data, cost=1.0):
+    def __init__(self, map_data, cost=1.0, initial_doors=None):
         if cost <= 0:
             raise ValueError(f"cost must be > 0, got {cost}")
         self.cost = float(cost)
-        self.belief = DoorBelief(map_data)
+        self.belief = DoorBelief(map_data, initial_doors)
         self._plan = None          # cells from where the plan was made to G (None: no plan)
         self._pos = 0              # index of the robot's cell in _plan
         self._pending = "episode"  # reason the next act() must replan; None = keep following

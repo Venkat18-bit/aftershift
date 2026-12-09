@@ -2,7 +2,7 @@
 
 import pytest
 
-from experiments.registry import AGENTS, make_agent
+from experiments.registry import AGENTS, RunEnv, make_agent
 from experiments.runner import check_phase1, levelled_off, phase1_levelling, run_single
 from logging_utils.run_logger import (
     RunLogger, read_agent_log, read_episodes, read_settings, read_steps,
@@ -133,6 +133,102 @@ def test_map_data_holds_the_layout_not_the_live_doors():
 
 def test_make_agent_without_a_map_passes_none():
     assert make_agent("map_recorder", registry=FAKE_AGENTS).map_data is None
+    assert make_agent("env_recorder", registry=FAKE_AGENTS).run_env is None
+
+
+# ---------- RunEnv: Phase-1 doors and the run's move model reach map-based agents ----------
+# Added by Vaenkatakrishnan Srinivasan, 2026-12-08 (integration fix: agents used to start from the
+# map file's doors, which differ from Phase 1 on map1 new_shortcut).
+
+MAP_AGENTS = {"astar_replan": {}, "lrta": {"h0": "manhattan"}, "lss_lrta": {"lookahead": 10},
+              "mcts": {"n_simulations": 100}, "pure_mc": {"n_simulations": 100}}
+
+
+def believed_doors(agent):
+    """The door belief of any map-based agent (Member 1's DoorBelief or Member 2's BeliefMap)."""
+    b = agent.belief
+    return dict(b.believed_open) if hasattr(b, "believed_open") else b.doors()
+
+
+def map1_shortcut():
+    return new_shortcut("map1_corridors", "A", initial_doors={"A": False})
+
+
+def run_and_record_env(schedule, **run_kwargs):
+    """Run the EnvRecorder fake through the real run_single; return the RunEnv it was given."""
+    made = []
+
+    def factory(seed, map_data, run_env):
+        made.append(FAKE_AGENTS["env_recorder"](seed, map_data, run_env))
+        return made[-1]
+    run_single(schedule, "env_recorder", {}, seed=0, phase1=FIXED3, phase2_episodes=1,
+               max_extra=0, registry={"env_recorder": factory}, **run_kwargs)
+    return made[0].run_env
+
+
+def test_runner_gives_the_phase1_doors_and_no_later_change():
+    s, m = map1_shortcut(), load_map("map1_corridors")
+    env = run_and_record_env(s)
+    assert env.phase1_doors == s.door_states(m, None) == {"A": False, "B": True, "C": True}
+    assert env.phase1_doors != s.door_states(m, 0)              # the change (A opens) is not in it
+
+
+def test_runner_gives_the_runs_slip_cost_and_penalty():
+    env = run_and_record_env(map1_shortcut(), slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert (env.slip_prob, env.cost, env.penalty) == (0.1, 2.0, 0.5)
+
+
+@pytest.mark.parametrize("name", sorted(MAP_AGENTS))
+def test_map_agents_start_map1_shortcut_with_door_a_closed(name):
+    m, s = load_map("map1_corridors"), map1_shortcut()
+    agent = make_agent(name, MAP_AGENTS[name], map_data=m, run_env=RunEnv(s.door_states(m, None)))
+    assert believed_doors(agent) == {"A": False, "B": True, "C": True}
+    assert m.doors["A"].initially_open is True                  # the map file says open
+
+
+@pytest.mark.parametrize("name", sorted(MAP_AGENTS))
+def test_map_agents_have_no_phase1_discovery_trip_on_map1_shortcut(name):
+    """End to end. Nothing changes during Phase 1, so an agent that starts from the true Phase-1
+    doors never has to correct a door belief there (with the map file's doors every one of these
+    agents corrected A once, checked 2026-12-08). The planners (A* replanning, LSS-LRTA*, MCTS,
+    pure MC) are then optimal from trip 1 (they used to pay 10 on trip 1). LRTA* is left out of
+    the cost check: its first trips cost more while it learns H, whatever the doors."""
+    res = run_single(map1_shortcut(), name, MAP_AGENTS[name], seed=100, phase1=FIXED3,
+                     phase2_episodes=1, max_extra=0)
+    p1 = res.agent_scalars["p1"]
+    assert p1.get("door_belief_changes", p1.get("belief_changes")) == 0
+    if name != "lrta":
+        phase1 = [e for e in res.episodes if e["phase"] == "phase1"]
+        assert [e["total_cost"] - e["oracle_cost"] for e in phase1] == [0.0, 0.0, 0.0]
+
+
+@pytest.mark.parametrize("name", ["astar_replan", "lrta", "lss_lrta"])
+def test_member1_agents_plan_with_the_runs_cost(name):
+    m = load_map("map2_offices")
+    env = RunEnv({d: m.doors[d].initially_open for d in sorted(m.doors)}, slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert make_agent(name, MAP_AGENTS[name], map_data=m, run_env=env).cost == 2.0
+
+
+@pytest.mark.parametrize("name, params", [("adp_plain", {"n_e": 1}), ("adp_door_memory", {"n_e": 1}),
+                                          ("adp_recency", {"n_e": 1, "decay": 0.95}),
+                                          ("qlearning_plain", {"n_e": 1}),
+                                          ("qlearning_door_memory", {"n_e": 1})])
+def test_map_free_agents_ignore_the_run_env(name, params):
+    m = load_map("map1_corridors")
+    env = RunEnv(map1_shortcut().door_states(m, None), slip_prob=0.1, cost=2.0, penalty=0.5)
+    assert make_agent(name, params, map_data=m, run_env=env).name == name
+
+
+@pytest.mark.parametrize("key", ["slip_prob", "cost", "penalty"])
+def test_move_model_is_not_an_agent_param(key):
+    with pytest.raises(ValueError, match="run settings"):
+        make_agent("lrta", {key: 1.0}, map_data=load_map("map1_corridors"))
+
+
+def test_door_belief_needs_every_door():
+    from agents.astar import DoorBelief
+    with pytest.raises(ValueError, match="every door"):
+        DoorBelief(load_map("map1_corridors"), {"A": False})
 
 
 # ---------- phases and the change time ----------
