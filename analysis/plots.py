@@ -35,6 +35,7 @@ from matplotlib.ticker import FuncFormatter, NullFormatter  # noqa: E402
 
 from analysis.families import FAMILIES  # noqa: E402
 from analysis.load import WINDOW_BEFORE  # noqa: E402
+from analysis.palette_check import grey_lightness  # noqa: E402
 from analysis.stats import ci_note, count_distinct, mean_ci  # noqa: E402
 from analysis.tables import group_runs, write_csv  # noqa: E402
 from analysis.timing import latency_rows  # noqa: E402
@@ -173,13 +174,35 @@ def agent_linestyle(label):
 MARK_EVERY = 5     # line plots: the agent's marker on every 5th point (all points get cluttered)
 
 
-def line_kw(label, marker, legend=False):
-    """Matplotlib keywords for an agent's line: its line style and a sparse marker."""
+# Print safety without changing any colour: shades lighter than this (greyscale lightness, 0-100;
+# e.g. LSS-LRTA* k=100, recency ADP) get a thicker line and a thin dark outline on bars; every
+# marker has a thin dark edge so it stays visible on white paper or a washed-out projector.
+LIGHT_SHADE = 70
+LINE_WIDTH, LIGHT_LINE_WIDTH = 1.5, 2.3
+EDGE_COLOR, EDGE_WIDTH = TEXT, 0.6
+
+
+def is_light(color):
+    return grey_lightness(color) > LIGHT_SHADE
+
+
+def line_kw(label, marker, legend=False, color=None):
+    """Matplotlib keywords for an agent's line: its line style, width (thicker for a light shade
+    when `color` is given) and a sparse marker with a dark edge."""
     kw = {"linestyle": agent_linestyle(label), "marker": marker, "markersize": 4.5,
-          "markeredgecolor": SURFACE, "markeredgewidth": 0.6}
+          "markeredgecolor": EDGE_COLOR, "markeredgewidth": EDGE_WIDTH}
+    if color is not None:
+        kw["linewidth"] = LIGHT_LINE_WIDTH if is_light(color) else LINE_WIDTH
     if not legend:
         kw["markevery"] = MARK_EVERY
     return kw
+
+
+def bar_edge(color, hatch=False):
+    """(edgecolor, linewidth) of a bar: hatched or light shades get a thin dark outline."""
+    if hatch:
+        return TEXT, 0.4
+    return (EDGE_COLOR, EDGE_WIDTH) if is_light(color) else (SURFACE, 0)
 
 
 FAMILY_PANEL_TITLES = {"member1": "LRTA*, LSS-LRTA* vs A* replanning",
@@ -278,7 +301,7 @@ def _draw_window(ax, rows, agents, styles, title, use_log=None, ymax=None):
                       dtype=float)
         means[label] = mean
         ax.fill_between(x, np.maximum(lo, 1e-3), hi, color=color, alpha=0.18, linewidth=0)
-        ax.plot(x, mean, color=color, label=name, **line_kw(label, marker))
+        ax.plot(x, mean, color=color, label=name, **line_kw(label, marker, color=color))
         timed_out = np.array([r["n_timed_out"] > 0 for r in mine])
         if timed_out.any():
             ax.plot(x[timed_out], mean[timed_out], linestyle="none", marker="x",
@@ -318,7 +341,7 @@ def _cost_label(use_log):
 
 def _window_legend(fig, agents, styles, any_timeout, **kw):
     handles = [Line2D([], [], color=styles[a][0], label=styles[a][2],
-                      **line_kw(a, styles[a][1], legend=True)) for a in agents]
+                      **line_kw(a, styles[a][1], legend=True, color=styles[a][0])) for a in agents]
     handles.append(Line2D([], [], color=TEXT, linestyle="--", linewidth=1.0,
                           label="oracle (best route on the true map)"))
     if any_timeout:
@@ -357,7 +380,8 @@ def fig1_change_window(runs, agents, scenarios, out):
                     color=TEXT_2)
             ax.set_xlabel("episodes from the change")
             ax.legend(handles=[Line2D([], [], color=styles[a][0], label=short_name(a),
-                                      **line_kw(a, styles[a][1], legend=True))
+                                      **line_kw(a, styles[a][1], legend=True,
+                                                color=styles[a][0]))
                                for a in members], loc="upper right", fontsize=7)
         axes[0][0].set_ylabel(_cost_label(use_log))
         fig.suptitle(f"{scenario_title(MAIN_SCENARIO, by_scen)}: episode cost around the door "
@@ -475,8 +499,8 @@ def draw_hbars(ax, items, xmax=None, log=False, show_names=True):
                         markeredgewidth=0.5, linestyle="none", zorder=3)
             else:
                 hatch = LOWER_BOUND_HATCH if it.get("lower_bound") else None
-                ax.barh(y, mean, 0.72, color=color, hatch=hatch,
-                        edgecolor=TEXT if hatch else SURFACE, linewidth=0.4 if hatch else 0)
+                edge, width = bar_edge(color, hatch is not None)
+                ax.barh(y, mean, 0.72, color=color, hatch=hatch, edgecolor=edge, linewidth=width)
             if it.get("lo") is not None and it.get("hi") is not None:
                 ax.errorbar(mean, y, xerr=[[mean - it["lo"]], [it["hi"] - mean]],
                             color=TEXT_2, linewidth=1.0, capsize=2, zorder=4)
@@ -767,14 +791,15 @@ def fig5_tradeoff(runs, agents, scenarios, out):
         pooled = mine[0]
         for r in mine[1:]:
             ax.plot(r["phase1_steps_to_level_mean"], r["rel_excess_mean"], marker=marker,
-                    markersize=5, color=color, alpha=0.35, linestyle="none")
+                    markersize=5, color=color, alpha=0.35, linestyle="none",
+                    markeredgecolor=EDGE_COLOR, markeredgewidth=0.4)
         xerr = ([[pooled["phase1_steps_to_level_mean"] - pooled["phase1_ci_lo"]],
                  [pooled["phase1_ci_hi"] - pooled["phase1_steps_to_level_mean"]]])
         yerr = ([[pooled["rel_excess_mean"] - pooled["rel_excess_ci_lo"]],
                  [pooled["rel_excess_ci_hi"] - pooled["rel_excess_mean"]]])
         ax.errorbar(pooled["phase1_steps_to_level_mean"], pooled["rel_excess_mean"],
                     xerr=xerr, yerr=yerr, marker=marker, markersize=9, color=color,
-                    markeredgecolor=SURFACE, markeredgewidth=1.5, linestyle="none",
+                    markeredgecolor=EDGE_COLOR, markeredgewidth=0.8, linestyle="none",
                     elinewidth=1.0, capsize=2, label=name, zorder=3)
     ax.set_xlabel("Phase-1 learning cost: environment steps until levelled off")
     ax.set_ylabel("Phase-2 relative excess cost")
@@ -785,7 +810,7 @@ def fig5_tradeoff(runs, agents, scenarios, out):
     # outside the plot so it never covers a point. "≥" marks a lower bound (timed-out episodes).
     lower = {r["agent"] for r in rows if r["scope"] == "all" and r["rel_excess_lower_bound"]}
     handles = [Line2D([], [], marker=styles[a][1], color=styles[a][0], linestyle="none",
-                      markersize=8, label=styles[a][2] + (" (≥: lower bound)" if a in lower else ""))
+                      markeredgecolor=EDGE_COLOR, markeredgewidth=0.8, markersize=8, label=styles[a][2] + (" (≥: lower bound)" if a in lower else ""))
                for a in agents]
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7)
     fig.text(0.0, -0.04, "Large markers: mean of the 6 scenario means (= mean of all 60 runs), "
@@ -918,7 +943,7 @@ def fig6_latency_detailed(runs, agents, scenarios, out):
                         whiskerprops={"color": TEXT_2}, capprops={"color": TEXT_2})
         for patch, a in zip(bp["boxes"], present):
             patch.set_facecolor(styles[a][0])
-            patch.set_edgecolor(styles[a][0])
+            patch.set_edgecolor(EDGE_COLOR if is_light(styles[a][0]) else styles[a][0])
         for i, (d, a) in enumerate(zip(data, present), start=1):
             ax.plot(i, d.mean(), marker="D", markersize=5, color=TEXT, markerfacecolor=SURFACE,
                     linestyle="none")

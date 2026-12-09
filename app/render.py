@@ -161,9 +161,9 @@ def draw_episode_costs(series, styles, k_current, size=(9.0, 2.8)):
         if not len(ks):
             continue
         color, marker, name = styles[label]
-        ax.plot(ks, costs, color=color, linewidth=1.5, **line_kw(label, marker))
-        handles.append(Line2D([], [], color=color, linewidth=1.5, label=name,
-                              **line_kw(label, marker, legend=True)))
+        ax.plot(ks, costs, color=color, **line_kw(label, marker, color=color))
+        handles.append(Line2D([], [], color=color, label=name,
+                              **line_kw(label, marker, legend=True, color=color)))
         failed = ~success
         if failed.any():
             any_timeout = True
@@ -172,7 +172,7 @@ def draw_episode_costs(series, styles, k_current, size=(9.0, 2.8)):
         at = ks == k_current
         if at.any():
             ax.plot(ks[at], costs[at], linestyle="none", marker="o", markersize=8,
-                    markerfacecolor=color, markeredgecolor=SURFACE, markeredgewidth=2, zorder=5)
+                    markerfacecolor=color, markeredgecolor=TEXT, markeredgewidth=1.2, zorder=5)
         if not oracle_drawn:   # the oracle is the true map's best route: the same for every agent
             oracle_line = ax.step(ks, oracle, where="mid", color=TEXT, linestyle="--",
                                   linewidth=1.0, label="oracle (best route on the true map)")

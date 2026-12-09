@@ -10,9 +10,10 @@ import matplotlib
 import pytest
 
 from analysis.palette_check import delta_e, grey_lightness, min_pair
-from analysis.plots import (AGENT_NAMES, BASE_LINESTYLE, FAMILY_SHADES, MARKERS, SHORT_NAMES,
-                            agent_linestyle, agent_styles, check_registry_names, draw_hbars,
-                            registry_name)
+from analysis.plots import (AGENT_NAMES, BASE_LINESTYLE, EDGE_COLOR, EDGE_WIDTH, FAMILY_SHADES,
+                            LIGHT_LINE_WIDTH, LINE_WIDTH, MARKERS, SHORT_NAMES, agent_linestyle,
+                            agent_styles, bar_edge, check_registry_names, draw_hbars, is_light,
+                            line_kw, registry_name)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -62,6 +63,17 @@ def test_bases_are_darkest_and_dashed():
                          ("qlearning_plain", "member3")):
         assert s[base][0] == FAMILY_SHADES[family][0] and agent_linestyle(base) == BASE_LINESTYLE
     assert agent_linestyle("mcts") == "-" and agent_linestyle("lss_lrta_k30") == "-"
+
+
+def test_light_shades_get_thicker_lines_and_dark_edges_for_print():
+    s = agent_styles(TWELVE)
+    light = [a for a in TWELVE if is_light(s[a][0])]
+    assert light == ["adp_recency_0.95", "lss_lrta_k30", "lss_lrta_k100"]   # greyscale 84, 78, 90
+    kw = line_kw("lss_lrta_k100", s["lss_lrta_k100"][1], color=s["lss_lrta_k100"][0])
+    assert kw["linewidth"] == LIGHT_LINE_WIDTH > LINE_WIDTH and kw["markeredgecolor"] == EDGE_COLOR
+    assert line_kw("mcts", "o", color=s["mcts"][0])["linewidth"] == LINE_WIDTH
+    assert bar_edge(s["lss_lrta_k100"][0]) == (EDGE_COLOR, EDGE_WIDTH)   # outlined bar
+    assert bar_edge(s["mcts"][0])[1] == 0                                  # dark shade: none
 
 
 def test_check_registry_names_catches_a_misleading_label():

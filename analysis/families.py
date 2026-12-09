@@ -123,6 +123,57 @@ def family_rows(resolved, outside=()):
     return rows
 
 
+def member_labels(resolved, key):
+    """Config labels of one family (members and base) that have runs; () if not resolved."""
+    for r in resolved:
+        if r.family.key == key and r.status != "skipped":
+            return (*r.labels, r.base_label)
+    return ()
+
+
+# The metrics of the compact family table (the paired metrics, in the same order).
+SUMMARY_METRICS = PAIRED_METRICS
+
+
+def family_summary_rows(stats, paired, resolved, metrics=SUMMARY_METRICS):
+    """Rows of table_family_summary.csv: per family, scenario, agent (members, then the base) and
+    metric, the agent's own statistics from table_stats (mean, 95% t-CI, d, NR) next to its paired
+    difference to the family's base from table_paired_vs_family_base (empty for the base itself).
+    Nothing is recomputed: both inputs are the rows written to those CSVs.
+    first_episode_timed_out: seeds whose first Phase-2 episode hit the step limit; for those the
+    first-episode cost is a lower bound (and so is a difference that includes it)."""
+    stat = {(r["scenario"], r["agent"], r["metric"]): r for r in stats}
+    diff = {(r["family"], r["scenario"], r["agent"], r["metric"]): r for r in paired}
+    scenarios = list(dict.fromkeys(r["scenario"] for r in stats))
+    rows = []
+    for fam in resolved:
+        if fam.status == "skipped":
+            continue
+        for scenario in scenarios:
+            for label in (*fam.labels, fam.base_label):
+                success = stat.get((scenario, label, "first_phase2_episode.success"))
+                for metric in metrics:
+                    s = stat.get((scenario, label, metric))
+                    if s is None:
+                        continue
+                    d = diff.get((fam.family.key, scenario, label, metric), {})
+                    timed_out = ""
+                    if metric == "first_phase2_episode.cost" and success is not None:
+                        timed_out = round(success["n_seeds"] * (1 - success["mean"]))
+                    rows.append({
+                        "family": fam.family.key, "member": fam.family.member,
+                        "scenario": scenario, "map": s["map"], "test": s["test"],
+                        "agent": label, "role": "base" if label == fam.base_label else "member",
+                        "base": fam.base_label, "metric": metric, "n_seeds": s["n_seeds"],
+                        "mean": s["mean"], "ci_lo": s["ci_lo"], "ci_hi": s["ci_hi"],
+                        "n_distinct": s["n_distinct"], "n_not_recovered": s["n_not_recovered"],
+                        "first_episode_timed_out": timed_out,
+                        "diff_vs_base": d.get("mean_diff"), "diff_t_ci_lo": d.get("t_ci_lo"),
+                        "diff_t_ci_hi": d.get("t_ci_hi"), "diff_n_pairs": d.get("n_pairs"),
+                        "diff_n_distinct": d.get("n_distinct")})
+    return rows
+
+
 def family_paired_rows(runs, resolved, scenarios, metrics=PAIRED_METRICS):
     """Rows of table_paired_vs_family_base.csv: per family (not skipped), every member agent
     against the family's base, per seed (difference = member - base). Reuses tables.paired_rows,

@@ -7,9 +7,10 @@ import numpy as np
 import pytest
 
 from analysis.families import (FAMILIES, HYPOTHESES, Family, agents_outside_families,
-                               family_paired_rows, family_rows, resolve_families, resolve_family)
+                               family_paired_rows, family_rows, family_summary_rows,
+                               member_labels, resolve_families, resolve_family)
 from analysis.load import RunRecord
-from analysis.tables import paired_rows
+from analysis.tables import paired_rows, stats_rows
 
 SCEN = "map2_offices_blocked_route"
 M1 = next(f for f in FAMILIES if f.key == "member1")
@@ -118,6 +119,22 @@ def test_skipped_families_add_no_rows():
     rows = family_paired_rows(runs_core(), resolve_families(config(("adp_plain", "adp_plain"))),
                               [SCEN], metrics=("rel_excess",))
     assert rows == []
+
+
+def test_family_summary_puts_own_statistics_next_to_the_paired_difference():
+    runs, resolved = runs_core(), resolve_families(CORE)
+    labels = ["adp_plain", "adp_door_memory", "adp_recency_0.95", "qlearning_plain"]
+    stats = stats_rows(runs, labels, [SCEN], metrics={"rel_excess": "phase2"})
+    paired = family_paired_rows(runs, resolved, [SCEN], metrics=("rel_excess",))
+    rows = family_summary_rows(stats, paired, resolved, metrics=("rel_excess",))
+    assert [r["agent"] for r in rows] == labels                 # members, then the base
+    door = rows[1]
+    assert (door["role"], door["mean"], door["n_distinct"]) == ("member", 2.0, 3)
+    assert door["diff_vs_base"] == 0.0 and door["diff_n_pairs"] == 3       # -1, 0, +1
+    base = rows[-1]
+    assert base["role"] == "base" and base["diff_vs_base"] is None and base["mean"] == 2.0
+    assert member_labels(resolved, "member3") == tuple(labels)
+    assert member_labels(resolved, "member1") == ()             # skipped: no runs
 
 
 def test_family_dataclass_is_frozen():

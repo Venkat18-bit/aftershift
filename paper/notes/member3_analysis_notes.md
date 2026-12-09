@@ -16,6 +16,7 @@ the command give byte-identical output files.
   [Paired comparisons](#paired-comparisons-against-plain-adp-results) ·
   [Families](#families-each-method-against-its-own-base-analysisfamiliespy) ·
   [Hypotheses](#hypotheses-h3-and-h4-analysishypothesespy) ·
+  [H1](#hypothesis-h1-analysishypothesespy) ·
   [Figures 1–3](#figures-13-analysisplotspy) · [Figures 4–6](#figures-46-analysisplotspy)
 - [Timing runs: consistency check](#timing-runs-consistency-check-analysistimingpy)
 - [Limitations and open items](#limitations-and-open-items)
@@ -467,6 +468,67 @@ routes passed 2–6 moves from the door, while the robot sees only doors next to
 observations and N_e = 1, a door learned to be closed is never re-checked. The change is therefore
 invisible to all four agents, including door-memory ADP, whose memory of the door stays "closed".
 
+## Hypothesis H1 (analysis/hypotheses.py)
+H1 is Member 1's hypothesis (Jimil Patel). The analysis code was written by Vaenkatakrishnan
+Srinivasan (analysis owner) on 2026-12-09, from Member 1's `core_eval` entries
+(`lrta_manhattan`, `lrta_zero`, `lss_lrta_k10/k30/k100`; k = 1 is identical to `lrta_manhattan`,
+see `member1_notes.md`). For Jimil to confirm.
+
+**Statement (team plan, section 5, word for word):** "After a change, LSS-LRTA\* returns within 10%
+of oracle cost in fewer trips than LRTA\*; larger search spaces need fewer trips but more time per
+decision; grid-distance start beats zero."
+
+**How it is tested.** "Trips to return within 10% of oracle cost" = recovery (b) at θ = 10%
+(episodes until 5 consecutive episodes within 10% of the oracle), the same measure as H3. "After a
+change" = all 6 scenarios. Three parts, each reported separately:
+- **H1a, LSS-LRTA\* vs LRTA\*:** each LSS-LRTA\* size against LRTA\* with the same grid-distance
+  start (`lrta_manhattan`). Per seed: *pass* if LSS-LRTA\* needs strictly fewer episodes. A tie is
+  not "fewer". If LSS-LRTA\* recovered and LRTA\* did not, the seed passes; if LSS-LRTA\* did not
+  recover, it fails. If neither recovered, the seed is counted as "condition does not arise".
+  A comparison **holds** on a scenario if ≥ 8 of the 10 seeds pass. It is **untested** if no seed
+  has the condition.
+- **H1b, larger search spaces:** k = 1 (`lrta_manhattan`), 10, 30, 100, per scenario.
+  - **Fewer trips:** the recovery-(b) mean over recovered seeds must not increase with k. More
+    not-recovered seeds counts as more trips; equal means do not break the order.
+  - **More time per decision:** the **pooled mean** seconds per decision from the `--timing` runs
+    must increase with k. Median and 95th percentile are shown next to it.
+  - Every place where the order breaks is named (e.g. "k = 100 vs k = 30").
+- **H1c, grid-distance vs zero start:** `lrta_manhattan` vs `lrta_zero`, using the same seed rule as
+  H1a. Phase-1 learning cost of both is reported as context, not as part of the verdict.
+
+**Rules fixed after a first look at the logged data (honesty record).** H1 states no threshold
+and does not say which latency statistic is "time per decision". Both rules were fixed on
+2026-12-09, **after a first look at the logged data**, as the H3 edge-case rules were:
+1. **≥ 8 of 10 seeds.** H1 states no threshold, so we reuse the ≥ 8 of 10 bar of H3/H4 for
+   consistency.
+2. **Pooled mean latency** for "time per decision". The mean includes the planning steps; the
+   median of A\* replanning and LSS-LRTA\* is about 1 µs because most steps only follow a planned
+   path.
+
+What had been seen when the rules were fixed:
+- `member1_notes.md`'s latency table: means 4.7 / 11.1 / 12.2 / 11.1 µs for k = 1 / 10 / 30 / 100,
+  so k = 100 was already known not to be slower than k = 30;
+- its single-seed recovery episodes on map 2 (11 / 5 / 3 / 1);
+- the earlier observation (honesty statement above) that recovery (b) is the same in all 10 seeds
+  of every agent × scenario cell.
+
+The per-seed H1 outcomes had not been computed. The rules were not changed after the H1 code ran.
+
+**Consequence of identical seeds.** Member 1's agents are deterministic and there are no slips, so
+recovery (b) has one value per cell (d = 1). The ≥ 8 of 10 rule is therefore effectively
+all-or-nothing here: every comparison is 10/10 or 0/10.
+
+Output:
+- `hypotheses_h1.csv`: H1a and H1c, one row per scenario and comparison, with the per-seed
+  outcomes;
+- `hypotheses_h1_k.csv`: H1b, one row per scenario;
+- the "## H1" section of `hypotheses.md`, generated from the two CSVs.
+
+Tests: `tests/test_analysis_h1.py` (every edge case, the k ordering with a named break, latency
+rows, the markdown).
+
+**Results:** filled in from the rebuilt CSVs (step 4 of the 12-agent plan), never before.
+
 ## Figures 1–3 (analysis/plots.py)
 Each figure is written as a PNG next to the CSV of exactly the numbers drawn in it (its table
 view). Reruns give byte-identical PNGs and CSVs.
@@ -724,7 +786,9 @@ bootstrap (10,000 resamples) intervals.
   the max and Q-learning's microsecond steps differ more. Read the latency to about one
   significant figure.
 - **Rules fixed after a first look:** the H3 edge-case rules and the H4 definition (see the
-  honesty statement). None of them affected a verdict.
+  honesty statement). None of them affected a verdict. The two H1 rules (≥ 8 of 10 seeds; the
+  pooled mean as "time per decision") were also fixed after a first look at the logged data
+  (section "Hypothesis H1").
 - **Figure 5 deviates from the plan:** its CI is over the 6 scenario means instead of the 60 runs
   (see figure 5).
 - **The oracle is the breadth-first-search stand-in** until `agents/astar.py` exists. It gives
@@ -735,19 +799,17 @@ bootstrap (10,000 resamples) intervals.
   ADP, and H3/H4, which name the ADP versions. Teammates' families (`analysis/families.py`) are
   compared with their own base automatically once their runs are in the config; members 1 and 2
   confirm their family definitions in review.
-- **Open: agent colours beyond 8 agents (to do before the full team experiment).** The palette
-  has 8 validated colours (`analysis/plots.py` `PALETTE`), one per agent in config order, and
-  `agent_styles` refuses a 9th rather than inventing one.
-  - The full team experiment will have more than 8 agents: LRTA*, several LSS-LRTA* sizes, A*
-    replanning, MCTS, pure Monte Carlo, and the four ADP / Q-learning agents. The analysis
-    figures would then stop with an error, and the dashboard could only colour a selection of at
-    most 8.
-  - **Planned scheme:** one hue per family (`analysis/families.py`), with shades of that hue for
-    the variants, e.g. LSS-LRTA* sizes from light to dark. Each family's base gets the darkest
-    shade, or a neutral, plus a distinct marker or line style.
-    - Identity would then never rest on colour alone: legends always, markers per variant.
-  - The shades must pass the palette validator (lightness band and colour-vision separation of
-    neighbouring shades) before use.
-  - Not done yet: it needs the teammates' final agent lists.
-  - The dashboard already uses neutral dark ink, not a palette colour, as its accent colour, so
-    no slot is taken by the interface.
+- **Done (2026-12-09): agent colours for 12 agents.** One hue per family (`analysis/plots.py`
+  `FAMILY_SHADES`): Member 1 blues, Member 2 oranges, Member 3 magentas. The family's base gets the
+  darkest shade and a dashed line, and the members get lighter shades in config order.
+  - Every agent has its own marker (12), every marker has a thin dark edge, and the lightest shades
+    get a thicker line and an outlined bar for printing.
+  - Measured with `analysis/palette_check.py` (OKLab ΔE, Machado 2009 colour-vision simulation):
+    closest pair inside a family ΔE 12.5 (Member 1), 29.9 (Member 2), 15.1 (Member 3); ≥ 11.0
+    under simulated protan/deutan/tritan.
+  - **Member 1's six shades stay below the usual ΔE 15**, so identity never rests on colour alone:
+    a marker per agent, a legend or axis names in every figure, and the CSV.
+  - Agents of no family use the old 8-slot `PALETTE`; more than 8 of them, or more than 12 agents,
+    is refused rather than given an invented colour.
+  - The dashboard uses neutral dark ink as its accent colour, so no slot is taken by the
+    interface.
