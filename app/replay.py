@@ -182,6 +182,20 @@ def card_rows(labels, per_row):
     return [list(labels[i:i + per_row]) for i in range(0, len(labels), per_row)]
 
 
+# One representative per method for the default selection: the base and the middle LSS-LRTA*
+# size of Member 1, MCTS, and the ADP family's extremes plus its base. Every agent stays selectable.
+DEFAULT_REPLAY = ("astar_replan", "lss_lrta_k30", "mcts", "adp_plain", "adp_recency_0.95",
+                  "qlearning_plain")
+DEFAULT_COUNT = 6      # used only when an experiment has none of the preferred agents
+
+
+def default_selection(available, preferred=DEFAULT_REPLAY, count=DEFAULT_COUNT):
+    """The agents shown by default, in the experiment's config order (`available`): the preferred
+    ones that have runs; if none has, the first `count` agents."""
+    chosen = [a for a in available if a in preferred]
+    return chosen if chosen else list(available[:count])
+
+
 # ---------- the grid picture ----------
 
 # Cell codes for the renderer (app/render.py colours them). Higher codes are drawn over lower:

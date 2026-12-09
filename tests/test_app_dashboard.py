@@ -49,8 +49,12 @@ def test_default_view_is_map2_blocked_route_seed0_at_the_change(app):
     assert by_key(app.selectbox, "experiment").value == "core_eval"
     assert by_key(app.selectbox, "replay_scenario").value == "map2_offices_blocked_route"
     assert by_key(app.selectbox, "replay_seed").value == 0
-    assert by_key(app.multiselect, "replay_agents").value == [
-        "adp_plain", "adp_door_memory", "adp_recency_0.95", "qlearning_plain"]
+    # One representative per method (app.replay.DEFAULT_REPLAY), in config order; all 12 can be
+    # added from the picker.
+    picker = by_key(app.multiselect, "replay_agents")
+    assert picker.value == ["adp_plain", "adp_recency_0.95", "qlearning_plain", "astar_replan",
+                            "lss_lrta_k30", "mcts"]
+    assert len(picker.options) == 12
     assert by_key(app.slider, "replay_k").value == 0
     assert by_key(app.slider, "replay_t").value == 0
     assert "Phase-2 episode 0" in " ".join(m.value for m in app.markdown)
@@ -90,12 +94,18 @@ def test_race_view_finishing_order_and_counters_match_the_logs(app):
     assert "nobody has reached the goal yet" in finishing(app)
     assert "run episode 214" in " ".join(m.value for m in app.markdown)   # shown once, above
     by_key(app.button, "replay_end").click().run()
+    # Run episode 214 (tau) of each agent's episodes.csv, map 2 blocked route, seed 0: A* replanning
+    # and MCTS 60 steps (a shared rank), LSS-LRTA* k=30 76, recency ADP 186, Q-learning 379,
+    # plain ADP timed out at 900. Every selected agent is listed.
     assert finishing(app) == (
-        "**Finishing order:** 1. recency ADP (λ = 0.95) — 186 steps · "
-        "2. Q-learning (α = 1.0) — 379 steps · 3. door-memory ADP — 507 steps · "
-        "timed out: plain ADP (900)")
-    cost = {m.value for m in app.metric if m.label == "Cost"}
-    assert cost == {"904", "652", "190", "498"}        # the logged episode totals (Step 1)
+        "**Finishing order:** 1. astar_replan — 60 steps · 1. mcts — 60 steps · "
+        "3. lss_lrta_k30 — 76 steps · 4. recency ADP (λ = 0.95) — 186 steps · "
+        "5. Q-learning (α = 1.0) — 379 steps · timed out: plain ADP (900)")
+    cost = sorted(m.value for m in app.metric if m.label == "Cost")
+    assert cost == sorted(COSTS_AT_CHANGE)              # the logged episode totals
+
+
+COSTS_AT_CHANGE = ["904", "190", "498", "60", "76", "60"]   # default agents, config order
 
 
 def test_layout_switch_defaults_to_one_row_and_keeps_the_cards(app):
@@ -107,7 +117,7 @@ def test_layout_switch_defaults_to_one_row_and_keeps_the_cards(app):
                for t in (m.value for m in app.markdown))
     by_key(app.radio, "replay_layout").set_value("2 per row").run()
     assert not app.exception
-    assert {m.value for m in app.metric if m.label == "Cost"} == {"904", "652", "190", "498"}
+    assert sorted(m.value for m in app.metric if m.label == "Cost") == sorted(COSTS_AT_CHANGE)
 
 
 def test_behind_the_scenes_shows_the_logged_adp_counters(overview):
@@ -137,21 +147,23 @@ def test_comparison_page_defaults_and_latency(overview):
     assert any("Why no t-interval for latency" in m.value for m in at.markdown)
 
 
-def test_member_page_shows_member3_vs_qlearning_and_teammates_not_run_yet(overview):
+def test_member_page_shows_every_family_complete_against_its_base(overview):
     at = overview.switch_page("pages/member.py").run()
     assert not at.exception, at.exception
-    assert by_key(at.selectbox, "member_family").value == "member3"   # the first family that ran
-    text = " ".join(m.value for m in at.markdown)
-    assert "base: **qlearning_plain**" in text
-    assert "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**" in text
-    assert len(at.dataframe) >= 4                    # metrics, paired, H3, H4
-    assert by_key(at.slider, "member_member3_k").value == 0          # its own replay timeline
-    by_key(at.selectbox, "member_family").set_value("member1").run()
-    assert not at.exception
-    assert any(i.value.startswith("not run yet: no runs of lrta, lss_lrta") for i in at.info)
-    assert "not tested yet" in " ".join(m.value for m in at.markdown)  # H1
-    by_key(at.selectbox, "member_family").set_value("member2").run()
-    assert any("no hypothesis of their own" in c.value for c in at.caption)
+    assert by_key(at.selectbox, "member_family").value == "member1"   # the first family that ran
+    bases = {"member1": "astar_replan", "member2": "pure_mc", "member3": "qlearning_plain"}
+    for key, base in bases.items():
+        by_key(at.selectbox, "member_family").set_value(key).run()
+        assert not at.exception, (key, at.exception)
+        text = " ".join(m.value for m in at.markdown)
+        assert f":green-badge[runs complete] · base: **{base}**" in text, key
+        assert not at.info and not at.warning, key            # nothing "not run yet"
+        assert by_key(at.slider, f"member_{key}_k").value == 0   # its own replay timeline
+        if key == "member3":
+            assert "**H3 holds on 1 of 3 blocked-route maps (map2_offices).**" in text
+            assert len(at.dataframe) >= 4                    # metrics, paired, H3, H4
+        if key == "member2":
+            assert any("no hypothesis of their own" in c.value for c in at.caption)
 
 
 def test_results_page_shows_every_figure_with_its_caption(overview):

@@ -11,7 +11,7 @@ import pytest
 from app.data import index_experiment, load_replay_run
 from app.replay import (DOOR_CLOSED, DOOR_OPEN, FLOOR, GOAL, MOVING, NO_EPISODE, REACHED_GOAL,
                         ROBOT, ROUTE, START, TIMED_OUT, WALL, Frame, card_rows, clamp,
-                        cost_window,
+                        cost_window, default_selection,
                         episode_costs, finishing_order, frame, max_steps, progress,
                         grid_codes, jump_to_change, offset_range, play_tick, sync_length)
 from tests.app_fakes import DEFAULT_EPISODE, MAP, write_experiment, write_run
@@ -143,6 +143,18 @@ def test_card_rows_wrap_after_the_row_length():
     assert card_rows(four + ["lrta"], 4) == [four, ["lrta"]]
     assert card_rows(four, 2) == [["p", "d"], ["r", "q"]]
     assert card_rows([], 4) == []
+
+
+def test_default_selection_one_per_method_in_config_order():
+    twelve = ["adp_plain", "adp_door_memory", "adp_recency_0.95", "qlearning_plain",
+              "astar_replan", "lrta_manhattan", "lrta_zero", "lss_lrta_k10", "lss_lrta_k30",
+              "lss_lrta_k100", "mcts", "pure_mc"]
+    assert default_selection(twelve) == ["adp_plain", "adp_recency_0.95", "qlearning_plain",
+                                         "astar_replan", "lss_lrta_k30", "mcts"]
+    assert default_selection(["mcts", "x"]) == ["mcts"]          # only those that have runs
+    other = [f"a{i}" for i in range(13)]                         # e.g. tune_dev: none preferred
+    assert default_selection(other) == other[:6]
+    assert default_selection([]) == []
 
 
 def test_play_tick_stops_at_the_end():

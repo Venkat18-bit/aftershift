@@ -82,8 +82,7 @@ if fam.status == "skipped":
     st.stop()
 
 agents = [*fam.labels, fam.base_label]
-names = {a: s[2] for a, s in render.styles_for(index.agents, agents).items()} \
-    if len(agents) <= 8 else {}
+names = {a: s[2] for a, s in render.styles_for(index.agents, agents).items()}
 scenario, seed = widgets.run_picker(index, key="member")
 
 replay_tab, metrics_tab, hyp_tab = st.tabs(["Replay", "Metrics vs base", "Hypotheses"])

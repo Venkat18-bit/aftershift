@@ -11,6 +11,7 @@ from analysis.families import HYPOTHESES
 from analysis.plots import MAIN_SCENARIO
 from app import render, widgets
 from app.data import default_choice, scenario_label
+from app.replay import default_selection
 from app.results_data import (ANALYSIS_DIR, DEFAULT_METRIC, METRICS, REQUIREMENTS, comparison,
                               display_rows, hypothesis_status)
 
@@ -37,11 +38,11 @@ metrics = list(METRICS)
 metric = c[1].selectbox("Metric", metrics, format_func=lambda m: METRICS[m]["label"],
                         index=metrics.index(DEFAULT_METRIC), key="cmp_metric")
 try:
-    names = {a: s[2] for a, s in render.styles_for(index.agents, index.agents[:8]).items()}
+    names = {a: s[2] for a, s in render.styles_for(index.agents, index.agents).items()}
 except ValueError:
     names = {}
-agents = st.multiselect("Agents", index.agents, default=index.agents[:8], key="cmp_agents",
-                        format_func=lambda a: names.get(a, a))
+agents = st.multiselect("Agents", index.agents, default=default_selection(index.agents),
+                        key="cmp_agents", format_func=lambda a: names.get(a, a))
 
 spec = METRICS[metric]
 rows, missing = comparison(analysis_dir, scenario, metric, agents)
