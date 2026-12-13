@@ -515,11 +515,13 @@ the plan:
   25% fewer).
 - **Q-learning:** fails everywhere. It needs 17 / 26 / 30 episodes against plain ADP's 3 / 5 / 4.
 
-**H4, result: untested.** In all 60 new-shortcut runs (4 agents × 3 maps × 10 seeds) no agent
+**H4, result: untested.** In all 120 new-shortcut runs (4 agents × 3 maps × 10 seeds) no agent
 observed the opened door in Phase 2, so none used it. Every agent kept its old route for all 100
 Phase-2 episodes, and none recovered. H4's condition, "after seeing it", never arose. The data
 therefore neither confirm nor refute H4. What they do show: none of the four agents discovers a
 shortcut it cannot see.
+*(Edited by Vaenkatakrishnan Srinivasan, 2026-12-13: the run count read "60"; 4 agents × 3 maps ×
+10 seeds is 120, as `hypotheses_h4.csv` shows (12 rows of 10 seeds). Nothing else changed.)*
 - **Threshold for the door-memory part** (confirmed by the owner): "uses it soon" in at least 8 of
   10 seeds, the same as H3. It was not applied here, because no run saw the door.
 

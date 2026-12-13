@@ -207,8 +207,8 @@ and Dyna-Q+'s time-based bonus is exactly what our agents lack.
 
 Other methods could have been used. D\textsuperscript{*} Lite
 \cite{koenig2002dstarlite} replans incrementally, reusing earlier search effort when edge costs
-change. Our \Astar{} replanning replans from scratch and learns only door states, so it is
-D\textsuperscript{*} Lite's simple counterpart. Deep reinforcement learning
+change. Our \Astar{} replanning replans from scratch and learns only door states, whereas
+D\textsuperscript{*} Lite reuses earlier search effort incrementally. Deep reinforcement learning
 \cite{mnih2015human}, e.g.\ with Double Q-learning \cite{vanhasselt2016double}, replaces the
 Q-table with a neural network. Earlier versions of our proposal used D\textsuperscript{*} Lite,
 Dyna-Q+ and Double DQN. They were replaced because each team member must implement an algorithm from
@@ -870,6 +870,17 @@ where the robot can see it. Testing this, together with slips (H2) and repeated 
 future work.
 % src: summary numbers repeated from Results (sources above); follow-up designs: AN "Why no agent
 %      finds the shortcut", "Possible follow-ups".
+
+% Unnumbered back-matter sections, in the template's order (before the references).
+\section*{Author Contributions}
+Jimil Patel implemented \Astar{}, \Astar{} replanning, \LRTA{} and \LSS{}. Shrishail Patil
+implemented MCTS and pure Monte Carlo search. Vaenkatakrishnan Srinivasan implemented the maps, the
+simulator, the ADP versions, Q-learning, the experiment runner, the analysis and the dashboard.
+
+\section*{Acknowledgments}
+Claude Code (Anthropic) was used as a coding and writing assistant, as permitted by the course
+rules. All algorithms were implemented and verified by the authors, who are responsible for all
+results and text.
 
 % References and End of Paper
 % These lines must be placed at the end of your paper
