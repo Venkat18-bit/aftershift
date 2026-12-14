@@ -33,10 +33,14 @@
 
 \setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
 
-% Custom macros (names of the algorithms).
-\newcommand{\Astar}{A\textsuperscript{*}}
-\newcommand{\LRTA}{LRTA\textsuperscript{*}}
-\newcommand{\LSS}{LSS-LRTA\textsuperscript{*}}
+% Custom macros (names of the algorithms). Always written with {} after the name, e.g.
+% "\Astar{} replanning", so the following space is kept. The star is a math superscript
+% (\ensuremath works in text and in math), not \textsuperscript, which the template's text font
+% package (newtxtext) may redefine.
+\newcommand{\Astar}{A\ensuremath{^{*}}}
+\newcommand{\LRTA}{LRTA\ensuremath{^{*}}}
+\newcommand{\LSS}{LSS-LRTA\ensuremath{^{*}}}
+\newcommand{\DLite}{D\ensuremath{^{*}}~Lite}
 
 % ---------------------------------------------------------------------------------------------
 % SOURCE COMMENTS. Every number in this file has a "% src:" comment naming where it comes from.
@@ -115,19 +119,13 @@ question is: \emph{when a previously reliable route suddenly changes, which appr
 fastest, how much does adaptation cost, and under what conditions does each fail?}
 % src: research question worded as in TC section 2.
 
-We do not propose new algorithms. Our contribution is a controlled, reproducible comparison:
-\begin{itemize}
-\item one simulator with saved disruption scenarios (a blocked route and a new shortcut on three
-  maps), identical for every agent;
-\item twelve agents in three families, each method compared with its own base version: \LRTA{}
-  and \LSS{} against \Astar{} replanning, MCTS against pure Monte Carlo, and three ADP versions
-  against Q-learning;
-\item a two-phase protocol with a seeded change time, an oracle reference, tuning on
-  development seeds by a rule fixed before any tuning run, and 10 evaluation seeds reported with
-  the number of distinct runs behind every confidence interval;
-\item an analysis of \emph{why} each method succeeds or fails, backed by the step logs;
-\item complete logs of all runs, a replay dashboard and the code, so every number can be checked.
-\end{itemize}
+We do not propose new algorithms. Our contribution is a controlled, reproducible comparison: one
+simulator with saved disruption scenarios (a blocked route and a new shortcut on three maps);
+twelve agents in three families, each compared with its own base (\LRTA{} and \LSS{} against
+\Astar{} replanning, MCTS against pure Monte Carlo, three ADP versions against Q-learning); a
+two-phase protocol with a seeded change time, an oracle, tuning by a rule fixed in advance, and 10
+seeds reported with the number of distinct runs behind every interval; an analysis of \emph{why}
+each method succeeds or fails; and complete logs, a replay dashboard and the code.
 % src: 12 agents and families: families.csv; tuning rule fixed before runs: EXP "Tuning";
 % src: 10 seeds and distinct runs: AN "Statistics".
 
@@ -138,85 +136,38 @@ can forget the old building. No method in our study discovers an improvement it 
 % =============================================================================================
 \section{Background}
 
-\paragraph{MDPs and value iteration.} A Markov decision process has states $s$, actions $a$,
-transition probabilities $P(s'\mid s,a)$ and, in our cost-minimising form, step costs
-$c(s,a,s')$ \cite[Ch.~17]{russell2021aima}. Value iteration repeats the Bellman update
-\begin{equation}
-U_{i+1}(s) = \min_a \sum_{s'} P(s'\mid s,a)\,\bigl[c(s,a,s') + \gamma\, U_i(s')\bigr],
-\label{eq:bellman}
-\end{equation}
-with $U(G)=0$ at an absorbing goal, until the largest change is small. The textbook's maximum
-over rewards becomes a minimum over costs. Our trips end at a reachable goal and every move costs
-$c>0$. This is an episodic stochastic shortest-path problem, for which the undiscounted update
-($\gamma=1$) converges \cite{bertsekas1991ssp}.
+We use the cost-minimising form of MDPs and value iteration \cite[Ch.~17]{russell2021aima}. Our
+trips end at a reachable goal and every move costs $c>0$, an episodic stochastic shortest-path
+problem for which undiscounted value iteration ($\gamma=1$) converges \cite{bertsekas1991ssp}.
+\Astar{} \cite{hart1968formal} with Manhattan distance times $c$ returns optimal paths on our grid
+\cite[Ch.~3]{russell2021aima}. \LRTA{} \cite{korf1990realtime} acts after bounded computation,
+updating a table $H$ of cost-to-go estimates \cite[Ch.~4]{russell2021aima}; \LSS{}
+\cite{koenig2009comparing} updates a whole local search space at once. MCTS
+\cite[Ch.~5]{russell2021aima} with UCT \cite{kocsis2006bandit} selects inside its tree with a bonus
+for rarely tried actions. Active ADP \cite[Ch.~22]{russell2021aima} learns a maximum-likelihood model
+and solves it by value iteration, with an optimistic \emph{exploration function}; model-free
+Q-learning \cite{watkins1992qlearning} needs more experience but almost no computation per step.
 % src: cost version of the Bellman update and gamma = 1 justification: ADP "Value iteration",
-%      "Design decisions".
-
-\paragraph{\Astar{} search.} \Astar{} expands the frontier node with the lowest $f(n)=g(n)+h(n)$,
-where $g$ is the path cost so far and $h$ estimates the remaining cost
-\cite{hart1968formal}. With an admissible and consistent $h$ it returns optimal paths. On our
-four-connected grid with equal move costs, $h(n)=c\cdot(|\Delta\mathrm{row}|+|\Delta\mathrm{col}|)$
-(Manhattan distance) has both properties \cite[Ch.~3]{russell2021aima}.
-% src: M1 "A* and the oracle".
-
-\paragraph{Real-time search.} A real-time agent must act after a bounded amount of computation.
-\LRTA{} \cite{korf1990realtime} keeps a table $H(s)$ of estimated costs to the goal. Before each
-move it updates $H(s)\leftarrow\min_a[c(s,a,s')+H(s')]$ and moves to the minimising neighbour.
-With admissible initial estimates, repeated trials converge to optimal routes
-\cite[Ch.~4]{russell2021aima}. \LSS{} \cite{koenig2009comparing} looks further ahead: a bounded
-\Astar{} search of $k$ expansions defines a local search space, all of whose $H$ values are updated
-at once by a Dijkstra-style backup from its frontier.
-% src: M1 "LRTA*", "LSS-LRTA*".
-
-\paragraph{Monte Carlo tree search.} MCTS grows a search tree by repeated simulations, each with
-four steps: selection, expansion, a playout (rollout), and backpropagation
-\cite[Ch.~5]{russell2021aima}; \cite{browne2012survey}. UCT \cite{kocsis2006bandit} selects actions
-inside the tree with the UCB1 rule, balancing the mean outcome against an exploration bonus that
-grows for rarely tried actions. Pure Monte Carlo search uses the same playouts without a tree. It
-estimates the value of each first move followed by the playout policy.
-% src: M2 steps 3--4.
-
-\paragraph{Model-based versus model-free reinforcement learning.} An active adaptive dynamic
-programming (ADP) agent \cite[Ch.~22]{russell2021aima} learns a maximum-likelihood model from
-experience, $\hat P(s'\mid s,a)=N(s,a,s')/N(s,a)$. It solves that model with value iteration and
-acts on the result. To keep exploring, it values actions tried fewer than $N_e$ times
-optimistically through an \emph{exploration function}. Q-learning
-\cite{watkins1992qlearning} is model-free: it keeps one estimate $Q(s,a)$ per state--action pair
-and moves it towards a one-step target after every move. A model spreads each observation to every
-state through value iteration. Q-learning moves information back by one state per visit, which
-costs more experience but almost no computation per step.
-% src: ADP "TransitionModel", "Exploration function"; QL "Q-learning update", "Interpretation".
+%      "Design decisions"; M1 "A* and the oracle", "LRTA*", "LSS-LRTA*"; M2 steps 3--4;
+%      ADP "TransitionModel", "Exploration function"; QL "Q-learning update", "Interpretation".
 
 % =============================================================================================
 \section{Related Work}
 
-\citet{koenig2009comparing} compare real-time heuristic search (\LSS{}) with incremental heuristic
-search for situated agents that must interleave planning and acting in initially unknown terrain.
-They introduced the \LSS{} variant used here, which our professor approved as an extension of
-AIMA's \LRTA{}. Our study puts that family next to Monte Carlo planning and model-based learning,
-under disruptions that happen after the agent has learned a good route.
+\citet{koenig2009comparing} compare real-time and incremental heuristic search for situated agents
+in unknown terrain and introduced \LSS{} (approved as an extension of AIMA's \LRTA{} for this
+project); we add Monte Carlo planning and model-based learning, under disruptions after a good route
+is learned. Our two tests follow the \emph{blocking} and \emph{shortcut mazes} of
+\citet[Sec.~8.3]{sutton2018rl}: Dyna-Q recovers from the first but misses the new shorter route,
+because nothing makes it revisit where its model predicts nothing new; Dyna-Q+ finds it with a bonus
+that grows with the time since a pair was last tried. All twelve of our agents show Dyna-Q's
+failure. Dyna-Q+ is close to our recency-weighted ADP, which instead decays old counts only when a
+pair is tried again. \DLite{} \cite{koenig2002dstarlite} reuses earlier search effort when edge
+costs change, where our \Astar{} replanning replans from scratch. \DLite{}, Dyna-Q+ and deep
+reinforcement learning were in earlier versions of our proposal but are out of scope: each member
+must implement an algorithm from (or directly extending) the textbook \cite{russell2021aima} or the
+syllabus, and on $15\times15$ grids tabular methods suffice and keep every quantity inspectable.
 % src: LSS-LRTA* approved by the professor: TC section 1 "Course rules".
-
-The closest precedent for our two tests is the \emph{blocking maze} and \emph{shortcut maze} of
-\citet[Sec.~8.3]{sutton2018rl}. In the blocking maze the known route is cut off; in the shortcut
-maze a shorter route opens. Their Dyna-Q agent recovers from the first but not the second, because
-nothing makes it revisit a part of the world where its model predicts nothing new. Dyna-Q+ adds an
-exploration bonus that grows with the time since a state--action pair was last tried, and finds the
-shortcut. Our results reproduce the same failure in all twelve agents (``Why the Results Happen''),
-and Dyna-Q+'s time-based bonus is exactly what our agents lack.
-
-Other methods could have been used. D\textsuperscript{*} Lite
-\cite{koenig2002dstarlite} replans incrementally, reusing earlier search effort when edge costs
-change. Our \Astar{} replanning replans from scratch and learns only door states, whereas
-D\textsuperscript{*} Lite reuses earlier search effort incrementally. Deep reinforcement learning
-\cite{mnih2015human}, e.g.\ with Double Q-learning \cite{vanhasselt2016double}, replaces the
-Q-table with a neural network. Earlier versions of our proposal used D\textsuperscript{*} Lite,
-Dyna-Q+ and Double DQN. They were replaced because each team member must implement an algorithm from
-(or directly extending) the course textbook \cite{russell2021aima} or the syllabus: \LRTA{} and
-\LSS{}, MCTS, and ADP with value iteration. Dyna-Q+ is close to our recency-weighted ADP: both adapt a
-learned model to a changing world. Dyna-Q+ explores towards pairs it has not tried for a long time;
-our version decays old counts only when a pair is tried again. On grids of $15\times15$ cells,
-tabular methods are sufficient and keep every quantity inspectable, which a deep network would not.
 % src: dropped ideas (D* Lite, Dyna-Q+, Double DQN) and the AIMA/syllabus rule: TC sections 1 and 12.
 % src: per-pair decay "forgets only what the robot revisits": ADP "Design decision: per-pair decay".
 
@@ -238,14 +189,14 @@ ends at the goal $G$ or after $T=900$ steps ($4\cdot$rows$\cdot$cols), which cou
 % src: p = 0 in all reported runs: AN "Key results (core_eval, p = 0)".
 
 \paragraph{Non-stationarity and the schedule.} A disruption schedule $\sigma$ sets the door states
-for each episode; doors change only between episodes. The environment state $x_t=(\text{cell},d_t)$
+for each episode; doors change only between episodes. The environment state $x_t=(\mbox{cell},d_t)$
 is Markov, but $d_t$ changes at an episode $\tau$ unknown to the agent. From the agent's point of
 view the world is non-stationary. Each schedule is checked against its map: every change must alter
 a door and the best route cost, so no disruption is invisible to the oracle.
 % src: EXP "Disruption schedules".
 
 \paragraph{Observations.} After every move the agent receives
-$o_t=(\text{cell},\{d_j : \text{door } j \text{ in or next to the cell}\},\text{at\_goal})$: its own
+$o_t=(\mbox{cell},\{d_j : \mbox{door } j \mbox{ in or next to the cell}\},\mbox{at\_goal})$: its own
 cell, the states of the doors in its cell or one of its four neighbours, and whether it has
 reached the goal. It never sees distant doors or future changes, so the task is a partially
 observable, non-stationary MDP.
@@ -266,11 +217,12 @@ learn the layout from their own moves (ADP is not even told the goal cell).
 % src: EXP "What map-based agents are told before the run" (paper sentence); ADP "Goal states
 %      learned from observation"; AN storyline "Who knows what".
 
-\begin{table}[t]
+% Full width: 0.16 + 3 x 0.24 = 0.88\textwidth of columns plus 8 x 6pt default tabcolsep
+% (about 0.095\textwidth) = 0.975\textwidth, inside the text block.
+\begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.20\columnwidth}p{0.25\columnwidth}p{0.23\columnwidth}p{0.25\columnwidth}}
+\begin{tabular}{p{0.16\textwidth}p{0.24\textwidth}p{0.24\textwidth}p{0.24\textwidth}}
 \toprule
  & \Astar{} repl., \LRTA{}, \LSS{} & MCTS, pure MC & ADP versions, Q-learning \\
 \midrule
@@ -285,9 +237,20 @@ State & cell, door belief & cell, believed map & cell, adjacent doors (+ last-se
 \caption{Who knows what. ``Last-seen doors'': door-memory ADP adds the last-seen status of every
 door to the state.}
 \label{tab:knows}
-\end{table}
+\end{table*}
 % src: TC section 3 "Who knows what"; EXP "RunEnv" fix (Phase-1 doors, move model; A*/LRTA*/LSS
 %      plan deterministically and do not use slip_prob); M1 "What the agents know".
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/maps.png}
+\caption{The three $15\times15$ maps. Best route cost before $\to$ after each change. Blocked
+route (door A closes): map 1 $12\to18$, map 2 $18\to36$, map 3 $22\to32$. New shortcut: map 1
+$18\to12$ (A closed in Phase~1, then opens), map 2 $18\to6$ and map 3 $22\to18$ (B opens).}
+\label{fig:maps}
+\end{figure*}
+% src: costs: EXP "Disruption schedules" table; MAPS "Maps 2 and 3" (backtracking, dead ends) and
+%      "Map 1"; map 1 shortcut via Phase-1 override: EXP "Design decisions".
 
 \subsection{Methods}
 
@@ -337,37 +300,7 @@ lookahead $k$, table $H$ with initial values $h_0$
 % src: Algorithm 1: M1 "A* replanning" (replan triggers), "LSS-LRTA*" equations (1)--(3) and
 %      replan triggers; k = 1 equals LRTA*: M1 "Evidence".
 
-\paragraph{MCTS with UCT and pure Monte Carlo (Member 2's family).} Before every move MCTS runs
-$N=1000$ simulations on its believed map (Algorithm~\ref{alg:mcts}). Inside the tree it selects
-\begin{equation}
-a=\arg\max_a\Bigl[-Q(s,a)+C\sqrt{\ln N(s)/N(s,a)}\Bigr],
-\label{eq:uct}
-\end{equation}
-the cost version of UCB1. Here $Q(s,a)$ is the mean cost-to-goal of simulations that took $a$ in
-$s$, and $N(s)$, $N(s,a)$ are visit counts. A child is stored per (action, landing cell), so slips
-would be represented. The robot takes the most-visited root action and keeps the subtree of the
-outcome that really happened. The tree is discarded when an observation changes the belief, since
-its statistics come from a map now known to be wrong.
-% src: M2 steps 4--5 (UCT cost version, children per outcome, most-visited move, reuse, discard
-%      on surprise); N = 1000: M2 step 8.
-
-Two design choices matter. First, \emph{goal-directed playouts}: random playouts rarely reach the
-goal on a $15\times15$ grid. Our playout takes a random legal move with probability
-$\epsilon=0.2$ and otherwise the move that most reduces the shortest-path distance to $G$ on the
-believed map. It is capped at 100 moves, and an unfinished playout is scored by its cost plus that
-remaining distance. With map distance, playouts reached $G$ in all 12 scenario/phase combinations
-tested; with Manhattan distance they reached it in 0\% of rollouts in 8 of them.
-% src: M2 step 2 (map distance, epsilon 0.2, cap; 100% vs 0% on 8 of 12); cap 100: M2 step 3/8.
-Second, \emph{$C$ scaled to our costs}: UCT is stated for rewards in $[0,1]$, but our route costs
-are 12--40. With too small a $C$, UCT commits to the first path it finds. Tuning chose $C=10$
-from $\{1,10,100\}$.
-% src: M2 step 4 (C = 10, costs 12--40), step 6 (stuck with small C), step 8 (tuning, C = 10).
-Pure Monte Carlo, the base, shares the same $N$ simulations evenly among the legal moves. Each
-simulation is one sampled move plus a playout, and the agent takes the move with the lowest mean
-cost. The only difference between the two is the tree.
-% src: M2 step 3, step 8.
-
-\begin{algorithm}[tb]
+\begin{algorithm}[!tb]
 \caption{MCTS with UCT (one decision); pure Monte Carlo}
 \label{alg:mcts}
 \textbf{Input}: belief $B$ (layout, Phase-1 doors, slip probability, costs), $N=1000$, $C=10$,
@@ -392,10 +325,66 @@ $\epsilon=0.2$, playout cap 100
 % src: Algorithm 2: M2 steps 2--5 and 8 (N = 1000, C = 10, epsilon = 0.2, cap 100, reuse on,
 %      discard on surprise or new episode, most-visited move; pure MC round robin).
 
+\paragraph{MCTS with UCT and pure Monte Carlo (Member 2's family).} Before every move MCTS runs
+$N=1000$ simulations on its believed map (Algorithm~\ref{alg:mcts}). Inside the tree it selects
+\begin{equation}
+a=\arg\max_a\Bigl[-Q(s,a)+C\sqrt{\ln N(s)/N(s,a)}\Bigr],
+\label{eq:uct}
+\end{equation}
+the cost version of UCB1. Here $Q(s,a)$ is the mean cost-to-goal of simulations that took $a$ in
+$s$, and $N(s)$, $N(s,a)$ are visit counts. A child is stored per (action, landing cell), so slips
+would be represented. The robot takes the most-visited root action and keeps the subtree of the
+outcome that really happened. The tree is discarded when an observation changes the belief, since
+its statistics come from a map now known to be wrong.
+% src: M2 steps 4--5 (UCT cost version, children per outcome, most-visited move, reuse, discard
+%      on surprise); N = 1000: M2 step 8.
+
+Two design choices matter. First, \emph{goal-directed playouts} (Algorithm~\ref{alg:mcts}), because
+random playouts rarely reach the goal on a $15\times15$ grid. Guided by the distance on the believed
+map, playouts reached $G$ in all 12 scenario/phase combinations tested; guided by Manhattan
+distance, they reached it in 0\% of rollouts in 8 of them.
+% src: M2 step 2 (map distance; 100% vs 0% on 8 of 12).
+Second, \emph{$C$ scaled to our costs}: UCT is stated for rewards in $[0,1]$, but our route costs
+are 12--40, and with too small a $C$ UCT commits to the first path it finds. Tuning chose $C=10$
+from $\{1,10,100\}$.
+% src: M2 step 4 (C = 10, costs 12--40), step 6 (stuck with small C), step 8 (tuning, C = 10).
+Pure Monte Carlo, the base, shares the same $N$ simulations evenly among the legal moves. Each
+simulation is one sampled move plus a playout, and the agent takes the move with the lowest mean
+cost. The only difference between the two is the tree.
+% src: M2 step 3, step 8.
+
+\begin{algorithm}[!tb]
+\caption{Active ADP (three versions) and its base, Q-learning}
+\label{alg:adp}
+\textbf{Parameters}: $N_e=1$, $c^+=0$, $\gamma=1$, replan every 5 steps; recency:
+$\lambda=0.95$; Q-learning: $\alpha=1.0$
+\begin{algorithmic}[1]
+\STATE $s\leftarrow$ key$(o)$: (cell, adjacent doors); door-memory: (cell, last-seen state of
+  every door)
+\STATE $a\leftarrow\arg\min_a f(Q(s,a),N(s,a))$, with $Q(s,a)=\hat c(s,a)+\gamma\sum_{s'}\hat
+  P(s'\mid s,a)U^+(s')$ (Q-learning: its table $Q$)
+\STATE execute $a$; observe $o'$ and cost $c$; $s'\leftarrow$ key$(o')$
+\STATE surprise $\leftarrow$ ($N(s,a)>0$ and $\hat P(s'\mid s,a)=0$) or a door differs from memory
+\IF{recency-weighted}
+\STATE multiply $N(s,a)$, $N(s,a,\cdot)$ and the cost total of $(s,a)$ by $\lambda$
+\ENDIF
+\STATE $N(s,a)\mathrel{+}=1$; $N(s,a,s')\mathrel{+}=1$; add $c$ to the cost total of $(s,a)$
+\IF{step count $\equiv 0 \pmod 5$ or surprise}
+\STATE value iteration with Eq.~(\ref{eq:adp}), $U^+(\mbox{goal})=0$, until the largest change
+  $<10^{-6}$ or 1000 sweeps
+\ENDIF
+\STATE \textit{Q-learning instead of lines 4--11:} $N(s,a)\mathrel{+}=1$; target $\leftarrow c$
+  if $s'$ is the goal, else $c+\gamma\min_{a'}Q(s',a')$; $Q(s,a)\leftarrow Q(s,a)+\alpha\,[\mbox{target}-Q(s,a)]$
+\end{algorithmic}
+\end{algorithm}
+% src: Algorithm 3: ADP "Replanning on surprises", "Design decisions" (vi_every 5, eps 1e-6,
+%      sweep cap 1000, c+ = 0, gamma = 1); QL "Q-learning update" (alpha, target, f only for the
+%      action choice); alpha = 1.0, lambda = 0.95: EXP "Tuning results".
+
 \paragraph{Active ADP with an exploration function (Member 3's family).} ADP learns the
 maximum-likelihood model $\hat P(s'\mid s,a)=N(s,a,s')/N(s,a)$ and the mean observed cost
-$\hat c(s,a)$. It solves the model by value iteration, Eq.~(\ref{eq:bellman}) with $\hat P$ and
-$\hat c$, with the exploration function inside the update (Algorithm~\ref{alg:adp}):
+$\hat c(s,a)$. It solves the model by value iteration (the Bellman update in cost form), with the
+exploration function inside the update (Algorithm~\ref{alg:adp}):
 \begin{equation}
 U^+(s)=\min_a f\Bigl(\hat c(s,a)+\gamma\textstyle\sum_{s'}\hat P(s'\mid s,a)\,U^+(s'),\;N(s,a)\Bigr),
 \label{eq:adp}
@@ -411,7 +400,7 @@ The three versions differ in one line each:
 the state space by at most $2^{|D|}$; and
 \emph{recency-weighted ADP} keeps plain ADP's state but, before each new observation of a pair,
 multiplies its counts and cost total by $\lambda$:
-$N(s,a)\leftarrow\lambda N(s,a)+1$, $N(s,a,s')\leftarrow\lambda N(s,a,s')+[s'\text{ observed}]$.
+$N(s,a)\leftarrow\lambda N(s,a)+1$, $N(s,a,s')\leftarrow\lambda N(s,a,s')+[s'\mbox{ observed}]$.
 An observation $k$ tries ago then has weight $\lambda^k$, a half-life of 13.5 tries at the tuned
 $\lambda=0.95$.
 % src: ADP "ADP agent on GridWorld" (state keys), "Recency-weighted model" (equations, half-life
@@ -425,34 +414,6 @@ tries set by $\lambda$, instead of having to outnumber all of Phase~1.
 % src: TC section 4 "Forgetting the old building (professor's feedback)"; ADP "Recency-weighted
 %      ADP agent".
 
-\begin{algorithm}[tb]
-\caption{Active ADP (three versions) and its base, Q-learning}
-\label{alg:adp}
-\textbf{Parameters}: $N_e=1$, $c^+=0$, $\gamma=1$, replan every 5 steps, $\lambda=0.95$
-(recency), Q-learning $\alpha=1.0$
-\begin{algorithmic}[1]
-\STATE $s\leftarrow$ key$(o)$: (cell, adjacent doors); door-memory: (cell, last-seen state of
-  every door)
-\STATE $a\leftarrow\arg\min_a f(Q(s,a),N(s,a))$, with $Q(s,a)=\hat c(s,a)+\gamma\sum_{s'}\hat
-  P(s'\mid s,a)U^+(s')$ (Q-learning: its table $Q$)
-\STATE execute $a$; observe $o'$ and cost $c$; $s'\leftarrow$ key$(o')$
-\STATE surprise $\leftarrow$ ($N(s,a)>0$ and $\hat P(s'\mid s,a)=0$) or a door differs from memory
-\IF{recency-weighted}
-\STATE multiply $N(s,a)$, $N(s,a,\cdot)$ and the cost total of $(s,a)$ by $\lambda$
-\ENDIF
-\STATE $N(s,a)\mathrel{+}=1$; $N(s,a,s')\mathrel{+}=1$; add $c$ to the cost total of $(s,a)$
-\IF{step count $\equiv 0 \pmod 5$ or surprise}
-\STATE value iteration with Eq.~(\ref{eq:adp}), $U^+(\text{goal})=0$, until the largest change
-  $<10^{-6}$ or 1000 sweeps
-\ENDIF
-\STATE \textit{Q-learning instead of lines 4--11:} $N(s,a)\mathrel{+}=1$; target $\leftarrow c$
-  if $s'$ is the goal, else $c+\gamma\min_{a'}Q(s',a')$; $Q(s,a)\leftarrow Q(s,a)+\alpha\,[\text{target}-Q(s,a)]$
-\end{algorithmic}
-\end{algorithm}
-% src: Algorithm 3: ADP "Replanning on surprises", "Design decisions" (vi_every 5, eps 1e-6,
-%      sweep cap 1000, c+ = 0, gamma = 1); QL "Q-learning update" (alpha, target, f only for the
-%      action choice); alpha = 1.0, lambda = 0.95: EXP "Tuning results".
-
 \paragraph{Q-learning (base of Member 3's family).} Q-learning uses the same state and the same
 exploration function as ADP, but only to choose the action; the update uses the plain minimum, as
 in the textbook's agent. Q values start at 0. Tuning chose a fixed $\alpha=1.0$ from
@@ -460,42 +421,25 @@ $\{0.2,0.5,1.0\}$. With deterministic moves, keeping only the latest target lose
 % src: QL "Q-learning update" and design decisions; EXP "Tuning results" (alpha = 1.0, suits p = 0).
 
 \paragraph{Design choices and why.}
-(1)~\emph{$\gamma=1$}: our task is an episodic stochastic shortest-path problem. $U(s)$ is then the
-expected travel cost to $G$, in the same units as the oracle.
-(2)~\emph{$c^+=0$}: the optimistic value must not exceed any true action value, which is at least
-$c>0$. Zero gives the strongest pull towards untried actions. Unseen states also start at $U=0$.
-(3)~\emph{Replanning on surprises only}: replanning after every blocked move, our first rule,
-roughly doubled planning time in a smoke run, because every first bump into a wall is a blocked move,
-with almost no change in cost. Value iteration therefore reruns every 5 steps, or at once on an
-outcome the model gave probability zero for an action already tried, or on a changed door.
-(4)~\emph{Per-pair decay}: a global, time-based decay would make pairs tried once
-($320$ of $430$ tried pairs in one probe) optimistic again after a single episode without a visit,
-so the robot would never settle. Per-pair decay forgets only what the robot revisits.
-(5)~\emph{A timeout is not terminal}: the step limit belongs to the experiment, not to the cell
-where the robot stopped. Treating it as terminal would give that cell a cost-to-go of zero.
-(6)~\emph{$C$ scaled to costs} and (7)~\emph{goal-directed playouts}, as explained above.
-% src: (1),(2),(3): ADP "Design decisions" (smoke run: half of VI runs, planning time roughly doubled);
-% src: (4): ADP "Design decision: per-pair decay" (320 of 430 pairs, one probe); (5): QL
-%      "Q-learning update"; (6),(7): M2 steps 2, 4, 6.
+(1)~\emph{$c^+=0$}: the optimistic value must not exceed any true action value ($\ge c>0$), and zero
+pulls hardest towards untried actions.
+(2)~\emph{Replanning on surprises only}: replanning after every blocked move, our first rule,
+roughly doubled planning time in a smoke run with almost no change in cost, because every first bump
+into a wall is a blocked move.
+(3)~\emph{Per-pair decay}: a global, time-based decay would make pairs tried once ($320$ of $430$
+tried pairs in one probe) optimistic again after one episode without a visit, so the robot would
+never settle.
+(4)~\emph{A timeout is not terminal}: the step limit belongs to the experiment, not to the cell
+where the robot stopped; treating it as terminal would give that cell a cost-to-go of zero.
+($\gamma=1$, $C$ and the playouts are justified above.)
+% src: (1),(2): ADP "Design decisions" (smoke run: half of VI runs, planning time roughly doubled);
+% src: (3): ADP "Design decision: per-pair decay" (320 of 430 pairs, one probe); (4): QL
+%      "Q-learning update".
 
 % =============================================================================================
 \section{Experiments}
 
 \subsection{Setup}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.8\textwidth]{figures/maps.png}
-\caption{The three $15\times15$ maps, with the doors as stored in the map files. Map 1: closing
-door A raises the best route cost from 12 to 18 (blocked route). For the new-shortcut test the
-schedule closes A during Phase~1 (best route 18) and opens it at the change (12). Map 2: closing A
-raises 18 to 36 and forces backtracking; opening B lowers 18 to 6. Map 3: closing A raises 22 to
-32 with a detour that continues forward; opening B lowers 22 to 18. Map 3's dead-end corridors end
-closer to G than S does by grid distance.}
-\label{fig:maps}
-\end{figure*}
-% src: costs: EXP "Disruption schedules" table; MAPS "Maps 2 and 3" (backtracking, dead ends) and
-%      "Map 1"; map 1 shortcut via Phase-1 override: EXP "Design decisions".
 
 \paragraph{Maps and scenarios.} We use three maps (Figure~\ref{fig:maps}), each with a unique
 shortest route at the start. Each map gets two tests. In the \emph{blocked route} test, a door deep
@@ -504,14 +448,11 @@ door that was closed opens. The map validator checks that $G$ stays reachable ev
 closed, so no schedule can trap the robot.
 % src: MAPS "Design decisions" (unique shortest route, door deep on the route, reachability).
 
-\paragraph{Protocol.} Each run has two phases. Phase~1 is a fixed 200 episodes on the stable
-building for every agent. We chose a fixed length rather than ``train until performance levels
-off'' because the amount of old experience carried into Phase~2 is what count mixing depends on.
-A seeded number of extra stable episodes (0--20, all different within a seed set) follows; this is
-the unknown change time $\tau$. Phase~2 then runs 100 episodes after the change, and all
-measurements are taken there. The agent keeps everything it has learned across the phases. A
-levelled-off rule (window of 10 episodes) checks that every agent had settled before the change;
-in the evaluation runs, none of the 720 runs was excluded.
+\paragraph{Protocol.} Phase~1 is a fixed 200 episodes on the stable building (fixed, not ``until
+levelled off'', because count mixing depends on how much old experience is carried over), followed
+by a seeded 0--20 extra episodes (all different within a seed set) that make the change time $\tau$
+unknown. All measurements come from the 100 Phase-2 episodes; agents keep everything learned. A
+levelled-off rule (10-episode window) excluded none of the 720 evaluation runs.
 % src: EXP "Experiment runner" (200 episodes, 0--20 extra, 100 Phase-2 episodes),
 %      "Seeded change time", "Levelled-off rule", "Fixed Phase-1 length" (why);
 %      no exclusions: table_stats.csv has n_seeds = 10 in every one of its 1080 rows, and
@@ -544,16 +485,14 @@ parameters.
 \paragraph{Evaluation and statistics.} Each agent ran every scenario with evaluation seeds 0--9:
 12 agents $\times$ 6 scenarios $\times$ 10 seeds = 720 runs. We report means with 95\% Student-$t$
 intervals ($t_{0.975,9}=2.262$). Comparisons with a base are paired by seed (same $\tau$), with
-$t$ and percentile bootstrap intervals (10{,}000 resamples; \citealt{efron1993bootstrap}). At
+$t$ and percentile bootstrap intervals (10{,}000 resamples). At
 $p=0$ the runs are deterministic, and seeds differ only through $\tau$, so several seeds can give
 the same run. We therefore state the number of distinct runs $d$ beside every interval.
 % src: AN "Key results" (720 runs), "Statistics" (t = 2.262, bootstrap B = 10,000, n_distinct).
 
-\paragraph{Timing.} Computation time per step (time in \texttt{act} plus \texttt{observe}, so ADP's
-value iteration after a move is counted, as is MCTS's search) comes from a second set of 720 runs
-with per-step logging switched off. All 12 agents were timed on the same Windows~11 machine. An
-automatic check found 0 differences between the timing and the detailed runs in every compared value
-(224{,}424 episode rows), so only the measured times differ.
+\paragraph{Timing.} Time per step (\texttt{act} plus \texttt{observe}, so ADP's value iteration and
+MCTS's search both count) comes from a second set of 720 runs without per-step logging, all on one
+Windows~11 machine; they match the detailed runs with 0 differences in 224{,}424 episode rows.
 % src: AN "Figure 6" (timing runs, act + observe), "Timing runs: consistency check" (720 runs,
 %      224,424 episode rows, 0 differences); one machine: M1 edit note, M2 step 9 edit note.
 
@@ -563,37 +502,41 @@ automatic check found 0 differences between the timing and the detailed runs in 
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig1_change_window_main.png}
 \caption{Episode cost around a blocked route on map 2, one panel per family (mean of 10 seeds,
-95\% $t$-band; log scale; dashed line = the family's base; black dashed step = oracle; $\times$ =
-episode hit the 900-step limit, cost is a lower bound). \Astar{} replanning, \LSS{} ($k=100$), MCTS
-and pure Monte Carlo are at the oracle from the second episode; \LRTA{} takes 11 (grid start) and
-21 (zero start) episodes. Plain ADP times out in its first five Phase-2 episodes, door-memory and
-recency-weighted ADP adapt within one or two, and Q-learning approaches the oracle only after about
-25.}
+95\% $t$-band; log scale; $\times$ = 900-step limit hit, cost is a lower bound). Plain ADP times
+out in its first five Phase-2 episodes; Q-learning approaches the oracle only after about 25.}
 \label{fig:window}
 \end{figure*}
 % src: AN "Figure captions (draft)", Figure 1; "Figures 1--3" main figure as drawn (plain ADP
 %      times out in Phase-2 episodes 0--4).
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig2_relative_excess_blocked.png}
+\caption{Phase-2 excess cost relative to the oracle after a blocked route, per agent and map (mean,
+95\% $t$-interval; $d$ = distinct runs among the 10 seeds, right column). Hatched: includes
+timed-out episodes (lower bound). The new-shortcut tests are not shown: all 12 agents are identical
+there (see text).}
+\label{fig:excess}
+\end{figure*}
+% src: AN "Figure captions (draft)", Figure 2; blocked-route panels only, drawn by
+%      analysis/paper_figures.py from fig2_relative_excess.csv.
+
 \paragraph{Blocked route: agents given the map.} \Astar{} replanning, \LSS{} with $k=100$, MCTS and
-pure Monte Carlo recover in 1, 1 and 0 episodes on maps 1, 2 and 3 (Table~\ref{tab:recovery},
-Figure~\ref{fig:window}). Their first episode after the change costs 28, 60 and 32 against the
+pure Monte Carlo recover within about one episode (Table~\ref{tab:recovery}, Figure~\ref{fig:window}).
+Their first episode after the change costs 28, 60 and 32 against the
 oracle's 18, 36 and 32: they walk to the closed door, see it, and turn back. Their Phase-2
-relative excess is at most 0.007 (Figure~\ref{fig:excess}). All four have identical recovery,
-first-episode cost and excess on every blocked-route map.
+relative excess is at most 0.007 (Figure~\ref{fig:excess}), and all four are identical on every
+blocked-route map.
 % src: AN storyline ("With the map, replanning recovers within about one episode": 1/1/0, 28/60/32
 %      vs 18/36/32, <= 0.007, identical); table_recovery.csv; fig3_first_episode_cost.csv;
 %      M2 step 9 (walk to the closed door and back).
 
-\emph{Member 1's family.} No \LRTA{} or \LSS{} variant beats \Astar{} replanning, its base, in any
-scenario: every paired difference is $\ge 0$. \LSS{} approaches \Astar{} replanning as $k$ grows
-(map 2: 5, 3 and 1 episodes for $k=10,30,100$), and with $k=100$ it equals it everywhere. \LRTA{}
-with the grid start needs 3, 11 and 4 episodes.
-% src: AN "Families", Member 1 table and summary; table_recovery.csv.
-
-\emph{Member 2's family.} MCTS and pure Monte Carlo are identical on all five paired metrics in
-all six scenarios (every paired difference is exactly 0). This holds even on maps 1 and 3, where
-the 10 seeds give 10 distinct run pairs.
-% src: AN "Families", Member 2 results.
+Within Member 1's family, no \LRTA{} or \LSS{} variant beats \Astar{} replanning in any scenario
+(every paired difference is $\ge 0$); \LSS{} approaches it as $k$ grows and equals it at $k=100$.
+In Member 2's family, MCTS and pure Monte Carlo are identical on all five paired metrics in all six
+scenarios, even where the seeds give 10 distinct run pairs (maps 1 and 3).
+% src: AN "Families", Member 1 table and summary; table_recovery.csv; AN "Families", Member 2
+%      results.
 
 \begin{table}[t]
 \centering
@@ -620,10 +563,9 @@ Door-memory ADP & 4 & 2 & 4 & 388 & 566 & 479 \\
 Recency ADP & 1 & 1 & 3 & 116 & 138 & 178 \\
 \bottomrule
 \end{tabular}
-\caption{Recovery after a blocked route at $\theta=10\%$, maps 1--3 (mean of 10 seeds; bases
-listed first in each family). Recovery (b) is identical in all 10 seeds of every cell. In (a) some
-learners vary slightly across seeds (e.g.\ plain ADP on map 3: 1837, 95\% CI 1803--1872). No agent recovers
-in any new-shortcut run (NR 10/10 everywhere).}
+\caption{Recovery after a blocked route at $\theta=10\%$ (mean of 10 seeds; bases first). Recovery
+(b) is identical in all 10 seeds of every cell. No agent recovers in any new-shortcut run (NR
+10/10).}
 \label{tab:recovery}
 \end{table}
 % src: table_recovery.csv, theta 0.10, blocked_route, measures "episodes" and "steps" (means
@@ -632,114 +574,33 @@ in any new-shortcut run (NR 10/10 everywhere).}
 %      NR 10/10 for all 12 agents: AN "Figure 4".
 
 \paragraph{Blocked route: learners without a map.} Every ADP version recovers in 13--27 fewer
-episodes than Q-learning, its model-free base, on every map. ADP needs 1--5 episodes and Q-learning
-17, 26 and 30. Door-memory and recency-weighted ADP also beat Q-learning on every map in Phase-2
-excess and in steps to recover (a). The weakest case is door-memory ADP on map 1, with a relative
-excess 0.036 lower, from only 2 distinct run pairs. Recency-weighted ADP adapts fastest of the
-learners on every map: 1, 1 and 3 episodes; 116, 138 and 178 steps.
+episodes than Q-learning, its model-free base, on every map (Table~\ref{tab:recovery}). Door-memory
+and recency-weighted ADP also beat Q-learning on every map in Phase-2 excess and in steps (a); the
+weakest case is door-memory ADP on map 1 (relative excess 0.036 lower, 2 distinct run pairs).
+Recency-weighted ADP adapts fastest of the learners on every map.
 % src: AN "Families", Member 3 table and "What it shows"; AN storyline; table_recovery.csv.
 
 Plain ADP pays for the change. Its first episode after the change times out at the 900-step limit
-in all 30 blocked-route runs, costing 779, 407 and 790 more than Q-learning's first episode. Its
-Phase-2 relative excess is higher than Q-learning's on maps 1 and 2 (by 0.69 and 0.26) and lower on
-map 3 (by 0.15). Because of the timeouts, plain ADP's costs are lower bounds: the true gaps on maps
-1 and 2 are at least this large, and its advantage on map 3 may be smaller. Recovery (b) is not
-affected. The two recovery measures also rank it differently. On map 1 plain ADP recovers in fewer
-episodes than door-memory ADP (3 against 4), yet needs 4.7 times its steps (1819 against 388),
-because its few bad episodes are very long.
+in all 30 blocked-route runs, costing 779, 407 and 790 more than Q-learning's. Its relative excess
+is higher than Q-learning's on maps 1 and 2 (by 0.69 and 0.26) and lower on map 3 (by 0.15); since
+its costs are lower bounds, the true gaps on maps 1 and 2 are at least this large and its advantage
+on map 3 may be smaller. The two recovery measures rank it differently: on map 1 it needs fewer
+episodes than door-memory ADP but 4.7 times its steps, because its few bad episodes are very long.
 % src: AN storyline ("Without forgetting, it pays": +779/+407/+790; +0.69/+0.26/-0.15; lower
 %      bounds); AN "Observations" (30 runs, lower-bound direction); AN "Figure 4" (4.7x).
 
-Door memory and recency weighting fix the total cost, and the first episode only partly.
+Door memory and recency weighting fix the total cost, but the first episode only partly.
 Door-memory ADP's first episode costs 635, 258 and 404 less than plain ADP's, but still 144, 149
-and 386 more than Q-learning's. Recency-weighted ADP's first episode is about equal to Q-learning's
-on maps 1 and 3 (3 and 2 less) and 305 less on map 2. Even so, the fastest learner pays far more
-for its first episode than the map-based agents (123, 193 and 112 against 28, 60 and 32).
+and 386 more than Q-learning's. Recency-weighted ADP's is about equal to Q-learning's on maps 1 and
+3 and 305 less on map 2, yet far above the map-based agents' (123, 193 and 112 against 28, 60, 32).
 % src: AN storyline ("The first episode is only partly fixed"; "Even the fastest learner");
 %      fig3_first_episode_cost.csv (123.2, 192.8, 112.2).
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig2_relative_excess.png}
-\caption{Phase-2 excess cost relative to the oracle, per agent and scenario (mean, 95\%
-$t$-interval; $d$ = distinct runs among the 10 seeds, right column). Hatched: includes timed-out
-episodes (lower bound). In the new-shortcut tests all 12 agents are identical: none finds the
-shortcut.}
-\label{fig:excess}
-\end{figure*}
-% src: AN "Figure captions (draft)", Figure 2.
-
-\paragraph{New shortcut.} No agent finds the shortcut. In all 360 new-shortcut runs, all 12 agents
-keep their old route for all 100 Phase-2 episodes. Every agent has the same relative excess (0.5,
-2.0 and 0.22 on maps 1--3), which is exactly (old route $-$ new oracle)/new oracle:
-$(18-12)/12$, $(18-6)/6$ and $(22-18)/18$. None recovers.
+\paragraph{New shortcut.} No agent finds the shortcut: in all 360 runs, all 12 agents keep their
+old route for all 100 Phase-2 episodes, so every agent's relative excess is exactly (old route $-$
+new oracle)/new oracle, $(18-12)/12=0.5$, $(18-6)/6=2.0$ and $(22-18)/18=0.22$.
 % src: AN storyline "No agent finds a new shortcut" (360 runs); AN "Observations" (0.5/2.0/0.222
 %      and the formula).
-
-\paragraph{Learning cost, trade-off and latency.} The agents given the map level off in Phase~1
-after the fewest environment steps (367 for \Astar{} replanning, \LSS{} $k=100$, MCTS and pure Monte
-Carlo; Figure~\ref{fig:tradeoff}). ADP levels off after 2.9--4.4 times fewer steps than Q-learning
-(814 for plain and recency ADP, 1237 for door-memory ADP, 3600 for Q-learning), with
-non-overlapping intervals. Door memory costs Phase-1 steps because its state space is larger.
-Pooled over all six scenarios, the Phase-2 axis cannot rank the agents: every interval spans
-about $-0.36$ to 1.3, because the identical new-shortcut scenarios are pooled with the blocked
-routes. The paired, per-scenario comparisons above are the ranking.
-% src: AN "Figure 5" table and "What it supports / does not support".
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\columnwidth]{figures/fig5_tradeoff.png}
-\caption{Phase-1 learning cost against Phase-2 relative excess; large markers: mean of the six
-scenario means; small markers: single scenarios. Error bars: 95\% $t$-interval over the six scenario
-means (variation across scenarios, not seed uncertainty).}
-\label{fig:tradeoff}
-\end{figure}
-% src: AN "Figure captions (draft)", Figure 5; CI over 6 scenario means: AN "Figure 5".
-
-Per step, the agents differ by orders of magnitude (Figure~\ref{fig:latency}). MCTS and pure Monte
-Carlo take a median of 16--40\,ms per step (1000 simulations per move). ADP's median step takes
-12--15\,$\mu$s, but its mean is 220--3000 times larger (2.8--40\,ms) because of value-iteration
-reruns. \Astar{} replanning, \LRTA{}, \LSS{} and Q-learning stay below 17\,$\mu$s on average.
-Latency carries measurement noise; we read it to about one significant figure.
-% src: AN storyline caveat "Equal episodes, not equal computation" (16--40 ms, 12--15 us,
-%      220--3000x, 2.8--40 ms, < 17 us); AN "Figure 6" table; one significant figure: AN
-%      "fig6_latency_detailed".
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\columnwidth]{figures/fig6_latency.png}
-\caption{Computation time per step after the change (time in \texttt{act} and \texttt{observe};
-log scale), from runs without per-step logging. $\circ$ median and $\bigtriangleup$ 95th
-percentile: median over the 10 seeds of each run's value (bar = range across seeds); $\diamond$
-mean and $\bigtriangledown$ maximum: over all steps of the 10 seeds.}
-\label{fig:latency}
-\end{figure}
-% src: AN "Figure captions (draft)", Figure 6.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\columnwidth]{figures/fig4_recovery.png}
-\caption{Recovery at $\theta=10\%$: (b) episodes until five consecutive episodes are within 10\% of
-the oracle, and (a) steps until the final near-optimal stretch (mean over recovered seeds, 95\%
-$t$-interval; right column: mean, $d$, NR $k/n$). Grey hatched bars (NR): not recovered within 100
-episodes; their length is not a value.}
-\label{fig:recovery}
-\end{figure}
-% src: AN "Figure captions (draft)", Figure 4.
-
-\paragraph{Hypotheses.} Table~\ref{tab:hyp} lists the verdicts of the hypotheses fixed in our plan
-(Figure~\ref{fig:recovery} shows the recovery data behind H1 and H3). H1 is mixed. \LSS{} needs fewer
-trips than \LRTA{} in 8 of 9 testable comparisons; the exception is $k=10$ on map 3, a tie of 4
-against 4. Trips never increase with $k$. Time per decision, however, rises with $k$ in only 1 of 6
-scenarios. It rises from $k=1$ to $k=10$ everywhere but falls at least once beyond that in 5 of 6,
-for example from 11.2\,$\mu$s at $k=10$ to 9.5 at $k=30$ on map 2's blocked route. The grid start
-beats the zero start on maps 1 and 2 (3 against 17 and 11 against 21 episodes), but not on map 3,
-where the zero start recovers in 0 episodes and the grid start in 4. H3 holds on map 2 only:
-door-memory ADP recovers in 2 episodes against plain ADP's 5, in 10 of 10 seeds (4 distinct pairs).
-On map 1 it needs one episode more (4 against 3), and on map 3 the two are equal (4 against 4).
-Measured in steps (a), door-memory ADP beats plain ADP on all three maps, by 1360--3930 steps.
-% src: hypotheses.md (H1a, H1b, H1c, H3); AN "Hypothesis H1" results; AN "Hypotheses H3 and H4";
-%      AN "Paired comparisons against plain ADP" (1360--3930 steps).
 
 \begin{table}[t]
 \centering
@@ -765,83 +626,87 @@ in every new-shortcut scenario, where no agent recovers.}
 \end{table}
 % src: hypotheses.md (all verdict lines); H2/H5 wording: TC section 5; not run: AN storyline caveats.
 
+\paragraph{Learning cost and latency.} In Phase~1 the agents given the map level off after the
+fewest environment steps (367 for \Astar{} replanning, \LSS{} $k=100$, MCTS and pure Monte Carlo).
+ADP needs 2.9--4.4 times fewer steps than Q-learning (814 for plain and recency ADP, 1237 for
+door-memory ADP with its larger state space, 3600 for Q-learning; intervals do not overlap).
+Pooled over all six scenarios, Phase-2 excess cannot rank the agents (every interval spans about
+$-0.36$ to 1.3, as the identical new-shortcut scenarios are pooled in); the paired per-scenario
+comparisons above are the ranking.
+% src: AN "Figure 5" table and "What it supports / does not support".
+Per step, MCTS and pure Monte Carlo take a median of 16--40\,ms; ADP's mean is 2.8--40\,ms because
+of value-iteration reruns; the others stay below 17\,$\mu$s on average.
+% src: AN storyline caveat "Equal episodes, not equal computation" (16--40 ms, 12--15 us,
+%      220--3000x, 2.8--40 ms, < 17 us); AN "Figure 6" table; one significant figure: AN
+%      "fig6_latency_detailed".
+
+\paragraph{Hypotheses.} Table~\ref{tab:hyp} lists the verdicts of the hypotheses fixed in our plan.
+The only failed H1a comparison is a tie ($k=10$ on map 3); time per decision rises from $k=1$ to
+$k=10$ everywhere but then falls at least once in 5 of 6 scenarios. H3's map-2 result holds in 10 of
+10 seeds (4 distinct pairs), and in steps (a) door-memory ADP beats plain ADP on all three maps, by
+1360--3930.
+% src: hypotheses.md (H1a, H1b, H1c, H3); AN "Hypothesis H1" results; AN "Hypotheses H3 and H4";
+%      AN "Paired comparisons against plain ADP" (1360--3930 steps).
+
 \subsection{Why the Results Happen}
 
 \paragraph{Count mixing.} Plain ADP's state for a cell without a door in view is the same before
 and after the change. A pair such as ``move towards the now-closed door'' therefore carries all its
 Phase-1 counts into Phase~2. The new ``blocked'' outcome must outnumber them before the detour
-looks cheaper. In one development run on map 2 that took about 440 tries within a single episode,
-and in the evaluation runs its first episode after the change times out every time.
-Recency-weighted ADP differs from plain ADP \emph{only} by decaying old counts; its Phase-1
-learning cost is identical (814 steps). Yet it recovers faster on every map (1, 1 and 3 episodes
-against 3, 5 and 4). This is consistent with count mixing as the cause, but no experiment here
-isolates it.
+looks cheaper; in one development run on map 2 that took about 440 tries within a single episode.
+Recency-weighted ADP differs from plain ADP \emph{only} by decaying old counts, with identical
+Phase-1 cost (814 steps), yet recovers faster on every map. This is consistent with count mixing as
+the cause, but no experiment here isolates it.
 % src: ADP "Expected failure" and scratch run (pair tried ~30 times, ~440 more tries; one run);
 %      AN storyline "Why forgetting is the likely cause" (814, 1/1/3 vs 3/5/4, not isolated).
 
-\paragraph{The map is an information advantage.} The map-based agents recover within about one
-episode because they are given the layout. When they see the closed door, replanning on the corrected
-map gives the new optimum at once. \Astar{} replanning learns nothing but door states. The learners
-must discover the layout itself, and their larger first-episode costs reflect that. The comparison
-is therefore between agents with different information, not only different algorithms.
+\paragraph{The map is an information advantage.} Given the layout, a map-based agent that sees the
+closed door gets the new optimum at once by replanning; the learners must discover the layout. The
+comparison is therefore between agents with different information, not only different algorithms.
 % src: AN storyline caveat "The map is an information advantage, not a better learner".
 
 \paragraph{The tree adds nothing at $p=0$.} Without slips, the goal-directed playout already follows
-a shortest route on the believed map, so the tree changes no decision. The tree does matter when
-playouts are poor. In development tests with random playouts, only the tree reached the oracle, and
-only with $C$ matched to the playout costs. The setting where MCTS's slip model would matter (H2) was
-not run.
+a shortest route on the believed map, so the tree changes no decision. In development tests with
+random playouts, only the tree reached the oracle, and only with $C$ matched to the costs. The
+setting where MCTS's slip model would matter (H2) was not run.
 % src: M2 step 9 ("MCTS vs pure MC"), step 6 (random playouts, C); AN storyline caveat.
 
-\paragraph{No agent ever sees the opened shortcut.} The robot sees a door only from its own cell or
-a neighbouring one. In every new-shortcut run, the closest the robot comes to the opened door after
-the change is 2 cells in grid distance, so no agent ever sees it open. The map-based planners never
-even stood next to the closed door in Phase~1 (0 of 30 runs each): their map said it was closed, so
-they planned around it. \LRTA{}, the ADP versions and Q-learning met it closed in Phase~1 (30 of 30
-runs each) and then avoided it. The ADP versions bumped into it 1--5 times, as expected with
-$N_e=1$: after one try the model records ``blocked'' with certainty and the exploration function
-stops being optimistic about it. Q-learning bumped into it 5--11 times. Door memory cannot help:
-its state stores the \emph{last-seen} status, which stays ``closed'' because the door is never seen
-again. Local observation plus a confident belief hides the improvement from every method in this
-study. This is the failure of Dyna-Q in the shortcut maze \cite[Sec.~8.3]{sutton2018rl}.
+\paragraph{No agent ever sees the opened shortcut.} In every new-shortcut run, the robot comes no
+closer than 2 cells to the opened door after the change, so it never sees it open. The map-based
+planners never stood next to the closed door in Phase~1 (0 of 30 runs each), as their map said it
+was closed. \LRTA{}, the ADP versions and Q-learning met it closed (30 of 30 runs each) and then
+avoided it: the ADP versions after 1--5 bumps, since with $N_e=1$ one try records ``blocked'' with
+certainty, and Q-learning after 5--11. Door memory cannot help: the \emph{last-seen} status stays
+``closed''. This is Dyna-Q's failure in the shortcut maze \cite[Sec.~8.3]{sutton2018rl}.
 % src: AN storyline "No agent finds a new shortcut" (2 cells, 0 of 30, 30 of 30); AN "Why no agent
 %      finds the shortcut" (1--5 bumps, N_e = 1, Q-learning 5--11, door memory stays closed).
 
 \paragraph{The \LRTA{} pitfall.} \LRTA{}-style estimates recover from bad news but not from good
-news. In a development check (one seed) where door A closes and reopens 20 episodes later, \LRTA{}
-had raised the estimates near A while it was closed. On maps 1 and 2 it never returned and kept an
-excess of 6 and 18 for all 40 remaining episodes; on map 3 it returned at once. \LSS{} with $k=100$
-behaves the same, for a different reason: its lookahead plans on a belief in which A is still
-closed. A larger lookahead cannot correct a stale belief; only exploration can.
+news: in a development check (one seed) where door A closes and reopens 20 episodes later, \LRTA{}
+never returned on maps 1 and 2, keeping an excess of 6 and 18 for all 40 remaining episodes (map 3:
+it returned at once). \LSS{} with $k=100$ fails the same way because it plans on a belief in which
+A is still closed; only exploration can correct a stale belief.
 % src: M1 "Pitfall: reopened shortcut" (+6, +18, 40 episodes, map 3 returns) and "The pitfall
 %      remains even with k = 100" (development checks, not core_eval).
-
-\paragraph{When the heuristic misleads.} On map 3, \LRTA{} with the zero start recovers at once (0
-episodes, first episode at the oracle cost), while the grid-distance start pays 316 extra in its
-first episode. Map 3's dead ends look closer to $G$ than they are, so the Manhattan distance is a
-poor guide there. This is consistent with \Astar{} expanding 41 cells with that heuristic against 48
-with $h=0$, but no experiment isolates the cause.
+On map 3 the grid-distance start pays 316 extra in its first episode while the zero start recovers
+at once, as its dead ends look closer to $G$ than they are; this is consistent with \Astar{}
+expanding 41 cells with that heuristic against 48 with $h=0$, but no experiment isolates the cause.
 % src: AN "Families", Member 1 table (+316; zero start 0 episodes) and bullet "Map 3 reverses";
 %      M1 "A* and the oracle" (41 vs 48).
 
 \subsection{Limitations}
 
-\emph{Few distinct runs.} At $p=0$ the seeds differ only through $\tau$. The ADP comparisons rest
-on 2--4 distinct run pairs (map 3: up to 10), Member 1's agents give one distinct run per cell, and
-H3's ``10 of 10 seeds'' on map 2 rests on 4 distinct pairs. The intervals are far narrower than the
-real uncertainty. Runs with slips would give genuinely random seeds.
-\emph{Lower bounds.} Plain ADP's first blocked-route episode times out, so its costs are lower
-bounds: comparisons are conservative where the other agent is better and upper bounds where it is
-worse (Q-learning on map 3).
-\emph{Rules fixed after a first look.} The H3 edge-case rules and the H4 definition were fixed
-after a first look at the logged data. None of them decided a verdict. The two H1 rules ($\ge8$ of
-10 seeds; the pooled mean as ``time per decision'') were also fixed after a first look. With one
-distinct run per cell, the seed rule is all-or-nothing.
-\emph{Hypotheses not run.} H2 (slips) and H5 (repeated changes) have no runs, and H4 could not be
-tested with these scenarios.
-\emph{Equal episodes, not equal computation.} Every agent gets the same episodes, but a step costs
-between about a microsecond and tens of milliseconds. The planned equal-computation comparison was
-not made.
+\emph{Few distinct runs.} At $p=0$ the seeds differ only through $\tau$: the ADP comparisons rest
+on 2--4 distinct run pairs (map 3: up to 10), and Member 1's agents give one distinct run per cell,
+so the intervals are far narrower than the real uncertainty. Runs with slips would fix this.
+\emph{Lower bounds.} Plain ADP's timed-out costs make comparisons conservative where the other agent
+is better and upper bounds where it is worse (Q-learning on map 3).
+\emph{Rules fixed after a first look.} The H3 edge-case rules and the H4 definition (none decided a
+verdict) and the two H1 rules ($\ge8$ of 10 seeds, which is all-or-nothing with one distinct run per
+cell; the pooled mean as ``time per decision'') were fixed after a first look at the data.
+\emph{Hypotheses not run.} H2 (slips) and H5 (repeated changes) have no runs; H4 was untestable.
+\emph{Equal episodes, not equal computation.} A step costs between about a microsecond and tens of
+milliseconds; the planned equal-computation comparison was not made.
 \emph{Scope.} Only $15\times15$ maps, single changes and $p=0$; the parameters were tuned at $p=0$
 ($\alpha=1$ in particular suits deterministic moves only).
 % src: AN storyline caveats, "Honesty statement", "Hypothesis H1" (rules after a first look,
@@ -852,35 +717,21 @@ not made.
 
 We compared real-time search, Monte Carlo planning and model-based and model-free reinforcement
 learning on the same disruption scenarios, each method against its own base. After a blocked route,
-agents given the map recovered within about one episode, and neither a larger lookahead (\LSS{}) nor
-a search tree (MCTS) improved on simple \Astar{} replanning or pure Monte Carlo search at $p=0$.
-Without a map, a learned model recovered 13--27 episodes sooner than Q-learning, but plain ADP paid
-heavily in its first episode because its counts mix the old and the new building. Door memory and
-recency weighting both fixed most of that cost, and recency weighting adapted fastest. No agent
-found a newly opened shortcut, because none ever came close enough to see it.
-% src: as in Results: AN storyline and "Families" (13--27; within about one episode; LSS k = 100
-%      equals A* replanning; MCTS = pure MC), fig2_relative_excess.csv ("most of that cost").
+agents given the map recovered fastest, and neither a larger lookahead nor a search tree improved on
+their simple bases at $p=0$. Without a map, a learned model beat Q-learning, but plain ADP paid
+heavily for mixing old and new counts until door memory or recency weighting let it forget. No
+agent found a newly opened shortcut, because none came close enough to see it.
+% src: as in Results: AN storyline and "Families" (LSS k = 100 equals A* replanning; MCTS = pure
+%      MC; ADP beats Q-learning), fig2_relative_excess.csv.
 
-We learned three lessons. First, what an agent is told matters as much as the algorithm: the map
-was the largest advantage in our study. Second, a model-based learner in a changing world needs a
-way to forget; how it forgets decides the cost of the first episode after a change. Third, local
-observation combined with a confident belief hides improvements from planners and learners alike.
-Finding them requires deliberate re-exploration, such as a Dyna-Q+-style bonus or a shortcut placed
-where the robot can see it. Testing this, together with slips (H2) and repeated changes (H5), is our
-future work.
+We learned three lessons. What an agent is told matters as much as the algorithm: the map was the
+largest advantage in our study. A model-based learner in a changing world needs a way to forget,
+and how it forgets decides the cost of the first episode after a change. Local observation plus a
+confident belief hides improvements from every method; finding them needs deliberate
+re-exploration (a Dyna-Q+-style bonus, or a shortcut where the robot can see it), which we leave for
+future work with slips (H2) and repeated changes (H5).
 % src: summary numbers repeated from Results (sources above); follow-up designs: AN "Why no agent
 %      finds the shortcut", "Possible follow-ups".
-
-% Unnumbered back-matter sections, in the template's order (before the references).
-\section*{Author Contributions}
-Jimil Patel implemented \Astar{}, \Astar{} replanning, \LRTA{} and \LSS{}. Shrishail Patil
-implemented MCTS and pure Monte Carlo search. Vaenkatakrishnan Srinivasan implemented the maps, the
-simulator, the ADP versions, Q-learning, the experiment runner, the analysis and the dashboard.
-
-\section*{Acknowledgments}
-Claude Code (Anthropic) was used as a coding and writing assistant, as permitted by the course
-rules. All algorithms were implemented and verified by the authors, who are responsible for all
-results and text.
 
 % References and End of Paper
 % These lines must be placed at the end of your paper
